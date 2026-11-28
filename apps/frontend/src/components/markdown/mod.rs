@@ -173,11 +173,26 @@ pub fn MarkdownRenderer(content: MarkdownContent) -> impl IntoView {
     }
 }
 
+/// Drops a leading heading that repeats the page title, which the page already shows as its `<h1>`.
+pub fn without_title_heading(mut content: MarkdownContent, title: &str) -> MarkdownContent {
+    let repeats = content.nodes.first().is_some_and(|n| {
+        n.kind == "heading"
+            && extract_text(&n.children)
+                .trim()
+                .eq_ignore_ascii_case(title.trim())
+    });
+    if repeats {
+        content.nodes.remove(0);
+    }
+    content
+}
+
 /// Renders markdown with an optional sticky table of contents on the right.
 #[component]
 pub fn MarkdownWithToc(content: MarkdownContent) -> impl IntoView {
     let entries = extract_headings(&content.nodes);
-    let has_toc = !entries.is_empty();
+    // A single heading is not a table of contents.
+    let has_toc = entries.len() > 1;
 
     if has_toc {
         view! {
@@ -186,7 +201,7 @@ pub fn MarkdownWithToc(content: MarkdownContent) -> impl IntoView {
                     <MarkdownRenderer content=content />
                 </div>
                 <aside class="hidden lg:block w-48 shrink-0">
-                    <div class="sticky top-6 border border-border rounded-lg p-4 bg-background/70 backdrop-blur-sm">
+                    <div class="sticky top-6 border border-foreground/15 rounded-lg p-4 bg-background/70 backdrop-blur-sm">
                         <TableOfContents entries=entries />
                     </div>
                 </aside>

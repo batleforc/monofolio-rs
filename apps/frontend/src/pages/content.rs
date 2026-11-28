@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::HashMap;
 #[cfg(feature = "ssr")]
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -8,9 +8,9 @@ use leptos_router::hooks::use_location;
 use model::api::{DocSidebarItem, DocSidebarItemKind, PageResponse};
 use tw_merge::IntoTailwindClass;
 
-use crate::components::doc_tree::{collect_active_path_folders, render_doc_tree};
-use crate::components::markdown::toc::{extract_headings, TableOfContents};
-use crate::components::markdown::MarkdownWithToc;
+use crate::components::doc_tree::DocsLayout;
+use crate::components::markdown::{without_title_heading, MarkdownWithToc};
+use crate::components::stack_map::StackStrip;
 use crate::components::ui::{ButtonClass, ButtonSize, ButtonVariant, Card, PageTitle, TagBadge};
 use crate::date_utils::format_display_date;
 use crate::i18n::{use_language, use_translations};
@@ -122,6 +122,44 @@ fn find_doc_neighbors(
     (previous, next)
 }
 
+/// Folders between `docs` and the page, labelled with their sidebar title; linked when they are a page.
+fn breadcrumb(handle: &str, titles: &HashMap<String, String>) -> Vec<(String, Option<String>)> {
+    let segments: Vec<&str> = handle.trim_matches('/').split('/').collect();
+    (2..segments.len())
+        .map(|end| {
+            let prefix = segments[..end].join("/");
+            match titles.get(&prefix) {
+                Some(title) => (title.clone(), Some(format!("/{prefix}"))),
+                None => (segment_label(segments[end - 1]), None),
+            }
+        })
+        .collect()
+}
+
+fn segment_label(segment: &str) -> String {
+    let mut chars = segment.chars();
+    chars
+        .next()
+        .map(|first| first.to_uppercase().chain(chars).collect())
+        .unwrap_or_default()
+}
+
+/// A doc page's image is the technology's logo: shown small beside the title.
+fn render_doc_logo(image: HeaderImageSource) -> impl IntoView {
+    match image {
+        HeaderImageSource::Image(src) => view! {
+            <img src=src alt="" width="56" height="56" class="h-14 w-14 shrink-0 rounded border border-border bg-foreground/5 object-contain p-1.5" loading="lazy" />
+        }
+            .into_any(),
+        HeaderImageSource::Icomoon(href) => view! {
+            <svg class="h-14 w-14 shrink-0 rounded border border-border p-2 text-foreground" aria-hidden="true" focusable="false" fill="currentColor">
+                <use href=href></use>
+            </svg>
+        }
+            .into_any(),
+    }
+}
+
 fn find_doc_href_for_techno(techno: &str, docs_index: &[(String, String)]) -> Option<String> {
     let needle = slugify_like_handle(techno);
     if needle.is_empty() {
@@ -210,23 +248,21 @@ pub fn ContentHandlePage() -> impl IntoView {
             }
         },
     );
-    let expanded_folders: RwSignal<HashSet<String>> = RwSignal::new(HashSet::new());
-    Effect::new(move |_| {
-        let handle = location.pathname.get().trim_start_matches('/').to_string();
-        let nav_data = docs_nav.get().unwrap_or_default();
-        if !handle.starts_with("docs/") && handle != "docs" {
-            expanded_folders.set(HashSet::new());
-            return;
-        }
-
-        let mut open = HashSet::new();
-        collect_active_path_folders(&nav_data, &handle, &mut open);
-        expanded_folders.set(open);
-    });
+    let docs_stack = Resource::new(
+        move || location.pathname.with(|p| p.starts_with("/docs")),
+        |is_docs: bool| async move {
+            if is_docs {
+                api::doc_stack().await.unwrap_or_default()
+            } else {
+                Vec::new()
+            }
+        },
+    );
+    let on_docs = move || location.pathname.with(|p| p.starts_with("/docs"));
 
     view! {
-        <section class="min-h-[calc(100svh-3.5rem)] cyber-grid-bg">
-            <div class="max-w-[96rem] mx-auto px-5 py-16">
+        <section class=move || if on_docs() { "min-h-[calc(100svh-3.5rem)]" } else { "min-h-[calc(100svh-3.5rem)] cyber-grid-bg" }>
+            <div class=move || if on_docs() { "" } else { "max-w-[96rem] mx-auto px-5 py-16" }>
                 <Suspense fallback=move || {
                     view! {
                         <Card class="p-5">
@@ -295,11 +331,6 @@ pub fn ContentHandlePage() -> impl IntoView {
                                         size: ButtonSize::Sm,
                                     }
                                         .to_class();
-                                    let doc_nav_btn_class = ButtonClass {
-                                        variant: ButtonVariant::Outline,
-                                        size: ButtonSize::Default,
-                                    }
-                                        .to_class();
                                     let (previous_doc, next_doc) = if is_doc {
                                         find_doc_neighbors(&handle, &docs_index)
                                     } else {
@@ -362,220 +393,123 @@ pub fn ContentHandlePage() -> impl IntoView {
                                             name="twitter:image"
                                             content=minia.clone().unwrap_or(image_url.clone())
                                         />
-                                        <PageTitle>{title.clone()}</PageTitle>
-
                                         {if is_doc {
-                                            let handle_for_sidebar = handle.clone();
-                                            let handle_for_mobile_sidebar = handle.clone();
-                                            let toc_entries = extract_headings(&content.nodes);
-                                            let has_toc_entries = !toc_entries.is_empty();
+                                            let titles: HashMap<String, String> = docs_index
+                                                .iter()
+                                                .map(|(title, h)| (h.clone(), title.clone()))
+                                                .collect();
+                                            let crumbs = breadcrumb(&handle, &titles);
+                                            let stack_node = docs_stack
+                                                .get()
+                                                .unwrap_or_default()
+                                                .into_iter()
+                                                .find(|n| n.handle == handle);
+                                            let nav = docs_nav.get().unwrap_or_default();
+                                            let titles_signal = Signal::derive(move || titles.clone());
                                             view! {
-                                                <div class="lg:hidden sticky top-14 z-40 mb-4">
-                                                    <Card class="p-2 border-border/80 bg-background/95 backdrop-blur-md">
-                                                        <div class="grid grid-cols-2 gap-2">
-                                                            <details>
-                                                                <summary class="list-none cursor-pointer select-none rounded border border-border px-3 py-2 text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors">
-                                                                    {move || t.get().content_navigation}
-                                                                </summary>
-                                                                <div class="mt-2 rounded border border-border p-3 max-h-[55svh] overflow-auto">
-                                                                    {move || {
-                                                                        render_doc_tree(
-                                                                                docs_nav.get().unwrap_or_default(),
-                                                                                handle_for_mobile_sidebar.clone(),
-                                                                                0,
-                                                                                expanded_folders,
-                                                                            )
-                                                                            .into_any()
-                                                                    }}
-                                                                </div>
-                                                            </details>
-
-                                                            {if has_toc_entries {
-                                                                view! {
-                                                                    <details>
-                                                                        <summary class="list-none cursor-pointer select-none rounded border border-border px-3 py-2 text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors">
-                                                                            {move || t.get().content_toc}
-                                                                        </summary>
-                                                                        <div class="mt-2 rounded border border-border p-3 max-h-[55svh] overflow-auto">
-                                                                            <TableOfContents entries=toc_entries.clone() />
-                                                                        </div>
-                                                                    </details>
-                                                                }
-                                                                    .into_any()
-                                                            } else {
-                                                                view! {
-                                                                    <div class="rounded border border-dashed border-border/70 px-3 py-2 text-xs text-muted-foreground">
-                                                                        {move || t.get().content_no_toc}
-                                                                    </div>
-                                                                }
-                                                                    .into_any()
-                                                            }}
-                                                        </div>
-                                                    </Card>
-                                                </div>
-
-                                                <div class="grid grid-cols-1 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)] gap-5">
-                                                    <aside class="min-w-0 lg:sticky lg:top-16 self-start">
-                                                        <Card class="p-4 max-h-[calc(100svh-6rem)] overflow-auto">
-                                                            <p class="text-xs uppercase tracking-widest font-mono text-muted-foreground mb-3">
-                                                                {move || t.get().docs_sidebar_label}
-                                                            </p>
-                                                            {move || {
-                                                                render_doc_tree(
-                                                                        docs_nav.get().unwrap_or_default(),
-                                                                        handle_for_sidebar.clone(),
-                                                                        0,
-                                                                        expanded_folders,
-                                                                    )
-                                                                    .into_any()
-                                                            }}
-                                                        </Card>
-                                                    </aside>
-
-                                                    <Card class="p-5 min-w-0">
-                                                        {header_image.clone().map(render_header_image)}
-                                                        <p class="text-xs text-muted-foreground uppercase tracking-widest font-mono mb-2">
-                                                            {kind_label}
-                                                        </p>
-                                                        <p class="text-base md:text-lg font-medium text-foreground mb-2">
-                                                            {description.clone()}
-                                                        </p>
-                                                        <div class="flex flex-wrap gap-x-4 gap-y-1 mb-3 text-xs text-muted-foreground">
-                                                            {move || {
-                                                                let created_at_display = format_display_date(
-                                                                    &created_at_raw_doc,
-                                                                    lang.get(),
-                                                                );
-                                                                if !created_at_display.is_empty() {
-                                                                    view! {
-                                                                        <span>
-                                                                            {move || format!("{} {}", t.get().content_published, created_at_display)}
-                                                                        </span>
-                                                                    }
-                                                                        .into_any()
-                                                                } else {
-                                                                    ().into_any()
-                                                                }
-                                                            }}
-                                                            {move || {
-                                                                let updated_at_display = format_display_date(
-                                                                    &updated_at_raw_doc,
-                                                                    lang.get(),
-                                                                );
-                                                                if !updated_at_display.is_empty() {
-                                                                    view! {
-                                                                        <span>
-                                                                            {move || format!("{} {}", t.get().content_updated, updated_at_display)}
-                                                                        </span>
-                                                                    }
-                                                                        .into_any()
-                                                                } else {
-                                                                    ().into_any()
-                                                                }
-                                                            }}
-                                                        </div>
-                                                        <div class="flex flex-wrap gap-1.5 mb-3">
-                                                            {techno
-                                                                .clone()
-                                                                .into_iter()
-                                                                .map(|item| {
-                                                                    let doc_href = find_doc_href_for_techno(&item, &docs_index);
-                                                                    view! {
-                                                                        {if let Some(href) = doc_href {
-                                                                            view! {
-                                                                                <a
-                                                                                    href=href
-                                                                                    class="inline-flex items-center px-2 py-0.5 rounded border border-border text-[0.7rem] text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors underline-offset-2 hover:underline"
-                                                                                >
-                                                                                    {item}
-                                                                                </a>
-                                                                            }
-                                                                                .into_any()
-                                                                        } else {
-                                                                            view! {
-                                                                                <TagBadge>
-                                                                                    {item}
-                                                                                </TagBadge>
-                                                                            }
-                                                                                .into_any()
+                                                <DocsLayout nav=nav>
+                                                    <article class="min-w-0">
+                                                        <nav aria-label="Breadcrumb" class="mb-4 text-sm text-muted-foreground">
+                                                            <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                                                <li><a href="/docs" class="hover:text-foreground transition-colors">"Docs"</a></li>
+                                                                {crumbs
+                                                                    .into_iter()
+                                                                    .map(|(label, href)| view! {
+                                                                        <li aria-hidden="true" class="text-foreground/30">"/"</li>
+                                                                        <li>
+                                                                            {match href {
+                                                                                Some(href) => view! { <a href=href class="hover:text-foreground transition-colors">{label}</a> }.into_any(),
+                                                                                None => view! { <span>{label}</span> }.into_any(),
+                                                                            }}
+                                                                        </li>
+                                                                    })
+                                                                    .collect_view()}
+                                                            </ol>
+                                                        </nav>
+                                                        <div class="flex items-start gap-4">
+                                                            {header_image.clone().map(render_doc_logo)}
+                                                            <div class="min-w-0">
+                                                                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-balance">{title.clone()}</h1>
+                                                                <p class="mt-2 flex flex-wrap gap-x-2 text-sm text-muted-foreground">
+                                                                    <span>
+                                                                        {move || {
+                                                                            let date = format_display_date(&updated_at_raw_doc, lang.get());
+                                                                            let date = if date.is_empty() { format_display_date(&created_at_raw_doc, lang.get()) } else { date };
+                                                                            format!("{} {}", t.get().content_updated, date)
                                                                         }}
-                                                                    }
-                                                                })
-                                                                .collect_view()}
-                                                            {tags
-                                                                .clone()
-                                                                .into_iter()
-                                                                .map(|item| {
-                                                                    view! {
-                                                                        <TagBadge class="border-primary/30 text-primary">
-                                                                            {format!("#{}", item)}
-                                                                        </TagBadge>
-                                                                    }
-                                                                })
-                                                                .collect_view()}
+                                                                    </span>
+                                                                    <span aria-hidden="true">"·"</span>
+                                                                    <span>{format!("{reading_time_minutes} min")}</span>
+                                                                    {techno
+                                                                        .clone()
+                                                                        .into_iter()
+                                                                        .map(|item| {
+                                                                            let doc_href = find_doc_href_for_techno(&item, &docs_index);
+                                                                            view! {
+                                                                                <span aria-hidden="true">"·"</span>
+                                                                                {match doc_href {
+                                                                                    Some(href) => view! { <a href=href class="underline decoration-foreground/30 underline-offset-4 hover:text-foreground hover:decoration-primary transition-colors">{item}</a> }.into_any(),
+                                                                                    None => view! { <span>{item}</span> }.into_any(),
+                                                                                }}
+                                                                            }
+                                                                        })
+                                                                        .collect_view()}
+                                                                </p>
+                                                                {(!tags.is_empty())
+                                                                    .then(|| view! {
+                                                                        <ul class="mt-3 flex flex-wrap gap-1.5">
+                                                                            {tags
+                                                                                .clone()
+                                                                                .into_iter()
+                                                                                .map(|tag| view! {
+                                                                                    <li class="rounded-sm border border-foreground/15 px-2 py-0.5 text-xs text-muted-foreground">
+                                                                                        {format!("#{tag}")}
+                                                                                    </li>
+                                                                                })
+                                                                                .collect_view()}
+                                                                        </ul>
+                                                                    })}
+                                                            </div>
                                                         </div>
-                                                        <p class="text-xs text-muted-foreground">
-                                                            {move || format!("{} {} min", t.get().content_reading_time, reading_time_minutes)}
-                                                        </p> <div class="mt-5 border-t border-border pt-4">
-                                                            <MarkdownWithToc content=content.clone() />
+                                                        {(!description.trim().is_empty())
+                                                            .then(|| view! { <p class="mt-5 max-w-[68ch] text-lg text-foreground/90">{description.clone()}</p> })}
+                                                        {stack_node.map(|node| view! { <StackStrip node=node titles=titles_signal /> })}
+                                                        <div class="mt-8">
+                                                            <MarkdownWithToc content=without_title_heading(content.clone(), &title) />
                                                         </div>
-                                                        <div class="mt-4 flex flex-wrap gap-2">
+                                                        <nav class="mt-12 grid gap-3 border-t border-foreground/15 pt-6 sm:grid-cols-2">
                                                             {previous_doc
                                                                 .clone()
-                                                                .map(|(title, handle)| {
-                                                                    let href = format!("/{}", handle.trim_start_matches('/'));
-                                                                    let title_label = title.clone();
-                                                                    view! {
-                                                                        <a href=href class=doc_nav_btn_class.clone()>
-                                                                            {move || {
-                                                                                let prefix = t.get().content_prev_doc;
-                                                                                format!("{}: {}", prefix, title_label)
-                                                                            }}
-                                                                        </a>
-                                                                    }
+                                                                .map(|(title, handle)| view! {
+                                                                    <a href=format!("/{}", handle.trim_start_matches('/')) class="rounded border border-foreground/15 px-4 py-3 hover:border-foreground/40 transition-colors">
+                                                                        <span class="block text-xs text-muted-foreground">{move || t.get().content_prev_doc}</span>
+                                                                        <span class="text-foreground">{title}</span>
+                                                                    </a>
                                                                 })}
                                                             {next_doc
                                                                 .clone()
-                                                                .map(|(title, handle)| {
-                                                                    let href = format!("/{}", handle.trim_start_matches('/'));
-                                                                    let title_label = title.clone();
-                                                                    view! {
-                                                                        <a href=href class=doc_nav_btn_class.clone()>
-                                                                            {move || {
-                                                                                let prefix = t.get().content_next_doc;
-                                                                                format!("{}: {}", prefix, title_label)
-                                                                            }}
-                                                                        </a>
-                                                                    }
+                                                                .map(|(title, handle)| view! {
+                                                                    <a href=format!("/{}", handle.trim_start_matches('/')) class="rounded border border-foreground/15 px-4 py-3 text-right hover:border-foreground/40 transition-colors sm:col-start-2">
+                                                                        <span class="block text-xs text-muted-foreground">{move || t.get().content_next_doc}</span>
+                                                                        <span class="text-foreground">{title}</span>
+                                                                    </a>
                                                                 })}
-                                                        </div> <div class="mt-2 flex flex-wrap gap-2">
-                                                            <a href=back_href class=back_btn_class.clone()>
-                                                                {move || {
-                                                                    if is_blog {
-                                                                        t.get().content_back_to_blog
-                                                                    } else {
-                                                                        t.get().content_back_to_projects
-                                                                    }
-                                                                }}
-                                                            </a>
-                                                            <a
-                                                                href=edit_url.clone()
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
-                                                                class=edit_btn_class.clone()
-                                                            >
-                                                                {move || t.get().content_edit_in_git}
-                                                            </a>
-                                                        </div>
-                                                        <p class="mt-6 text-xs text-muted-foreground">
-                                                            {footer_note.clone()}
-                                                        </p>
-                                                    </Card>
-                                                </div>
+                                                        </nav>
+                                                        <a
+                                                            href=edit_url.clone()
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            class="mt-4 inline-block text-sm text-muted-foreground underline decoration-foreground/30 underline-offset-4 hover:text-foreground transition-colors"
+                                                        >
+                                                            {move || t.get().content_edit_in_git}
+                                                        </a>
+                                                    </article>
+                                                </DocsLayout>
                                             }
                                                 .into_any()
                                         } else {
                                             view! {
+                                                <PageTitle>{title.clone()}</PageTitle>
                                                 <Card class="p-5">
                                                     {header_image.map(render_header_image)}
                                                     <p class="text-xs text-muted-foreground uppercase tracking-widest font-mono mb-3">
@@ -701,5 +635,33 @@ pub fn ContentHandlePage() -> impl IntoView {
                 </Suspense>
             </div>
         </section>
+    }
+}
+
+#[cfg(test)]
+mod breadcrumb_tests {
+    use super::*;
+
+    #[test]
+    fn breadcrumb_links_folders_that_are_pages() {
+        let titles = HashMap::from([
+            ("docs/techno".to_string(), "Techno".to_string()),
+            (
+                "docs/techno/infra/application".to_string(),
+                "App setup".to_string(),
+            ),
+        ]);
+        let got = breadcrumb("docs/techno/infra/application/forgejo", &titles);
+        assert_eq!(
+            got,
+            vec![
+                ("Techno".to_string(), Some("/docs/techno".to_string())),
+                ("Infra".to_string(), None),
+                (
+                    "App setup".to_string(),
+                    Some("/docs/techno/infra/application".to_string())
+                ),
+            ]
+        );
     }
 }

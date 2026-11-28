@@ -6,6 +6,7 @@ pub mod hero;
 pub mod icon;
 pub mod markdown;
 pub mod navbar;
+pub mod stack_map;
 pub mod state;
 pub mod timeline;
 pub mod ui;

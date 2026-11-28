@@ -1,74 +1,34 @@
-use std::collections::HashSet;
-
 use leptos::prelude::*;
-use leptos_router::hooks::use_location;
 
-use crate::components::doc_tree::{collect_active_path_folders, render_doc_tree};
-use crate::components::ui::{Card, PageTitle, SectionInner};
-use crate::i18n::use_translations;
+use crate::components::doc_tree::DocsLayout;
+use crate::components::stack_map::StackMap;
+use crate::date_utils::format_display_date;
+use crate::i18n::{use_language, use_translations};
 use crate::seo::StaticPageSeo;
 use crate::services::api;
-use model::api::{DocSidebarItem, DocSidebarItemKind};
+use model::api::DocStackNode;
 
-fn collect_index_entries(items: &[DocSidebarItem], out: &mut Vec<DocSidebarItem>) {
-    for item in items {
-        if item.kind == DocSidebarItemKind::Markdown {
-            out.push(item.clone());
-        }
-        collect_index_entries(&item.children, out);
-    }
-}
+// shortcut: the reading paths point at fixed pages; move them to docs/index.md front matter when they change often.
+const PATH_WORK: &str = "/docs/project/weebogitops";
+const PATH_REPRODUCE: &str = "/docs/project/weebogitops/git/1-setup-forgejo";
+const LATEST_COUNT: usize = 5;
 
-fn collect_folder_with_index_sections(
-    items: &[DocSidebarItem],
-    out: &mut Vec<(DocSidebarItem, Vec<DocSidebarItem>)>,
-) {
-    for item in items {
-        if item.kind == DocSidebarItemKind::FolderWithIndex {
-            let mut entries = Vec::new();
-            collect_index_entries(&item.children, &mut entries);
-            entries.sort_by_key(|a| a.order);
-            out.push((item.clone(), entries));
-        }
-        collect_folder_with_index_sections(&item.children, out);
-    }
+fn latest(nodes: &[DocStackNode]) -> Vec<DocStackNode> {
+    let mut out = nodes.to_vec();
+    // ISO 8601 strings: lexical order is date order (offsets differ by at most hours).
+    out.sort_by(|a, b| b.updated_at.cmp(&a.updated_at));
+    out.truncate(LATEST_COUNT);
+    out
 }
 
 #[component]
 pub fn DocsReferencePage() -> impl IntoView {
-    let location = use_location();
     let t = use_translations();
-    let docs_nav_res = Resource::new(|| (), |_| api::doc_nav());
-    let docs_nav = Signal::derive(move || docs_nav_res.get().flatten().unwrap_or_default());
-    let expanded_folders: RwSignal<HashSet<String>> = RwSignal::new(HashSet::new());
+    let lang = use_language();
+    let nav_res = Resource::new(|| (), |_| api::doc_nav());
+    let stack_res = Resource::new(|| (), |_| api::doc_stack());
 
-    // Effects only run in the browser.
-    Effect::new(move |_| {
-        let handle = location.pathname.get().trim_start_matches('/').to_string();
-        let nav_data = docs_nav.get();
-        if !handle.starts_with("docs/") && handle != "docs" {
-            expanded_folders.set(HashSet::new());
-            return;
-        }
-
-        let mut open = HashSet::new();
-        collect_active_path_folders(&nav_data, &handle, &mut open);
-        expanded_folders.set(open);
-    });
-
-    let title = move || t.get().docs_title;
-
-    let subtitle = move || t.get().docs_subtitle;
-
-    let empty_label = move || t.get().docs_empty_label;
-
-    let sidebar_label = move || t.get().docs_sidebar_label;
-
-    let index_label = move || t.get().docs_index_label;
-
-    let index_hint = move || t.get().docs_index_hint;
-
-    let index_empty = move || t.get().docs_index_empty;
+    let rail_link = "text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-primary transition-colors";
 
     view! {
         <StaticPageSeo
@@ -76,218 +36,96 @@ pub fn DocsReferencePage() -> impl IntoView {
             description=move || t.get().seo_docs_description
             path="/docs"
         />
-        <section class="min-h-[calc(100svh-3.5rem)] cyber-grid-bg">
-            <SectionInner>
-                <PageTitle>{move || title()}</PageTitle>
-                <p class="text-muted-foreground mb-6">{move || subtitle()}</p>
+        <Suspense fallback=move || view! { <p class="px-5 py-10 text-sm text-muted-foreground">{move || t.get().docs_loading}</p> }>
+        {move || {
+            let nav = nav_res.get().flatten().unwrap_or_default();
+            view! {
+        <DocsLayout nav=nav>
+            <div class="grid gap-10 xl:grid-cols-[minmax(0,1fr)_15rem]">
+                <div class="min-w-0">
+                    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-balance">
+                        {move || t.get().docs_title}
+                    </h1>
+                    <p class="mt-3 mb-8 max-w-[60ch] text-muted-foreground">{move || t.get().docs_subtitle}</p>
+                    <Suspense fallback=move || view! { <p class="text-sm text-muted-foreground">{move || t.get().docs_loading}</p> }>
+                        {move || {
+                            let nodes = stack_res.get().flatten().unwrap_or_default();
+                            if nodes.iter().all(|n| n.layer.is_none()) {
+                                view! { <p class="text-sm text-muted-foreground">{move || t.get().docs_empty_label}</p> }.into_any()
+                            } else {
+                                view! { <StackMap nodes=nodes /> }.into_any()
+                            }
+                        }}
+                    </Suspense>
+                </div>
 
-                <Suspense fallback=move || {
-                    view! {
-                        <Card class="p-5">
-                            <p class="text-sm text-muted-foreground">
-                                {move || t.get().docs_loading}
-                            </p>
-                        </Card>
-                    }
-                }>
-                {move || {
-                    if docs_nav.get().is_empty() {
-                        return view! {
-                            <Card class="p-5">
-                                <p class="text-sm text-muted-foreground">{move || empty_label()}</p>
-                            </Card>
-                        }
-                            .into_any();
-                    }
-                    let nav_data = docs_nav.get();
-                    let mut index_sections: Vec<(DocSidebarItem, Vec<DocSidebarItem>)> = Vec::new();
-                    collect_folder_with_index_sections(&nav_data, &mut index_sections);
-                    let nav_data_for_mobile = nav_data.clone();
-                    let nav_data_for_desktop = nav_data.clone();
-                    let index_sections_for_mobile = index_sections.clone();
-
-                    view! {
-                        <div class="lg:hidden sticky top-14 z-40 mb-4">
-                            <Card class="p-2 border-border/80 bg-background/95 backdrop-blur-md">
-                                <div class="grid grid-cols-2 gap-2">
-                                    <details>
-                                        <summary class="list-none cursor-pointer select-none rounded border border-border px-3 py-2 text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors">
-                                            {move || sidebar_label()}
-                                        </summary>
-                                        <div class="mt-2 rounded border border-border p-3 max-h-[55svh] overflow-auto">
-                                            {move || {
-                                                render_doc_tree(
-                                                        nav_data_for_mobile.clone(),
-                                                        location
-                                                            .pathname
-                                                            .get()
-                                                            .trim_start_matches('/')
-                                                            .to_string(),
-                                                        0,
-                                                        expanded_folders,
-                                                    )
-                                                    .into_any()
-                                            }}
-                                        </div>
-                                    </details>
-
-                                    <details>
-                                        <summary class="list-none cursor-pointer select-none rounded border border-border px-3 py-2 text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors">
-                                            {move || index_label()}
-                                        </summary>
-                                        <div class="mt-2 rounded border border-border p-3 max-h-[55svh] overflow-auto">
-                                            {if index_sections_for_mobile.is_empty() {
-                                                view! {
-                                                    <p class="text-sm text-muted-foreground">
-                                                        {move || index_empty()}
-                                                    </p>
-                                                }
-                                                    .into_any()
-                                            } else {
-                                                view! {
-                                                    <div class="flex flex-col gap-4">
-                                                        {index_sections_for_mobile
-                                                            .clone()
-                                                            .into_iter()
-                                                            .map(|(section, entries)| {
-                                                                let section_href = format!(
-                                                                    "/{}",
-                                                                    section.handle.trim_start_matches('/'),
-                                                                );
-                                                                let section_title = section.title.clone();
-                                                                view! {
-                                                                    <div>
-                                                                        <a
-                                                                            href=section_href
-                                                                            class="text-sm font-semibold text-foreground hover:text-primary transition-colors"
-                                                                        >
-                                                                            {section_title}
-                                                                        </a>
-                                                                        <div class="grid grid-cols-1 gap-1 mt-2">
-                                                                            {entries
-                                                                                .into_iter()
-                                                                                .take(16)
-                                                                                .map(|item| {
-                                                                                    let href = format!(
-                                                                                        "/{}",
-                                                                                        item.handle.trim_start_matches('/'),
-                                                                                    );
-                                                                                    let label = item.title.clone();
-                                                                                    view! {
-                                                                                        <a
-                                                                                            href=href
-                                                                                            class="text-sm text-primary hover:text-foreground underline-offset-2 hover:underline truncate"
-                                                                                        >
-                                                                                            {label}
-                                                                                        </a>
-                                                                                    }
-                                                                                })
-                                                                                .collect_view()}
-                                                                        </div>
-                                                                    </div>
-                                                                }
-                                                            })
-                                                            .collect_view()}
-                                                    </div>
-                                                }
-                                                    .into_any()
-                                            }}
-                                        </div>
-                                    </details>
-                                </div>
-                            </Card>
-                        </div>
-
-                        <div class="grid grid-cols-1 lg:grid-cols-[18rem_1fr] gap-5">
-                            <aside class="hidden lg:block lg:sticky lg:top-16 self-start">
-                                <Card class="p-4 max-h-[calc(100svh-6rem)] overflow-auto">
-                                    <p class="text-xs uppercase tracking-widest font-mono text-muted-foreground mb-3">
-                                        {move || sidebar_label()}
-                                    </p>
-                                    {move || {
-                                        render_doc_tree(
-                                                nav_data_for_desktop.clone(),
-                                                location
-                                                    .pathname
-                                                    .get()
-                                                    .trim_start_matches('/')
-                                                    .to_string(),
-                                                0,
-                                                expanded_folders,
-                                            )
-                                            .into_any()
-                                    }}
-                                </Card>
-                            </aside>
-
-                            <Card class="p-5">
-                                <p class="text-sm font-semibold">{move || index_label()}</p>
-                                <p class="text-xs text-muted-foreground mt-1 mb-4">
-                                    {move || index_hint()}
-                                </p>
-
-                                {if index_sections.is_empty() {
-                                    view! {
-                                        <p class="text-sm text-muted-foreground">
-                                            {move || index_empty()}
-                                        </p>
-                                    }
-                                        .into_any()
-                                } else {
-                                    view! {
-                                        <div class="flex flex-col gap-5">
-                                            {index_sections
-                                                .into_iter()
-                                                .map(|(section, entries)| {
-                                                    let section_href = format!(
-                                                        "/{}",
-                                                        section.handle.trim_start_matches('/'),
-                                                    );
-                                                    let section_title = section.title.clone();
-                                                    view! {
-                                                        <div>
-                                                            <a
-                                                                href=section_href
-                                                                class="text-sm font-semibold text-foreground hover:text-primary transition-colors"
-                                                            >
-                                                                {section_title}
-                                                            </a>
-                                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
-                                                                {entries
-                                                                    .into_iter()
-                                                                    .take(24)
-                                                                    .map(|item| {
-                                                                        let href = format!(
-                                                                            "/{}",
-                                                                            item.handle.trim_start_matches('/'),
-                                                                        );
-                                                                        let label = item.title.clone();
-                                                                        view! {
-                                                                            <a
-                                                                                href=href
-                                                                                class="text-sm text-primary hover:text-foreground underline-offset-2 hover:underline truncate"
-                                                                            >
-                                                                                {label}
-                                                                            </a>
-                                                                        }
-                                                                    })
-                                                                    .collect_view()}
-                                                            </div>
-                                                        </div>
-                                                    }
-                                                })
-                                                .collect_view()}
-                                        </div>
-                                    }
-                                        .into_any()
+                <aside class="flex flex-col gap-8 text-sm xl:pt-2">
+                    <section>
+                        <h2 class="mb-3 border-b border-foreground/15 pb-2 font-semibold">{move || t.get().docs_paths_title}</h2>
+                        <ul class="flex flex-col gap-4">
+                            <li>
+                                <p class="text-muted-foreground">{move || t.get().docs_path_work}</p>
+                                <a href=PATH_WORK class=rail_link>"Weebo GitOps"</a>
+                            </li>
+                            <li>
+                                <p class="text-muted-foreground">{move || t.get().docs_path_find}</p>
+                                <p class="text-foreground/75">{move || t.get().docs_path_find_hint}</p>
+                            </li>
+                            <li>
+                                <p class="text-muted-foreground">{move || t.get().docs_path_reproduce}</p>
+                                <a href=PATH_REPRODUCE class=rail_link>"Forgejo : 1. Mise en place"</a>
+                            </li>
+                        </ul>
+                    </section>
+                    <section>
+                        <h2 class="mb-3 border-b border-foreground/15 pb-2 font-semibold">{move || t.get().docs_latest_title}</h2>
+                        <Suspense fallback=|| ()>
+                            <ul class="flex flex-col gap-3">
+                                {move || {
+                                    latest(&stack_res.get().flatten().unwrap_or_default())
+                                        .into_iter()
+                                        .map(|n| {
+                                            let date = format_display_date(&n.updated_at, lang.get());
+                                            view! {
+                                                <li>
+                                                    <a href=format!("/{}", n.handle) class=rail_link>{n.title}</a>
+                                                    <p class="font-mono text-xs tabular-nums text-muted-foreground">{date}</p>
+                                                </li>
+                                            }
+                                        })
+                                        .collect_view()
                                 }}
-                            </Card>
-                        </div>
-                    }
-                        .into_any()
-                }}
-                </Suspense>
-            </SectionInner>
-        </section>
+                            </ul>
+                        </Suspense>
+                    </section>
+                </aside>
+            </div>
+        </DocsLayout>
+            }
+        }}
+        </Suspense>
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn latest_keeps_the_most_recent_first() {
+        let node = |h: &str, d: &str| DocStackNode {
+            title: h.into(),
+            handle: h.into(),
+            description: String::new(),
+            layer: None,
+            depends_on: vec![],
+            used_by: vec![],
+            updated_at: d.into(),
+        };
+        let nodes: Vec<_> = (0..7)
+            .map(|i| node(&format!("p{i}"), &format!("2026-05-0{i}T00:00:00+02:00")))
+            .collect();
+        let got: Vec<String> = latest(&nodes).into_iter().map(|n| n.handle).collect();
+        assert_eq!(got, vec!["p6", "p5", "p4", "p3", "p2"]);
     }
 }

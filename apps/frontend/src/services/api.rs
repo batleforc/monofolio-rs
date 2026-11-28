@@ -10,8 +10,8 @@
 use std::future::Future;
 
 use model::api::{
-    BlogSidebarEntry, DocSidebarItem, HomeResponse, PageResponse, ProjectSummary, SearchEntry,
-    TechnologyMindmapNode,
+    BlogSidebarEntry, DocSidebarItem, DocStackNode, HomeResponse, PageResponse, ProjectSummary,
+    SearchEntry, TechnologyMindmapNode,
 };
 
 /// `/api/v1/home`
@@ -60,6 +60,17 @@ pub fn doc_nav() -> impl Future<Output = Option<Vec<DocSidebarItem>>> + Send {
     }
     #[cfg(not(feature = "ssr"))]
     fetch("/api/v1/nav/doc".to_string())
+}
+
+/// `/api/v1/nav/doc-stack`
+pub fn doc_stack() -> impl Future<Output = Option<Vec<DocStackNode>>> + Send {
+    #[cfg(feature = "ssr")]
+    {
+        let value = with_db(api::nav::build_doc_stack);
+        async move { value }
+    }
+    #[cfg(not(feature = "ssr"))]
+    fetch("/api/v1/nav/doc-stack".to_string())
 }
 
 /// `/api/v1/nav/projects`
