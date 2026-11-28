@@ -294,9 +294,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/main.rs": {
-    "mtime": 1795902430.572301,
-    "seen": 1795903819.7479637,
-    "ast_hash": "e8e49d95cb65b5f1e9ee7a17b2916eee",
+    "mtime": 1795908355.0781667,
+    "seen": 1795908499.0841818,
+    "ast_hash": "d6dcb005e59da117e8a01142db10c93c",
     "semantic_hash": ""
   },
   "apps/frontend/src/pages/about.rs": {
@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "libs/api/Cargo.toml": {
-    "mtime": 1795903689.2602744,
-    "seen": 1795903819.7485986,
-    "ast_hash": "08dba4f90a91278ce9e88c374290a3e3",
+    "mtime": 1795906955.2558627,
+    "seen": 1795908499.0850635,
+    "ast_hash": "e70a525c301c2f97c34b3e0d8b92dada",
     "semantic_hash": ""
   },
   "libs/api/src/content_db.rs": {
@@ -1260,15 +1260,15 @@
     "semantic_hash": ""
   },
   ".github/workflows/back-dep-audit.yaml": {
-    "mtime": 1795819219.1454194,
-    "seen": 1795827537.6240702,
-    "ast_hash": "0701387091c4d9011dfa9203e294f026",
+    "mtime": 1795908418.8159304,
+    "seen": 1795908499.080925,
+    "ast_hash": "23d8e776e254ebcda3d1031b0155a385",
     "semantic_hash": ""
   },
   ".github/workflows/ci.yaml": {
-    "mtime": 1795902375.4201283,
-    "seen": 1795903819.7467465,
-    "ast_hash": "87e9eb82168ac5e45b0618cacee4ad70",
+    "mtime": 1795906955.257901,
+    "seen": 1795908499.080928,
+    "ast_hash": "757cb6e7cc6fb75d458d62fee4618137",
     "semantic_hash": ""
   },
   ".github/workflows/codeql.yaml": {
@@ -1308,9 +1308,9 @@
     "semantic_hash": ""
   },
   ".tasks/security.yaml": {
-    "mtime": 1795818958.5639188,
-    "seen": 1795827537.6242056,
-    "ast_hash": "8cfd8adbcf45faba07f6a2cd7e2b646f",
+    "mtime": 1795908418.815845,
+    "seen": 1795908499.0814013,
+    "ast_hash": "c88136bb32a9624ec98ddb6f0565ef97",
     "semantic_hash": ""
   },
   ".trivyignore.yaml": {
@@ -1953,6 +1953,24 @@
     "mtime": 1795902414.8790061,
     "seen": 1795903819.749112,
     "ast_hash": "3e01013ae8fcfb6800a4aecc33132498",
+    "semantic_hash": ""
+  },
+  "Cargo.toml": {
+    "mtime": 1795908315.7777452,
+    "seen": 1795908499.0816097,
+    "ast_hash": "b25d879721888e915ac95b65167fbd67",
+    "semantic_hash": ""
+  },
+  "apps/frontend/Cargo.toml": {
+    "mtime": 1795906981.1932492,
+    "seen": 1795908499.0816379,
+    "ast_hash": "af7118e760c6ebac01a5cb9b301de2b4",
+    "semantic_hash": ""
+  },
+  "scripts/check-exception-expiry.sh": {
+    "mtime": 1795908409.4531066,
+    "seen": 1795908499.0864353,
+    "ast_hash": "4b16832219fc39c18fef88e2cdee99fe",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {
