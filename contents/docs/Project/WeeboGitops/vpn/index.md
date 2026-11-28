@@ -23,3 +23,5 @@ quest:
 ## Réseau & VPN
 
 Le réseau de Weebo SI : VPN, DNS et blocage de publicités.
+
+**Technos et outils :** [Netbird](/docs/techno/infra/vpn/netbird) · [Blocky](/docs/techno/infra/vpn/blocky)
