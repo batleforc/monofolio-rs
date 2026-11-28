@@ -2,6 +2,7 @@
 date: 2024-07-16T22:51:00Z
 title: "MinIO"
 description: "MinIO - The S3 compatible object storage"
+image: "media#techno/minio.png"
 spec:
   blog: false
   project: false

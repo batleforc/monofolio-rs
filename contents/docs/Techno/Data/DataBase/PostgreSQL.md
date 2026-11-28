@@ -2,6 +2,7 @@
 date: 2024-07-16T22:51:00Z
 title: "PostgreSQL"
 description: "PostgreSQL - The SQL database"
+image: "media#techno/postgresql.png"
 spec:
   blog: false
   project: false

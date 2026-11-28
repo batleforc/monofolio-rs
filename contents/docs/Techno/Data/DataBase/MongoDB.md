@@ -2,6 +2,7 @@
 date: 2024-07-16T22:51:00Z
 title: "MongoDB"
 description: "MongoDB - The NoSQL database"
+image: "media#techno/mongodb.png"
 spec:
   blog: false
   project: false

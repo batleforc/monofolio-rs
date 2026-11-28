@@ -2,6 +2,7 @@
 date: 2024-09-04T22:51:00Z
 title: "C++"
 description: "C++ - Programming Language"
+image: "media#techno/cplusplus.png"
 spec:
   blog: false
   project: false

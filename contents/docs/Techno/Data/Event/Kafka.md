@@ -2,6 +2,7 @@
 date: 2024-07-16T22:51:00Z
 title: "Kafka"
 description: "Kafka - The event streaming platform"
+image: "media#techno/kafka.png"
 spec:
   blog: false
   project: false

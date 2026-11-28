@@ -2,6 +2,7 @@
 date: 2024-07-16T22:51:00Z
 title: "MariaDB"
 description: "MariaDB - The SQL database"
+image: "media#techno/mariadb.png"
 spec:
   blog: false
   project: false
