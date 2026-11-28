@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/pages/content.rs": {
-    "mtime": 1795888885.6357722,
-    "seen": 1795888902.622143,
-    "ast_hash": "d9ae76452e6ee44776cae47a02680f4d",
+    "mtime": 1795889466.6778142,
+    "seen": 1795889602.8025997,
+    "ast_hash": "60b95ad62938104331d7fc61a9e47aa6",
     "semantic_hash": ""
   },
   "apps/frontend/src/pages/docs.rs": {
@@ -348,9 +348,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/pages/projects.rs": {
-    "mtime": 1795888677.1763754,
-    "seen": 1795888722.4370558,
-    "ast_hash": "f811bbbd8e7134eb0f6c930b20d0fb52",
+    "mtime": 1795889466.6773949,
+    "seen": 1795889602.8027625,
+    "ast_hash": "52e848dcfb5b2025d65db323b6a07163",
     "semantic_hash": ""
   },
   "apps/frontend/src/pages/teapot.rs": {
