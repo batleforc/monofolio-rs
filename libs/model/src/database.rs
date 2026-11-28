@@ -27,7 +27,8 @@ pub struct ContentDates {
 pub struct SidebarItem {
     pub title: String,
     pub handle: String,
-    pub order: usize,
+    /// u64, not usize: unlisted items get `u64::MAX`, which a 32-bit (WASM) usize cannot hold.
+    pub order: u64,
     pub children: Vec<SidebarItem>,
 }
 

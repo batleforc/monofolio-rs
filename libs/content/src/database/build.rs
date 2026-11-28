@@ -229,8 +229,8 @@ fn sidebar_to_items(
             let children = sidebar_to_items(child, Some(&handle), child_dir.as_deref());
             let order = explicit_pos
                 .get(key.as_str())
-                .copied()
-                .unwrap_or(usize::MAX);
+                .and_then(|&pos| u64::try_from(pos).ok())
+                .unwrap_or(u64::MAX);
             SidebarItem {
                 title,
                 handle,

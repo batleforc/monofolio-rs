@@ -119,7 +119,8 @@ pub enum DocSidebarItemKind {
 pub struct DocSidebarItem {
     pub title: String,
     pub handle: String,
-    pub order: usize,
+    /// u64, not usize: unlisted items get `u64::MAX`, which a 32-bit (WASM) usize cannot hold.
+    pub order: u64,
     pub kind: DocSidebarItemKind,
     #[cfg_attr(feature = "openapi", schema(no_recursion))]
     pub children: Vec<DocSidebarItem>,
