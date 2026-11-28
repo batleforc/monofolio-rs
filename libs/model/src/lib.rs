@@ -12,7 +12,8 @@ pub use database::{
 };
 pub use home::{HistoryEntry, HomeConfig, SocialLink};
 pub use markdown::{
-    MarkdownContent, MarkdownHeading, MarkdownNode, StackLayer, StackMeta, TechnologyMaturity,
+    MarkdownContent, MarkdownHeading, MarkdownNode, QuestKind, QuestMeta, QuestObjective, QuestStatus,
+    QuestTimelineEntry, StackLayer, StackMeta, TechnologyMaturity,
 };
 
 /// Public origin of the site, used for absolute URLs (canonical, sitemap, RSS).

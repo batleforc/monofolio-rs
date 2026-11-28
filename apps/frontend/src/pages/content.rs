@@ -10,6 +10,7 @@ use tw_merge::IntoTailwindClass;
 
 use crate::components::doc_tree::DocsLayout;
 use crate::components::markdown::{without_title_heading, MarkdownWithToc};
+use crate::components::quest::QuestPanel;
 use crate::components::stack_map::StackStrip;
 use crate::components::ui::{ButtonClass, ButtonSize, ButtonVariant, Card, PageTitle, TagBadge};
 use crate::date_utils::format_display_date;
@@ -214,6 +215,15 @@ fn current_year_utc() -> i32 {
     }
 }
 
+/// `quest.redirect` is an absolute URL or a site path.
+fn quest_redirect_url(target: &str) -> String {
+    if target.starts_with("http://") || target.starts_with("https://") {
+        target.to_string()
+    } else {
+        format!("/{}", target.trim_start_matches('/'))
+    }
+}
+
 #[component]
 pub fn ContentHandlePage() -> impl IntoView {
     let location = use_location();
@@ -230,6 +240,15 @@ pub fn ContentHandlePage() -> impl IntoView {
             if let Some(res) = use_context::<leptos_actix::ResponseOptions>() {
                 res.set_status(actix_web::http::StatusCode::NOT_FOUND);
             }
+        }
+        // `quest.redirect`: the page stands for another doc, send the visitor there.
+        let redirect = with_context::<std::sync::Arc<::api::store::Content>, _>(|content| {
+            ::api::page::find_page(&content.db, &handle)
+                .and_then(|entry| entry.quest.as_ref()?.redirect.clone())
+        })
+        .flatten();
+        if let Some(target) = redirect {
+            leptos_actix::redirect(&quest_redirect_url(&target));
         }
     }
 
@@ -302,7 +321,15 @@ pub fn ContentHandlePage() -> impl IntoView {
                                         reading_time_minutes,
                                         content,
                                         minia,
+                                        quest,
                                     } = page;
+                                    // Client-side navigation skips the server redirect.
+                                    #[cfg(not(feature = "ssr"))]
+                                    if let Some(target) = quest.as_ref().and_then(|q| q.redirect.as_deref()) {
+                                        if let Some(window) = web_sys::window() {
+                                            let _ = window.location().replace(&quest_redirect_url(target));
+                                        }
+                                    }
                                     let kind_label = if blog {
                                         "blog"
                                     } else if project {
@@ -474,6 +501,9 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                         {(!description.trim().is_empty())
                                                             .then(|| view! { <p class="mt-5 max-w-[68ch] text-lg text-foreground/90">{description.clone()}</p> })}
                                                         {stack_node.map(|node| view! { <StackStrip node=node titles=titles_signal /> })}
+                                                        {quest.clone().filter(|q| q.kind.is_some()).map(|q| view! {
+                                                            <QuestPanel handle=handle.clone() quest=q />
+                                                        })}
                                                         <div class="mt-8">
                                                             <MarkdownWithToc content=without_title_heading(content.clone(), &title) />
                                                         </div>

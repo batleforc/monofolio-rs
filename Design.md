@@ -41,8 +41,8 @@ Use the token styles rather than hardcoded colors:
 
 The main shared primitives are defined in `apps/frontend/src/components/ui.rs`:
 
-- `Card` (static panel, no hover)
-- `LinkCard` (card that links somewhere: hover border signals it is clickable)
+- `Card` (static panel, no hover). Border `primary/70`: 3:1 against the background (WCAG 1.4.11).
+- `LinkCard` (card that links somewhere: full `primary` border on hover and focus; put the link on the title and stretch it with `after:absolute after:inset-0`)
 - `PageTitle` (the single `<h1>` of a route)
 - `SectionTitle` (`<h2>`)
 - `SectionInner`
@@ -112,6 +112,8 @@ The 30% steampunk half lives in the `accent` token (warm copper) and `steam-glow
 - Timeline: copper rail bubbles with `steam-glow`, dates in `text-accent`.
 - Technology maturity: `expert` = primary, `advanced` = accent, `intermediate` = foreground outline.
 - Notices inside markdown use `accent` tints.
+- Quest journal (`components/quest.rs`): `Plate` = riveted copper frame for main quests and forged tools; dashed copper rail links a quest to its chantiers.
+- Quest `Stamp` (rotated -3°, never animated): `En cours` = primary, `Accomplie` = accent, `À écrire` = muted dashed, `À venir` = foreground thin outline, `Abandonnée` = muted (title struck through).
 
 Do not introduce other palette colors (emerald, amber, yellow…): map new states onto `primary`, `accent`, `foreground` or `muted`.
 

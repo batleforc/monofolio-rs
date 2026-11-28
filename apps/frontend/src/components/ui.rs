@@ -4,11 +4,12 @@ use leptos_ui::variants;
 
 // ── Reusable UI primitives built with leptos_ui ──────────────────────────
 
-// Static content panel: translucent red border on the dark card surface.
-clx! { Card, div, "rounded border border-border bg-card text-card-foreground transition-colors" }
+// Static content panel: red border at 70% (3:1 against the background, WCAG 1.4.11).
+clx! { Card, div, "rounded border border-primary/70 bg-card text-card-foreground transition-colors" }
 
-// Card that links somewhere: the hover border signals it is clickable.
-clx! { LinkCard, div, "rounded border border-border bg-card text-card-foreground transition-colors hover:border-primary/40" }
+// Card that links somewhere: full red border on hover/focus. `relative` lets a title link
+// stretch over the whole card (`after:absolute after:inset-0`).
+clx! { LinkCard, div, "relative rounded border border-primary/70 bg-card text-card-foreground transition-colors hover:border-primary focus-within:border-primary" }
 
 // Page title — the single <h1> of a route; same look as SectionTitle.
 clx! { PageTitle, h1, "text-3xl sm:text-4xl leading-tight text-balance font-mono font-bold tracking-tight mb-8 relative inline-block after:block after:h-[2px] after:w-10 after:bg-primary after:rounded-sm after:mt-1 cyber-text-glow" }
@@ -26,7 +27,7 @@ clx! { PageSection, section, "py-16" }
 clx! { SectionContent, div, "max-w-5xl mx-auto px-5" }
 
 // Alternate card style for content panels.
-clx! { PanelCard, div, "rounded border border-border bg-card text-card-foreground shadow-sm transition-colors" }
+clx! { PanelCard, div, "rounded border border-primary/70 bg-card text-card-foreground shadow-sm transition-colors" }
 
 // Markdown article: reading measure capped at ~72 characters per line.
 clx! { ProseContent, article, "max-w-[72ch] text-base leading-relaxed text-pretty [&>:first-child]:mt-0" }

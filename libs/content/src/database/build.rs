@@ -342,6 +342,18 @@ pub fn build_content_database(
             toc: doc.headings,
             content: doc.content,
             stack: doc.meta.stack.clone(),
+            quest: doc.meta.quest.clone().map(|mut quest| {
+                // Front matter may spell the parent like a path; store it as a handle.
+                quest.parent = quest.parent.map(|parent| {
+                    parent
+                        .split('/')
+                        .map(slugify)
+                        .filter(|segment| !segment.is_empty())
+                        .collect::<Vec<_>>()
+                        .join("/")
+                });
+                quest
+            }),
         };
 
         if entry.kind.doc

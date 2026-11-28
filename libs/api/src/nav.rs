@@ -378,6 +378,7 @@ mod tests {
             entries: vec![
                 ContentEntry {
                     stack: None,
+                    quest: None,
                     title: "My Project".to_string(),
                     description: "A cool project".to_string(),
                     handle: "project/my-project".to_string(),
@@ -407,6 +408,7 @@ mod tests {
                 },
                 ContentEntry {
                     stack: None,
+                    quest: None,
                     title: "My Blog Post".to_string(),
                     description: "".to_string(),
                     handle: "blogs/first".to_string(),
@@ -437,6 +439,7 @@ mod tests {
                 // Doc entry that acts as the index of the "docs" folder.
                 ContentEntry {
                     stack: None,
+                    quest: None,
                     title: "Docs Index".to_string(),
                     description: "".to_string(),
                     handle: "docs".to_string(),
@@ -466,6 +469,7 @@ mod tests {
                 },
                 ContentEntry {
                     stack: None,
+                    quest: None,
                     title: "A Page".to_string(),
                     description: "".to_string(),
                     handle: "docs/a-page".to_string(),
@@ -495,6 +499,7 @@ mod tests {
                 },
                 ContentEntry {
                     stack: None,
+                    quest: None,
                     title: "Sub Page".to_string(),
                     description: "".to_string(),
                     handle: "docs/sub-folder/sub-page".to_string(),

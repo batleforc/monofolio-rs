@@ -187,6 +187,24 @@ fn meta_json_can_keep_index_as_child_page() {
 }
 
 #[test]
+fn quest_parent_is_normalized_to_a_handle() {
+    let root = temporary_directory();
+    fs::create_dir_all(root.join("docs/Project/WeeboGitops/git")).expect("create dirs");
+    fs::write(
+        root.join("docs/Project/WeeboGitops/git/index.md"),
+        "---\ntitle: Git\ndate: 2025-01-01T00:00:00Z\nspec:\n  project: true\nquest:\n  kind: side\n  parent: docs/Project/WeeboGitops\n  status: done\n---\nBody",
+    )
+    .expect("write");
+
+    let database = build_content_database(&root).expect("build");
+    let quest = database.entries[0].quest.as_ref().expect("quest");
+    assert_eq!(quest.kind, Some(model::QuestKind::Side));
+    assert_eq!(quest.status, Some(model::QuestStatus::Done));
+    assert_eq!(quest.parent.as_deref(), Some("docs/project/weebogitops"));
+    fs::remove_dir_all(root).expect("cleanup");
+}
+
+#[test]
 fn draft_blog_posts_excluded_from_timeline() {
     let root = temporary_directory();
     fs::create_dir_all(root.join("blogs")).expect("create blogs");
@@ -592,6 +610,7 @@ fn rewrites_mermaid_codeblocks_to_svg_images() {
         generated_at_unix: 0,
         entries: vec![ContentEntry {
             stack: None,
+            quest: None,
             title: "Docs".to_string(),
             description: String::new(),
             handle: "docs/test".to_string(),

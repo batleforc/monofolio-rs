@@ -49,6 +49,75 @@ pub struct StackMeta {
     pub depends_on: Vec<String>,
 }
 
+/// Role of an entry in the projects quest journal.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum QuestKind {
+    /// Main quest (e.g. Weebo SI).
+    Main,
+    /// Secondary quest: a "chantier" under a main quest, or an independent project.
+    Side,
+    /// Tool built during a quest ("outil forgé").
+    Product,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum QuestStatus {
+    Active,
+    Done,
+    Planned,
+    Abandoned,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct QuestObjective {
+    pub label: String,
+    #[serde(default)]
+    pub done: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct QuestTimelineEntry {
+    #[serde(default)]
+    pub date: String,
+    pub label: String,
+    #[serde(default)]
+    pub text: String,
+    /// Highlights the step this page is about.
+    #[serde(default)]
+    pub current: bool,
+}
+
+/// `quest:` front matter: where a project sits in the quest journal.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct QuestMeta {
+    /// `None`: an article belonging to its `parent`.
+    #[serde(default)]
+    pub kind: Option<QuestKind>,
+    /// Handle of the parent quest, normalized at build time (e.g. `docs/project/weebogitops`).
+    #[serde(default)]
+    pub parent: Option<String>,
+    /// `None`: derived from the children (see the projects page).
+    #[serde(default)]
+    pub status: Option<QuestStatus>,
+    /// External URL or internal path shown instead of this entry's own page.
+    #[serde(default)]
+    pub redirect: Option<String>,
+    /// Official documentation URL, offered next to the quest's own page.
+    #[serde(default)]
+    pub docs: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub objectives: Vec<QuestObjective>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub timeline: Vec<QuestTimelineEntry>,
+}
+
 /// A heading found while parsing markdown.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct MarkdownHeading {

@@ -306,6 +306,7 @@ mod tests {
             generated_at_unix: 0,
             entries: vec![ContentEntry {
                 stack: None,
+                quest: None,
                 title: "Post".to_string(),
                 description: String::new(),
                 handle: "blogs/test".to_string(),

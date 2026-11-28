@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     BlogTimelineEntry, ContentDatabase, ContentEntry, HistoryEntry, HomeConfig, MarkdownContent,
-    SocialLink, StackLayer,
+    QuestMeta, SocialLink, StackLayer,
 };
 
 /// A lightweight project summary derived from a [`ContentEntry`].
@@ -20,6 +20,8 @@ pub struct ProjectSummary {
     pub minia: Option<String>,
     pub image: String,
     pub released_at: String,
+    #[serde(default)]
+    pub quest: Option<QuestMeta>,
 }
 
 impl From<&ContentEntry> for ProjectSummary {
@@ -33,6 +35,12 @@ impl From<&ContentEntry> for ProjectSummary {
             minia: entry.minia.clone(),
             image: entry.image.clone(),
             released_at: entry.dates.released_at.clone(),
+            // The list only needs the tree fields; objectives and timeline stay on the page.
+            quest: entry.quest.clone().map(|quest| QuestMeta {
+                objectives: Vec::new(),
+                timeline: Vec::new(),
+                ..quest
+            }),
         }
     }
 }
@@ -283,6 +291,8 @@ pub struct PageResponse {
     pub reading_time_minutes: usize,
     pub minia: Option<String>,
     pub content: MarkdownContent,
+    #[serde(default)]
+    pub quest: Option<QuestMeta>,
 }
 
 impl From<&ContentEntry> for PageResponse {
@@ -303,6 +313,7 @@ impl From<&ContentEntry> for PageResponse {
             reading_time_minutes: entry.reading_time_minutes,
             minia: entry.minia.clone(),
             content: entry.content.clone(),
+            quest: entry.quest.clone(),
         }
     }
 }
