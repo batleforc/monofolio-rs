@@ -354,7 +354,9 @@ pub fn ContentHandlePage() -> impl IntoView {
                                     #[cfg(not(feature = "ssr"))]
                                     if let Some(target) = quest.as_ref().and_then(|q| q.redirect.as_deref()) {
                                         if let Some(window) = web_sys::window() {
-                                            let _ = window.location().replace(&quest_redirect_url(target));
+                                            if let Err(err) = window.location().replace(&quest_redirect_url(target)) {
+                                                leptos::logging::warn!("quest redirect to {target} failed: {err:?}");
+                                            }
                                         }
                                     }
                                     let kind_label = if blog {

@@ -121,7 +121,7 @@ fn plural(n: usize, one: &str, many: &str) -> String {
 }
 
 fn count_line(journal: &Journal, lang: Language) -> String {
-    let quests = journal.mains.len() + journal.sides.len();
+    let quests = journal.mains.len().saturating_add(journal.sides.len());
     let chantiers: usize = journal.mains.iter().map(|m| m.chantiers.len()).sum();
     let tools: usize = journal.mains.iter().map(|m| m.tools.len()).sum();
     let parts = match lang {
@@ -215,11 +215,14 @@ fn sync_projects_query_to_url(filters: &Filters, page: usize) {
         return;
     };
     if let Ok(history) = window.history() {
-        let _ = history.replace_state_with_url(
+        // Failing only leaves the URL without the filters: log it, the page keeps working.
+        if let Err(err) = history.replace_state_with_url(
             &wasm_bindgen::JsValue::NULL,
             "",
             Some(&format!("{pathname}{query}")),
-        );
+        ) {
+            leptos::logging::warn!("projects: could not sync the filters to the URL: {err:?}");
+        }
     }
 }
 
@@ -503,7 +506,7 @@ fn QuestJournal(projects: Vec<ProjectSummary>) -> impl IntoView {
             let sides: Vec<_> = j
                 .sides
                 .iter()
-                .skip((page - 1) * PROJECTS_PER_PAGE)
+                .skip(page.saturating_sub(1).saturating_mul(PROJECTS_PER_PAGE))
                 .take(PROJECTS_PER_PAGE)
                 .cloned()
                 .collect();
@@ -554,7 +557,7 @@ fn QuestJournal(projects: Vec<ProjectSummary>) -> impl IntoView {
                                         <span class="sr-only">" " {move || t.get().projects_of_word} " "</span>
                                         {pages}
                                     </p>
-                                    <button type="button" class=outline_btn.clone() disabled=page >= pages on:click=move |_| { current_page.update(|p| *p = (*p + 1).min(pages)); focus_side_heading(); }>
+                                    <button type="button" class=outline_btn.clone() disabled=page >= pages on:click=move |_| { current_page.update(|p| *p = p.saturating_add(1).min(pages)); focus_side_heading(); }>
                                         {move || t.get().projects_next_label}
                                     </button>
                                 </nav>
@@ -580,7 +583,9 @@ fn focus_side_heading() {
                 .and_then(|d| d.get_element_by_id("quests-side"))
                 .and_then(|el| el.dyn_into::<web_sys::HtmlElement>().ok())
             {
-                let _ = heading.focus();
+                if let Err(err) = heading.focus() {
+                    leptos::logging::warn!("pagination: could not focus the side quests heading: {err:?}");
+                }
             }
         },
         std::time::Duration::ZERO,
@@ -606,7 +611,7 @@ fn MainQuestBlock(main: MainQuest) -> impl IntoView {
         .filter(|a| !is_planned(a))
         .count();
     let stats = {
-        let (c, o) = (written.len() + planned.len(), tools.len());
+        let (c, o) = (written.len().saturating_add(planned.len()), tools.len());
         move || {
             let parts = match lang.get() {
                 Language::Fr => [plural(c, "chantier", "chantiers"), plural(o, "outil", "outils"), plural(article_count, "article", "articles")],
@@ -615,7 +620,9 @@ fn MainQuestBlock(main: MainQuest) -> impl IntoView {
             parts.into_iter().filter(|part| !part.starts_with("0 ")).collect::<Vec<_>>().join(" · ")
         }
     };
-    let child_count = written.len() + planned.len() + tools.len() + articles.len();
+    let child_count = [written.len(), planned.len(), tools.len(), articles.len()]
+        .into_iter()
+        .fold(0usize, usize::saturating_add);
     let hidden_chantiers = written.len().saturating_sub(MAX_CHANTIERS);
     let primary = ButtonClass { variant: ButtonVariant::Primary, size: ButtonSize::Default }.to_class();
     let outline = ButtonClass { variant: ButtonVariant::Outline, size: ButtonSize::Default }.to_class();
