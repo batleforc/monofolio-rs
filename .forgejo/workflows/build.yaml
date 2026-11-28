@@ -3,6 +3,8 @@ name: Container Build
 on:
   push:
     branches: ["main"]
+    # A release tag (`cog bump`) builds the image tagged vX.Y.Z.
+    tags: ["v*"]
     paths:
       - "**/*.rs"
       - "**/*.css"

@@ -1,0 +1,47 @@
+# Shape from weebo-release (batlehub .tasks/release.yaml), trimmed to what this
+# repo declares: the workspace version (every crate inherits it) and Cargo.lock.
+# The OpenAPI `info.version` comes from CARGO_PKG_VERSION at runtime, and the
+# image is tagged with the git tag by .forgejo/workflows/build.yaml.
+#
+# `cog bump` calls `version:set` as its pre-bump hook (see cog.toml), so the tag
+# and the files it points at can never disagree.
+version: "3"
+
+tasks:
+  version:set:
+    desc: "Set the release version everywhere it is written (VERSION=1.2.0)"
+    silent: true
+    requires:
+      vars: [VERSION]
+    cmds:
+      - |
+        set -euo pipefail
+        v='{{.VERSION}}'
+        # cog hands the bare version; a `v` here would give `version = "v1.2.0"`.
+        case "$v" in
+          [0-9]*.[0-9]*.[0-9]*) ;;
+          *) echo "VERSION must be a bare semver like 1.2.0, got '$v'" >&2; exit 1 ;;
+        esac
+        # Scoped to [workspace.package]: `version = ` also appears in dependencies.
+        sed -i '/^\[workspace\.package\]/,/^\[/ s/^version = ".*"$/version = "'"$v"'"/' Cargo.toml
+        # Rewrites the workspace entries in Cargo.lock, offline.
+        cargo metadata --format-version 1 --offline >/dev/null
+      - task: version:check
+
+  version:check:
+    desc: "Fail if the version declarations disagree"
+    silent: true
+    cmds:
+      - |
+        set -euo pipefail
+        cargo_v=$(sed -n '/^\[workspace\.package\]/,/^\[/ s/^version = "\(.*\)"$/\1/p' Cargo.toml)
+        fail=0
+        for crate in frontend api content model trace; do
+          lock_v=$(sed -n '/^name = "'"$crate"'"$/{n;s/^version = "\(.*\)"$/\1/p;}' Cargo.lock)
+          if [ "$lock_v" != "$cargo_v" ]; then
+            echo "Cargo.lock says $crate is '$lock_v', Cargo.toml says '$cargo_v'" >&2
+            fail=1
+          fi
+        done
+        [ "$fail" -eq 0 ] || { echo "run 'task version:set VERSION=<x.y.z>'" >&2; exit 1; }
+        echo "every version declaration says $cargo_v"

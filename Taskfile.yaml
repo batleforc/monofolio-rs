@@ -16,6 +16,9 @@ includes:
   perf:
     taskfile: .tasks/perf.yaml
     flatten: true
+  release:
+    taskfile: .tasks/release.yaml
+    flatten: true
 
 tasks:
   init:
