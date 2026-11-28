@@ -66,11 +66,14 @@ fn sync_search_query_to_url(search: &str) {
     };
 
     if let Ok(history) = window.history() {
-        let _ = history.replace_state_with_url(
+        // Failing only leaves the URL without the search: log it, the page keeps working.
+        if let Err(err) = history.replace_state_with_url(
             &wasm_bindgen::JsValue::NULL,
             "",
             Some(&format!("{}{}", pathname, query)),
-        );
+        ) {
+            leptos::logging::warn!("technologies: could not sync the search to the URL: {err:?}");
+        }
     }
 }
 
@@ -164,7 +167,8 @@ fn count_visible_technologies(nodes: &[TechnologyMindmapNode]) -> usize {
     nodes
         .iter()
         .map(|node| {
-            usize::from(node.maturity.is_some()) + count_visible_technologies(&node.children)
+            usize::from(node.maturity.is_some())
+                .saturating_add(count_visible_technologies(&node.children))
         })
         .sum()
 }
@@ -195,12 +199,10 @@ fn render_visual(visual: TechnologyVisual) -> impl IntoView {
 }
 
 fn branch_technology_count(node: &TechnologyMindmapNode) -> usize {
-    usize::from(node.maturity.is_some())
-        + node
-            .children
-            .iter()
-            .map(branch_technology_count)
-            .sum::<usize>()
+    node.children
+        .iter()
+        .map(branch_technology_count)
+        .fold(usize::from(node.maturity.is_some()), usize::saturating_add)
 }
 
 fn branch_has_only_technology_children(node: &TechnologyMindmapNode) -> bool {
@@ -372,7 +374,7 @@ fn TechnologyBranch(
                                 view! {
                                     <TechnologyBranch
                                         node=child
-                                        depth=depth + 1
+                                        depth=depth.saturating_add(1)
                                         on_tag_click=on_tag_click
                                     />
                                 }

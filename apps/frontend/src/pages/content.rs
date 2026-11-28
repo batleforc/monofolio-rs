@@ -112,13 +112,11 @@ fn find_doc_neighbors(
         return (None, None);
     };
 
-    let previous = if index > 0 {
-        docs_index.get(index - 1).cloned()
-    } else {
-        None
-    };
-
-    let next = docs_index.get(index + 1).cloned();
+    let previous = index
+        .checked_sub(1)
+        .and_then(|i| docs_index.get(i))
+        .cloned();
+    let next = docs_index.get(index.saturating_add(1)).cloned();
 
     (previous, next)
 }
@@ -128,10 +126,14 @@ fn breadcrumb(handle: &str, titles: &HashMap<String, String>) -> Vec<(String, Op
     let segments: Vec<&str> = handle.trim_matches('/').split('/').collect();
     (2..segments.len())
         .map(|end| {
-            let prefix = segments[..end].join("/");
+            let shown = segments.get(..end).unwrap_or_default();
+            let prefix = shown.join("/");
             match titles.get(&prefix) {
                 Some(title) => (title.clone(), Some(format!("/{prefix}"))),
-                None => (segment_label(segments[end - 1]), None),
+                None => (
+                    segment_label(shown.last().copied().unwrap_or_default()),
+                    None,
+                ),
             }
         })
         .collect()
@@ -190,10 +192,19 @@ fn edit_in_git_url(source_path: &str) -> String {
     )
 }
 
+#[cfg_attr(
+    feature = "ssr",
+    expect(
+        clippy::arithmetic_side_effects,
+        clippy::cast_possible_wrap,
+        clippy::cast_possible_truncation,
+        reason = "civil_from_days on today's date: every value stays far inside i64, the year inside i32"
+    )
+)]
 fn current_year_utc() -> i32 {
     #[cfg(not(feature = "ssr"))]
     {
-        js_sys::Date::new_0().get_utc_full_year() as i32
+        js_sys::Date::new_0().get_utc_full_year().cast_signed()
     }
 
     #[cfg(feature = "ssr")]

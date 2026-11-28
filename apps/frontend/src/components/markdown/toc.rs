@@ -46,7 +46,7 @@ pub fn TableOfContents(entries: Vec<TocEntry>, show_title: bool) -> impl IntoVie
                 {entries
                     .into_iter()
                     .map(|entry| {
-                        let indent = (entry.level - min_level) as usize;
+                        let indent = usize::from(entry.level.saturating_sub(min_level));
                         let padding = match indent {
                             0 => "",
                             1 => "pl-3",

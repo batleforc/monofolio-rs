@@ -99,12 +99,17 @@ pub fn start_tracing(ctx: &Context) -> TracingOutput {
     #[cfg(feature = "otel")]
     let tracer = tracer_provider.tracer(ctx.service_name.clone());
 
+    #[expect(
+        clippy::unwrap_used,
+        reason = "literal directives: a typo fails at the first start, before anything is served"
+    )]
     let env_filter = EnvFilter::try_from_default_env()
         .unwrap_or_else(|_| EnvFilter::new("info"))
         .add_directive("hyper=off".parse().unwrap())
         .add_directive("tonic=off".parse().unwrap())
         .add_directive("h2=off".parse().unwrap());
 
+    #[expect(clippy::unwrap_used, reason = "literal directive, same as above")]
     let filter_fmt = EnvFilter::new("info").add_directive("opentelemetry=info".parse().unwrap());
 
     let fmt_layer = tracing_subscriber::fmt::layer()
@@ -123,6 +128,10 @@ pub fn start_tracing(ctx: &Context) -> TracingOutput {
     #[cfg(not(feature = "otel"))]
     let subscriber = Registry::default().with(env_filter).with(fmt_layer);
 
+    #[expect(
+        clippy::expect_used,
+        reason = "called once at boot; a second global subscriber is a wiring bug, better loud at start"
+    )]
     tracing::subscriber::set_global_default(subscriber)
         .expect("Failed to install `tracing` subscriber.");
 

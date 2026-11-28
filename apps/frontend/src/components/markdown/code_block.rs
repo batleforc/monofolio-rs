@@ -6,10 +6,12 @@ use crate::i18n::use_translations;
 fn extract_code_title(raw: &str) -> Option<String> {
     for key in ["title=\"", "title='"] {
         if let Some(start) = raw.find(key) {
-            let value_start = start + key.len();
             let quote = key.chars().last().unwrap_or('"');
-            if let Some(end_rel) = raw[value_start..].find(quote) {
-                let value = raw[value_start..value_start + end_rel].trim();
+            let rest = raw
+                .get(start.saturating_add(key.len())..)
+                .unwrap_or_default();
+            if let Some(value) = rest.split(quote).next().filter(|_| rest.contains(quote)) {
+                let value = value.trim();
                 if !value.is_empty() {
                     return Some(value.to_string());
                 }
@@ -19,10 +21,11 @@ fn extract_code_title(raw: &str) -> Option<String> {
 
     // Support compact form: title=MySnippet
     if let Some(start) = raw.find("title=") {
-        let value_start = start + "title=".len();
-        let tail = &raw[value_start..];
-        let end = tail.find(char::is_whitespace).unwrap_or(tail.len());
-        let value = tail[..end].trim_matches(|c| c == '{' || c == '}' || c == '"' || c == '\'');
+        let tail = raw
+            .get(start.saturating_add("title=".len())..)
+            .unwrap_or_default();
+        let word = tail.split(char::is_whitespace).next().unwrap_or_default();
+        let value = word.trim_matches(|c| c == '{' || c == '}' || c == '"' || c == '\'');
         if !value.is_empty() {
             return Some(value.to_string());
         }
@@ -144,7 +147,10 @@ fn highlight_code_blocks() {
     // The bundle defines window.__mfHighlightAll and runs it once when it loads.
     if let Ok(highlight) = js_sys::Reflect::get(&window, &"__mfHighlightAll".into()) {
         if let Ok(highlight) = highlight.dyn_into::<js_sys::Function>() {
-            let _ = highlight.call0(&window);
+            if let Err(err) = highlight.call0(&window) {
+                // Highlighting is cosmetic: the code stays readable unstyled.
+                leptos::logging::warn!("code highlight failed: {err:?}");
+            }
             return;
         }
     }
@@ -158,6 +164,12 @@ fn highlight_code_blocks() {
         return;
     };
     script.set_id("mf-shiki");
-    let _ = script.set_attribute("src", "/assets/js/shiki.bundle.js");
-    let _ = head.append_child(&script);
+    // Highlighting is cosmetic: on failure the code stays readable unstyled.
+    if let Err(err) = script.set_attribute("src", "/assets/js/shiki.bundle.js") {
+        leptos::logging::warn!("shiki script src: {err:?}");
+        return;
+    }
+    if let Err(err) = head.append_child(&script) {
+        leptos::logging::warn!("shiki script append: {err:?}");
+    }
 }

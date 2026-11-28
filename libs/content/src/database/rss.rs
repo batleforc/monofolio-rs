@@ -52,6 +52,20 @@ fn blog_link_from_handle(handle: &str) -> String {
 
 /// Convert an ISO 8601 date (`2026-04-18`, `2026-04-18T02:18:00Z`, `2026-04-18 02:18`,
 /// `...+02:00`) to the RFC 822 form RSS 2.0 requires. `None` when the input is not a real date.
+/// Days since 1970-01-01 (Howard Hinnant's `days_from_civil`); 1970-01-01 was a Thursday.
+#[expect(
+    clippy::arithmetic_side_effects,
+    reason = "inputs come from rfc822_date: a 4-digit year, month 1..=12, day 1..=31; every step stays far inside i64"
+)]
+fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
+    let y = if month <= 2 { year - 1 } else { year };
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let doy = (153 * (if month > 2 { month - 3 } else { month + 9 }) + 2) / 5 + day - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146_097 + doe - 719_468
+}
+
 fn rfc822_date(iso: &str) -> Option<String> {
     const DAYS: [&str; 7] = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"];
     const MONTHS: [&str; 12] = [
@@ -99,16 +113,9 @@ fn rfc822_date(iso: &str) -> Option<String> {
         None if rest.is_empty() => ("00:00:00".to_string(), "+0000".to_string()),
         None => return None,
     };
-    // Days since 1970-01-01 (Howard Hinnant's days_from_civil); 1970-01-01 was a Thursday.
-    let y = if month <= 2 { year - 1 } else { year };
-    let era = y.div_euclid(400);
-    let yoe = y - era * 400;
-    let m = month as i64;
-    let doy = (153 * (if m > 2 { m - 3 } else { m + 9 }) + 2) / 5 + day - 1;
-    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-    let days = era * 146_097 + doe - 719_468;
-    let weekday = DAYS.get(days.rem_euclid(7) as usize)?;
-    let month_name = MONTHS.get(month - 1)?;
+    let days = days_from_civil(year, i64::try_from(month).ok()?, day);
+    let weekday = DAYS.get(usize::try_from(days.rem_euclid(7)).ok()?)?;
+    let month_name = MONTHS.get(month.checked_sub(1)?)?;
     Some(format!(
         "{weekday}, {day:02} {month_name} {year} {time} {zone}"
     ))

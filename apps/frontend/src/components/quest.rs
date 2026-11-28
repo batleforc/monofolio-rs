@@ -63,7 +63,10 @@ pub fn quest_target(project: &ProjectSummary) -> (String, bool) {
             (target, true)
         }
         Some(target) => (format!("/{}", target.trim_start_matches('/')), false),
-        None => (format!("/{}", project.handle.trim_start_matches('/')), false),
+        None => (
+            format!("/{}", project.handle.trim_start_matches('/')),
+            false,
+        ),
     }
 }
 
@@ -154,7 +157,11 @@ fn branch(node: &ProjectSummary, all: &[ProjectSummary]) -> Branch {
     } else {
         QuestStatus::Done
     });
-    Branch { node: node.clone(), articles, status }
+    Branch {
+        node: node.clone(),
+        articles,
+        status,
+    }
 }
 
 /// Arrange the flat `/nav/projects` list into the journal tree.
@@ -211,7 +218,14 @@ pub fn filter_status(project: &ProjectSummary) -> QuestStatus {
 pub fn QuestPanel(handle: String, quest: QuestMeta) -> impl IntoView {
     let t = use_translations();
     let projects = Resource::new(|| (), |_| api::projects_nav());
-    let QuestMeta { kind: quest_kind, status, docs, objectives, timeline, .. } = quest;
+    let QuestMeta {
+        kind: quest_kind,
+        status,
+        docs,
+        objectives,
+        timeline,
+        ..
+    } = quest;
     let status = status.unwrap_or(QuestStatus::Active);
     let upcoming = quest_kind == Some(QuestKind::Main) && status == QuestStatus::Planned;
     let done = objectives.iter().filter(|o| o.done).count();
@@ -371,7 +385,10 @@ mod tests {
             p("batlehub", Some(QuestKind::Product), Some("weebo")),
             p("monofolio", Some(QuestKind::Side), None),
             p("orphan", None, Some("missing")),
-            ProjectSummary { handle: "legacy".into(), ..ProjectSummary::default() },
+            ProjectSummary {
+                handle: "legacy".into(),
+                ..ProjectSummary::default()
+            },
         ];
         let j = build_journal(&all);
         assert_eq!(j.mains.len(), 1);
@@ -392,10 +409,17 @@ mod tests {
         if let Some(q) = todo.quest.as_mut() {
             q.status = Some(QuestStatus::Planned);
         }
-        let all = vec![p("git", Some(QuestKind::Side), None), p("done", None, Some("git")), todo.clone()];
+        let all = vec![
+            p("git", Some(QuestKind::Side), None),
+            p("done", None, Some("git")),
+            todo.clone(),
+        ];
         assert_eq!(branch(&all[0], &all).status, QuestStatus::Active);
         let only_todo = vec![p("git", Some(QuestKind::Side), None), todo];
-        assert_eq!(branch(&only_todo[0], &only_todo).status, QuestStatus::Planned);
+        assert_eq!(
+            branch(&only_todo[0], &only_todo).status,
+            QuestStatus::Planned
+        );
     }
 
     #[test]
@@ -408,7 +432,10 @@ mod tests {
         let j = build_journal(std::slice::from_ref(&homelab));
         assert!(j.mains.is_empty());
         assert_eq!(j.upcoming.len(), 1);
-        assert_eq!(quest_target(&homelab), ("https://example.org/doc".into(), true));
+        assert_eq!(
+            quest_target(&homelab),
+            ("https://example.org/doc".into(), true)
+        );
         assert_eq!(quest_target(&p("a/b", None, None)), ("/a/b".into(), false));
     }
 }

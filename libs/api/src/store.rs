@@ -176,6 +176,6 @@ mod tests {
         assert!(store.reload().is_err());
         assert_eq!(store.current().home.name, "second");
 
-        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::remove_dir_all(&dir).expect("cleanup temporary store dir");
     }
 }

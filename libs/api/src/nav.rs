@@ -149,7 +149,10 @@ pub fn build_doc_stack(database: &ContentDatabase) -> Vec<DocStackNode> {
     let mut used_by: HashMap<String, Vec<String>> = HashMap::new();
     for node in &nodes {
         for dep in &node.depends_on {
-            used_by.entry(dep.clone()).or_default().push(node.handle.clone());
+            used_by
+                .entry(dep.clone())
+                .or_default()
+                .push(node.handle.clone());
         }
     }
     for node in &mut nodes {
@@ -180,7 +183,7 @@ pub fn build_technology_mindmap(database: &ContentDatabase) -> Vec<TechnologyMin
         for (index, segment) in segments.iter().enumerate() {
             handle_parts.push((*segment).to_string());
             let handle = handle_parts.join("/");
-            let is_leaf = index + 1 == segments.len();
+            let is_leaf = index.saturating_add(1) == segments.len();
 
             let node = current.entry(handle.clone()).or_insert_with(|| {
                 let title = title_by_handle
@@ -680,9 +683,18 @@ mod tests {
         }
         let nodes = build_doc_stack(&db);
         let node = |h: &str| nodes.iter().find(|n| n.handle == h).expect(h);
-        assert_eq!(node("docs/a-page").layer, Some(model::StackLayer::Applications));
-        assert_eq!(node("docs/a-page").depends_on, vec!["docs/sub-folder/sub-page"]);
-        assert_eq!(node("docs/sub-folder/sub-page").used_by, vec!["docs/a-page"]);
+        assert_eq!(
+            node("docs/a-page").layer,
+            Some(model::StackLayer::Applications)
+        );
+        assert_eq!(
+            node("docs/a-page").depends_on,
+            vec!["docs/sub-folder/sub-page"]
+        );
+        assert_eq!(
+            node("docs/sub-folder/sub-page").used_by,
+            vec!["docs/a-page"]
+        );
         assert_eq!(node("docs").layer, None);
         assert!(nodes.iter().all(|n| !n.handle.starts_with("blogs/")));
     }

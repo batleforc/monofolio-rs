@@ -4,8 +4,8 @@
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    BlogTimelineEntry, ContentDatabase, ContentEntry, ContentLink, HistoryEntry, HomeConfig, MarkdownContent,
-    QuestMeta, SocialLink, StackLayer,
+    BlogTimelineEntry, ContentDatabase, ContentEntry, ContentLink, HistoryEntry, HomeConfig,
+    MarkdownContent, QuestMeta, SocialLink, StackLayer,
 };
 
 /// A lightweight project summary derived from a [`ContentEntry`].

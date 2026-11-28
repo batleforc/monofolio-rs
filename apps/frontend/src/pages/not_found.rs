@@ -20,8 +20,11 @@ fn increment_not_found_counter() -> u64 {
                     .flatten()
                     .and_then(|v| v.parse::<u64>().ok())
                     .unwrap_or(0)
-                    + 1;
-                let _ = storage.set_item("not_found_visit_count", &count.to_string());
+                    .saturating_add(1);
+                // An easter-egg counter: failing to save it only restarts the count.
+                if let Err(err) = storage.set_item("not_found_visit_count", &count.to_string()) {
+                    leptos::logging::warn!("could not save the 404 counter: {err:?}");
+                }
                 return count;
             }
         }

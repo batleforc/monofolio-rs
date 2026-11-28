@@ -5,8 +5,8 @@ use tw_merge::IntoTailwindClass;
 use web_sys::js_sys;
 
 use crate::components::quest::{
-    build_journal, filter_status, is_planned, quest_target, ArticleItem, Branch, Journal, MainQuest,
-    Plate, Stamp,
+    build_journal, filter_status, is_planned, quest_target, ArticleItem, Branch, Journal,
+    MainQuest, Plate, Stamp,
 };
 use crate::components::ui::{
     ButtonClass, ButtonSize, ButtonVariant, Card, LinkCard, PageTitle, SectionInner, TagBadge,
@@ -105,7 +105,12 @@ fn filter_journal(journal: Journal, filters: &Filters) -> Journal {
             let tools: Vec<_> = m.tools.into_iter().filter_map(prune).collect();
             let articles: Vec<_> = m.articles.into_iter().filter(|a| keep(a)).collect();
             (!chantiers.is_empty() || !tools.is_empty() || !articles.is_empty()).then_some(
-                MainQuest { chantiers, tools, articles, ..m },
+                MainQuest {
+                    chantiers,
+                    tools,
+                    articles,
+                    ..m
+                },
             )
         })
         .collect();
@@ -139,7 +144,11 @@ fn count_line(journal: &Journal, lang: Language) -> String {
     // Quests always shown; empty chantier/tool counts would only add noise.
     let [quests, chantiers, tools] = parts;
     std::iter::once(quests)
-        .chain([chantiers, tools].into_iter().filter(|part| !part.starts_with("0 ")))
+        .chain(
+            [chantiers, tools]
+                .into_iter()
+                .filter(|part| !part.starts_with("0 ")),
+        )
         .collect::<Vec<_>>()
         .join(" · ")
 }
@@ -193,9 +202,16 @@ fn read_projects_query_from_url() -> (Filters, usize) {
 fn sync_projects_query_to_url(filters: &Filters, page: usize) {
     let mut pairs: Vec<String> = Vec::new();
     if !filters.query.trim().is_empty() {
-        pairs.push(format!("q={}", encode_query_component(filters.query.trim())));
+        pairs.push(format!(
+            "q={}",
+            encode_query_component(filters.query.trim())
+        ));
     }
-    for (key, value) in [("tag", &filters.tag), ("tech", &filters.techno), ("status", &filters.status)] {
+    for (key, value) in [
+        ("tag", &filters.tag),
+        ("tech", &filters.techno),
+        ("status", &filters.status),
+    ] {
         if value != "all" {
             pairs.push(format!("{key}={}", encode_query_component(value)));
         }
@@ -339,9 +355,8 @@ fn QuestJournal(projects: Vec<ProjectSummary>) -> impl IntoView {
 
     let unique = move |pick: fn(&ProjectSummary) -> &Vec<String>| {
         Memo::new(move |_| {
-            let mut values: Vec<String> = projects_data.with(|all| {
-                all.iter().flat_map(|p| pick(p).iter().cloned()).collect()
-            });
+            let mut values: Vec<String> = projects_data
+                .with(|all| all.iter().flat_map(|p| pick(p).iter().cloned()).collect());
             values.sort();
             values.dedup();
             values
@@ -420,9 +435,16 @@ fn QuestJournal(projects: Vec<ProjectSummary>) -> impl IntoView {
         ]
     });
 
-    let ghost_btn = ButtonClass { variant: ButtonVariant::Ghost, size: ButtonSize::Default }.to_class();
-    let outline_btn =
-        ButtonClass { variant: ButtonVariant::Outline, size: ButtonSize::Default }.to_class();
+    let ghost_btn = ButtonClass {
+        variant: ButtonVariant::Ghost,
+        size: ButtonSize::Default,
+    }
+    .to_class();
+    let outline_btn = ButtonClass {
+        variant: ButtonVariant::Outline,
+        size: ButtonSize::Default,
+    }
+    .to_class();
 
     let reset_btn = ghost_btn.clone();
     view! {
@@ -584,7 +606,9 @@ fn focus_side_heading() {
                 .and_then(|el| el.dyn_into::<web_sys::HtmlElement>().ok())
             {
                 if let Err(err) = heading.focus() {
-                    leptos::logging::warn!("pagination: could not focus the side quests heading: {err:?}");
+                    leptos::logging::warn!(
+                        "pagination: could not focus the side quests heading: {err:?}"
+                    );
                 }
             }
         },
@@ -596,13 +620,20 @@ fn focus_side_heading() {
 fn MainQuestBlock(main: MainQuest) -> impl IntoView {
     let t = use_translations();
     let lang = use_language();
-    let MainQuest { node, status, chantiers, tools, articles } = main;
+    let MainQuest {
+        node,
+        status,
+        chantiers,
+        tools,
+        articles,
+    } = main;
     let heading_id = format!("quest-{}", node.handle.replace('/', "-"));
     let own_page = format!("/{}", node.handle.trim_start_matches('/'));
     let (follow_href, follow_external) = quest_target(&node);
     let docs = node.quest.as_ref().and_then(|q| q.docs.clone());
-    let (written, planned): (Vec<Branch>, Vec<Branch>) =
-        chantiers.into_iter().partition(|c| c.status != QuestStatus::Planned);
+    let (written, planned): (Vec<Branch>, Vec<Branch>) = chantiers
+        .into_iter()
+        .partition(|c| c.status != QuestStatus::Planned);
     let article_count = written
         .iter()
         .chain(tools.iter())
@@ -614,20 +645,44 @@ fn MainQuestBlock(main: MainQuest) -> impl IntoView {
         let (c, o) = (written.len().saturating_add(planned.len()), tools.len());
         move || {
             let parts = match lang.get() {
-                Language::Fr => [plural(c, "chantier", "chantiers"), plural(o, "outil", "outils"), plural(article_count, "article", "articles")],
-                Language::En => [plural(c, "workstream", "workstreams"), plural(o, "tool", "tools"), plural(article_count, "article", "articles")],
+                Language::Fr => [
+                    plural(c, "chantier", "chantiers"),
+                    plural(o, "outil", "outils"),
+                    plural(article_count, "article", "articles"),
+                ],
+                Language::En => [
+                    plural(c, "workstream", "workstreams"),
+                    plural(o, "tool", "tools"),
+                    plural(article_count, "article", "articles"),
+                ],
             };
-            parts.into_iter().filter(|part| !part.starts_with("0 ")).collect::<Vec<_>>().join(" · ")
+            parts
+                .into_iter()
+                .filter(|part| !part.starts_with("0 "))
+                .collect::<Vec<_>>()
+                .join(" · ")
         }
     };
     let child_count = [written.len(), planned.len(), tools.len(), articles.len()]
         .into_iter()
         .fold(0usize, usize::saturating_add);
     let hidden_chantiers = written.len().saturating_sub(MAX_CHANTIERS);
-    let primary = ButtonClass { variant: ButtonVariant::Primary, size: ButtonSize::Default }.to_class();
-    let outline = ButtonClass { variant: ButtonVariant::Outline, size: ButtonSize::Default }.to_class();
+    let primary = ButtonClass {
+        variant: ButtonVariant::Primary,
+        size: ButtonSize::Default,
+    }
+    .to_class();
+    let outline = ButtonClass {
+        variant: ButtonVariant::Outline,
+        size: ButtonSize::Default,
+    }
+    .to_class();
     let labelled_by = heading_id.clone();
-    let follow = if follow_external { follow_href } else { own_page.clone() };
+    let follow = if follow_external {
+        follow_href
+    } else {
+        own_page.clone()
+    };
     let more_chantiers = own_page.clone();
     let more_articles = own_page;
 
@@ -733,7 +788,11 @@ fn ArticleList(articles: Vec<ProjectSummary>, more_href: String) -> impl IntoVie
 
 #[component]
 fn BranchCard(branch: Branch) -> impl IntoView {
-    let Branch { node, articles, status } = branch;
+    let Branch {
+        node,
+        articles,
+        status,
+    } = branch;
     let n = articles.iter().filter(|a| !is_planned(a)).count();
     let page = format!("/{}", node.handle.trim_start_matches('/'));
     view! {
@@ -753,7 +812,11 @@ fn BranchCard(branch: Branch) -> impl IntoView {
 #[component]
 fn ToolPlate(branch: Branch) -> impl IntoView {
     let t = use_translations();
-    let Branch { node, articles, status } = branch;
+    let Branch {
+        node,
+        articles,
+        status,
+    } = branch;
     let docs = node.quest.as_ref().and_then(|q| q.docs.clone());
     let description = node.description.clone();
     let page = format!("/{}", node.handle.trim_start_matches('/'));
@@ -780,7 +843,11 @@ fn ToolPlate(branch: Branch) -> impl IntoView {
 
 #[component]
 fn SideQuestCard(project: ProjectSummary) -> impl IntoView {
-    let status = project.quest.as_ref().and_then(|q| q.status).unwrap_or(QuestStatus::Active);
+    let status = project
+        .quest
+        .as_ref()
+        .and_then(|q| q.status)
+        .unwrap_or(QuestStatus::Active);
     let description = project.description.clone();
     let techno: Vec<String> = project.techno.iter().take(4).cloned().collect();
     let title_class = if status == QuestStatus::Abandoned {
@@ -807,12 +874,21 @@ mod tests {
     use super::*;
     use model::{QuestKind, QuestMeta};
 
-    fn p(handle: &str, kind: Option<QuestKind>, parent: Option<&str>, techno: &[&str]) -> ProjectSummary {
+    fn p(
+        handle: &str,
+        kind: Option<QuestKind>,
+        parent: Option<&str>,
+        techno: &[&str],
+    ) -> ProjectSummary {
         ProjectSummary {
             handle: handle.into(),
             title: handle.into(),
             techno: techno.iter().map(|s| s.to_string()).collect(),
-            quest: Some(QuestMeta { kind, parent: parent.map(str::to_string), ..QuestMeta::default() }),
+            quest: Some(QuestMeta {
+                kind,
+                parent: parent.map(str::to_string),
+                ..QuestMeta::default()
+            }),
             ..ProjectSummary::default()
         }
     }
@@ -827,14 +903,22 @@ mod tests {
             p("netbird", None, Some("vpn"), &["Netbird"]),
             p("poc", Some(QuestKind::Side), None, &["ArgoCD"]),
         ];
-        let filters = Filters { query: "forgejo".into(), tag: "all".into(), techno: "all".into(), status: "all".into() };
+        let filters = Filters {
+            query: "forgejo".into(),
+            tag: "all".into(),
+            techno: "all".into(),
+            status: "all".into(),
+        };
         let j = filter_journal(build_journal(&all), &filters);
         assert_eq!(j.mains.len(), 1);
         assert_eq!(j.mains[0].chantiers.len(), 1);
         assert_eq!(j.mains[0].chantiers[0].node.handle, "git");
         assert!(j.sides.is_empty());
 
-        let none = Filters { query: "nothing".into(), ..filters };
+        let none = Filters {
+            query: "nothing".into(),
+            ..filters
+        };
         let j = filter_journal(build_journal(&all), &none);
         assert!(j.mains.is_empty() && j.sides.is_empty());
     }

@@ -33,17 +33,19 @@ pub fn build_person_json_ld(data: &HomeResponse) -> String {
         "sameAs": data.url.iter().map(|l| l.url.clone()).collect::<Vec<_>>(),
     });
 
-    if let Some(email) = &data.contact_email {
-        person["email"] = json!(email);
-    }
-    if let Some(job) = &data.current_work {
-        person["jobTitle"] = json!(job);
-    }
-    if let Some(location) = &data.contact_location {
-        person["address"] = json!({
-            "@type": "PostalAddress",
-            "addressLocality": location,
-        });
+    if let Some(fields) = person.as_object_mut() {
+        if let Some(email) = &data.contact_email {
+            fields.insert("email".into(), json!(email));
+        }
+        if let Some(job) = &data.current_work {
+            fields.insert("jobTitle".into(), json!(job));
+        }
+        if let Some(location) = &data.contact_location {
+            fields.insert(
+                "address".into(),
+                json!({ "@type": "PostalAddress", "addressLocality": location }),
+            );
+        }
     }
 
     person.to_string()

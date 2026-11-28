@@ -49,7 +49,10 @@ pub struct GlobalContext {
 /// Crée un [`GlobalContext`] Takumi avec la police Inter chargée.
 pub fn build_miniature_context() -> GlobalContext {
     let mut context = GlobalContext::default();
-    let _ = context.fonts.register(FontResource::new(INTER_FONT));
+    // The font is embedded: if it is rejected, miniatures still render with the fallback face.
+    if let Err(err) = context.fonts.register(FontResource::new(INTER_FONT)) {
+        tracing::warn!("miniature: embedded Inter font rejected: {err:?}");
+    }
     context
 }
 
@@ -547,7 +550,13 @@ fn extract_icomoon_symbol(
                 ),
             })?;
 
-    let symbol_content = symbol_match.get(1).unwrap().as_str();
+    let symbol_content = symbol_match
+        .get(1)
+        .ok_or_else(|| ContentDatabaseError::MiniatureRender {
+            path: svg_path.display().to_string(),
+            message: format!("symbol '{symbol_id}' has no body in the icomoon SVG"),
+        })?
+        .as_str();
 
     // Extract viewBox attribute
     let view_box_pattern = format!(

@@ -19,10 +19,18 @@ const FG: &str = "oklch(0.93 0.018 25)";
 const MUTED: &str = "oklch(0.58 0.04 30)";
 const PRIMARY: &str = "oklch(0.65 0.26 25)";
 
+#[expect(
+    clippy::expect_used,
+    reason = "only called with the palette constants above; a typo fails this dev tool on its first run"
+)]
 fn parse_bg(input: &str) -> ColorInput {
     ColorInput::from_css_str(input).expect("invalid bg color")
 }
 
+#[expect(
+    clippy::expect_used,
+    reason = "same as parse_bg: palette constants only"
+)]
 fn parse_fg(input: &str) -> ColorInput {
     ColorInput::from_css_str(input).expect("invalid fg color")
 }
@@ -315,7 +323,10 @@ fn main() {
     };
 
     let mut fonts = Fonts::default();
-    let _ = fonts.register(FontResource::new(INTER_FONT));
+    // The font is embedded: if it is rejected, the signature still renders with the fallback face.
+    if let Err(err) = fonts.register(FontResource::new(INTER_FONT)) {
+        eprintln!("Embedded Inter font rejected: {err:?}");
+    }
 
     match render_signature(&home, &output_path, &fonts) {
         Ok(()) => println!("Signature generated: {}", output_path.display()),

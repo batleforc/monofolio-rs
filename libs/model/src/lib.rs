@@ -7,13 +7,13 @@ pub mod home;
 pub mod markdown;
 
 pub use database::{
-    BlogTimelineEntry, ContentDatabase, ContentDates, ContentEntry, ContentKind, ContentLink, SidebarItem,
-    TechnologyMindmapEntry,
+    BlogTimelineEntry, ContentDatabase, ContentDates, ContentEntry, ContentKind, ContentLink,
+    SidebarItem, TechnologyMindmapEntry,
 };
 pub use home::{HistoryEntry, HomeConfig, SocialLink};
 pub use markdown::{
-    MarkdownContent, MarkdownHeading, MarkdownNode, QuestKind, QuestMeta, QuestObjective, QuestStatus,
-    QuestTimelineEntry, StackLayer, StackMeta, TechnologyMaturity,
+    MarkdownContent, MarkdownHeading, MarkdownNode, QuestKind, QuestMeta, QuestObjective,
+    QuestStatus, QuestTimelineEntry, StackLayer, StackMeta, TechnologyMaturity,
 };
 
 /// Public origin of the site, used for absolute URLs (canonical, sitemap, RSS).

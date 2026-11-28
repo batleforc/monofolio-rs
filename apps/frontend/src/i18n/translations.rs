@@ -7,20 +7,17 @@ pub enum Language {
 
 impl Language {
     /// BCP-47 language tag.
-    #[cfg_attr(feature = "ssr", allow(dead_code))]
+    #[cfg_attr(
+        feature = "ssr",
+        expect(
+            dead_code,
+            reason = "read only by the hydrate build (localStorage, <html lang>)"
+        )
+    )]
     pub fn as_str(self) -> &'static str {
         match self {
             Language::Fr => "fr",
             Language::En => "en",
-        }
-    }
-
-    /// Short label displayed in the current-language indicator.
-    #[allow(dead_code)]
-    pub fn label(self) -> &'static str {
-        match self {
-            Language::Fr => "FR",
-            Language::En => "EN",
         }
     }
 
@@ -220,7 +217,10 @@ pub struct Translations {
     pub dino_score_label: &'static str,
     pub dino_best_label: &'static str,
     pub dino_canvas_label: &'static str,
-    #[cfg_attr(feature = "ssr", allow(dead_code))]
+    #[cfg_attr(
+        feature = "ssr",
+        expect(dead_code, reason = "drawn on the canvas by the hydrate build only")
+    )]
     pub dino_canvas_start: &'static str,
     // ── code block ──
     pub code_copied: &'static str,

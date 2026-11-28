@@ -25,7 +25,9 @@ pub fn provide_i18n() {
             .and_then(|w| w.document())
             .and_then(|d| d.document_element())
         {
-            let _ = root.set_attribute("lang", code);
+            if let Err(err) = root.set_attribute("lang", code) {
+                leptos::logging::warn!("could not set <html lang>: {err:?}");
+            }
         }
     });
 }
@@ -34,6 +36,10 @@ pub fn provide_i18n() {
 ///
 /// # Panics
 /// Panics if `provide_i18n` was not called in an ancestor.
+#[expect(
+    clippy::expect_used,
+    reason = "a missing provider is a wiring bug in App, caught on the first render of every page"
+)]
 pub fn use_language() -> RwSignal<Language> {
     use_context::<RwSignal<Language>>()
         .expect("i18n context not found - call provide_i18n() in an ancestor component")
@@ -85,6 +91,9 @@ fn load_lang_from_storage() -> Language {
 #[cfg(not(feature = "ssr"))]
 fn save_lang_to_storage(lang: Language) {
     if let Some(ls) = web_sys::window().and_then(|w| w.local_storage().ok().flatten()) {
-        let _ = ls.set_item("lang", lang.as_str());
+        // Not persisting only means the choice resets on reload (private mode, quota).
+        if let Err(err) = ls.set_item("lang", lang.as_str()) {
+            leptos::logging::warn!("could not save the language: {err:?}");
+        }
     }
 }

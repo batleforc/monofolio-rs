@@ -24,7 +24,11 @@ fn LatestProjectsSection(projects: Vec<ProjectSummary>) -> impl IntoView {
     // Chantiers and forged tools are structure pages of a quest, not projects to showcase.
     let mut latest_projects: Vec<ProjectSummary> = projects
         .into_iter()
-        .filter(|p| !p.quest.as_ref().is_some_and(|q| q.kind.is_some() && q.parent.is_some()))
+        .filter(|p| {
+            !p.quest
+                .as_ref()
+                .is_some_and(|q| q.kind.is_some() && q.parent.is_some())
+        })
         .collect();
     latest_projects.sort_by(|a, b| b.released_at.cmp(&a.released_at));
 

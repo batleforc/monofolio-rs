@@ -55,7 +55,11 @@ fn folder_meta_title_names_the_sidebar_folder() {
     .expect("should write page");
 
     let database = build_content_database(&root).expect("database should build");
-    let docs = database.sidebar.iter().find(|i| i.handle == "docs").expect("docs root");
+    let docs = database
+        .sidebar
+        .iter()
+        .find(|i| i.handle == "docs")
+        .expect("docs root");
     assert_eq!(docs.children[0].title, "GitOps");
 
     fs::remove_dir_all(root).expect("cleanup should succeed");

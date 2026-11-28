@@ -38,7 +38,7 @@ pub(crate) fn handle_from_relative_path(relative_path: &Path, content_root: &Pat
         .unwrap_or(true);
 
     if is_index_file && index_is_main_item {
-        let _ = segments.pop();
+        segments.pop();
     }
 
     segments

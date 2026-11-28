@@ -143,7 +143,8 @@ async fn main() -> anyhow::Result<()> {
         "{content_base_path}/public"
     )));
 
-    let conf = leptos::config::get_configuration(None).unwrap();
+    let conf = leptos::config::get_configuration(None)
+        .context("Failed to read the Leptos configuration (Cargo.toml / LEPTOS_* env)")?;
     let addr = conf.leptos_options.site_addr;
     let routes = generate_route_list(frontend::App);
     let tracking_script_src = std::env::var("TRACKING_SCRIPT_SRC").ok();

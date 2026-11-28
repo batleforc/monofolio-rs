@@ -23,7 +23,7 @@ pub fn format_display_date(raw: &str, lang: Language) -> String {
         return trimmed.to_string();
     };
 
-    let month_name = match lang {
+    let months = match lang {
         Language::Fr => [
             "janvier",
             "février",
@@ -37,7 +37,7 @@ pub fn format_display_date(raw: &str, lang: Language) -> String {
             "octobre",
             "novembre",
             "décembre",
-        ][month_index - 1],
+        ],
         Language::En => [
             "January",
             "February",
@@ -51,7 +51,10 @@ pub fn format_display_date(raw: &str, lang: Language) -> String {
             "October",
             "November",
             "December",
-        ][month_index - 1],
+        ],
+    };
+    let Some(month_name) = month_index.checked_sub(1).and_then(|i| months.get(i)) else {
+        return trimmed.to_string();
     };
 
     match lang {

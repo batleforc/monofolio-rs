@@ -135,7 +135,10 @@ where
             resp.json::<T>().await.ok()
         }
         .await;
-        let _ = tx.send(value);
+        // Err means the caller dropped its future (navigated away): nobody to deliver to.
+        if tx.send(value).is_err() {
+            leptos::logging::debug_warn!("api: response dropped, its caller is gone");
+        }
     });
     async move { rx.await.ok().flatten() }
 }

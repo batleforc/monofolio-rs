@@ -116,7 +116,7 @@ pub fn render_doc_tree(
                                         render_doc_tree(
                                             children.clone(),
                                             active_handle_next.clone(),
-                                            depth + 1,
+                                            depth.saturating_add(1),
                                             expanded_folders,
                                         )
                                         .into_any()

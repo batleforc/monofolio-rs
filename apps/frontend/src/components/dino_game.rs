@@ -48,8 +48,10 @@ pub fn DinoGame() -> impl IntoView {
             last_time: f64,
         }
 
-        const CANVAS_W: f64 = 700.0;
-        const CANVAS_H: f64 = 200.0;
+        const CANVAS_W_PX: u32 = 700;
+        const CANVAS_H_PX: u32 = 200;
+        const CANVAS_W: f64 = CANVAS_W_PX as f64;
+        const CANVAS_H: f64 = CANVAS_H_PX as f64;
         const GROUND_Y: f64 = 160.0; // y of the ground line
         const PLAYER_X: f64 = 60.0;
         const PLAYER_W: f64 = 28.0;
@@ -60,7 +62,9 @@ pub fn DinoGame() -> impl IntoView {
         const SPEED_INC: f64 = 0.002; // gradual acceleration per frame (x2 original)
 
         fn load_high_score() -> f64 {
-            let window = web_sys::window().unwrap();
+            let Some(window) = web_sys::window() else {
+                return 0.0;
+            };
             if let Ok(Some(storage)) = window.local_storage() {
                 if let Ok(Some(val)) = storage.get_item("not_found_high_score") {
                     return val.parse::<f64>().unwrap_or(0.0);
@@ -70,9 +74,22 @@ pub fn DinoGame() -> impl IntoView {
         }
 
         fn save_high_score(score: f64) {
-            let window = web_sys::window().unwrap();
+            let Some(window) = web_sys::window() else {
+                return;
+            };
             if let Ok(Some(storage)) = window.local_storage() {
-                let _ = storage.set_item("not_found_high_score", &score.to_string());
+                // An easter-egg score: failing to save it only resets the best score.
+                if let Err(err) = storage.set_item("not_found_high_score", &score.to_string()) {
+                    leptos::logging::warn!("could not save the high score: {err:?}");
+                }
+            }
+        }
+
+        /// `fill_text` only errs on a broken canvas; a missing label is not worth a log line per
+        /// frame, so debug builds report it and release builds draw on.
+        fn text(ctx: &web_sys::CanvasRenderingContext2d, label: &str, x: f64, y: f64) {
+            if let Err(err) = ctx.fill_text(label, x, y) {
+                leptos::logging::debug_warn!("dino: fill_text failed: {err:?}");
             }
         }
 
@@ -172,10 +189,10 @@ pub fn DinoGame() -> impl IntoView {
             ctx.set_fill_style_str("#00ffdc");
             ctx.set_font("bold 14px monospace");
             let best_word = t.dino_best_label;
-            let score_str = format!("Score: {:05}", data.score as u64);
-            let best_str = format!("{best_word}: {:05}", data.high_score as u64);
-            let _ = ctx.fill_text(&score_str, CANVAS_W - 160.0, 20.0);
-            let _ = ctx.fill_text(&best_str, CANVAS_W - 160.0, 38.0);
+            let score_str = format!("Score: {:05.0}", data.score.floor());
+            let best_str = format!("{best_word}: {:05.0}", data.high_score.floor());
+            text(ctx, &score_str, CANVAS_W - 160.0, 20.0);
+            text(ctx, &best_str, CANVAS_W - 160.0, 38.0);
 
             // Overlays
             match data.state {
@@ -185,14 +202,16 @@ pub fn DinoGame() -> impl IntoView {
                     ctx.fill_rect(0.0, 0.0, CANVAS_W, CANVAS_H);
                     ctx.set_fill_style_str("#00ffdc");
                     ctx.set_font("bold 18px monospace");
-                    let _ = ctx.fill_text(
+                    text(
+                        ctx,
                         "[ CYBER RUNNER ]",
                         CANVAS_W / 2.0 - 100.0,
                         CANVAS_H / 2.0 - 14.0,
                     );
                     ctx.set_font("13px monospace");
                     ctx.set_fill_style_str("#aaaaaa");
-                    let _ = ctx.fill_text(
+                    text(
+                        ctx,
                         t.dino_canvas_start,
                         CANVAS_W / 2.0 - 115.0,
                         CANVAS_H / 2.0 + 12.0,
@@ -203,19 +222,29 @@ pub fn DinoGame() -> impl IntoView {
                     ctx.fill_rect(0.0, 0.0, CANVAS_W, CANVAS_H);
                     ctx.set_fill_style_str("#ff2244");
                     ctx.set_font("bold 22px monospace");
-                    let _ =
-                        ctx.fill_text("GAME OVER", CANVAS_W / 2.0 - 70.0, CANVAS_H / 2.0 - 16.0);
+                    text(
+                        ctx,
+                        "GAME OVER",
+                        CANVAS_W / 2.0 - 70.0,
+                        CANVAS_H / 2.0 - 16.0,
+                    );
                     ctx.set_fill_style_str("#00ffdc");
                     ctx.set_font("14px monospace");
                     let final_score = format!(
-                        "Score: {}  |  {best_word}: {}",
-                        data.score as u64, data.high_score as u64
+                        "Score: {:.0}  |  {best_word}: {:.0}",
+                        data.score.floor(),
+                        data.high_score.floor()
                     );
-                    let _ =
-                        ctx.fill_text(&final_score, CANVAS_W / 2.0 - 110.0, CANVAS_H / 2.0 + 8.0);
+                    text(
+                        ctx,
+                        &final_score,
+                        CANVAS_W / 2.0 - 110.0,
+                        CANVAS_H / 2.0 + 8.0,
+                    );
                     ctx.set_fill_style_str("#aaaaaa");
                     ctx.set_font("13px monospace");
-                    let _ = ctx.fill_text(
+                    text(
+                        ctx,
                         t.dino_restart_label,
                         CANVAS_W / 2.0 - 96.0,
                         CANVAS_H / 2.0 + 30.0,
@@ -231,15 +260,19 @@ pub fn DinoGame() -> impl IntoView {
                 None => return,
             };
 
-            canvas_el.set_width(CANVAS_W as u32);
-            canvas_el.set_height(CANVAS_H as u32);
+            canvas_el.set_width(CANVAS_W_PX);
+            canvas_el.set_height(CANVAS_H_PX);
 
-            let ctx: web_sys::CanvasRenderingContext2d = canvas_el
+            // No 2D context (very old browser, canvas disabled): the easter egg just stays blank.
+            let Some(ctx) = canvas_el
                 .get_context("2d")
-                .unwrap()
-                .unwrap()
-                .dyn_into()
-                .unwrap();
+                .ok()
+                .flatten()
+                .and_then(|c| c.dyn_into::<web_sys::CanvasRenderingContext2d>().ok())
+            else {
+                leptos::logging::warn!("dino: no 2d canvas context");
+                return;
+            };
 
             let high_score = load_high_score();
             let data = Rc::new(RefCell::new(new_game_data(high_score)));
@@ -254,7 +287,9 @@ pub fn DinoGame() -> impl IntoView {
             let data_raf = data.clone();
             let ctx_raf = ctx.clone();
 
-            let window = web_sys::window().unwrap();
+            let Some(window) = web_sys::window() else {
+                return;
+            };
 
             // We use a Rc<RefCell<Option<Closure>>> trick so the closure can schedule itself
             #[expect(
@@ -279,7 +314,7 @@ pub fn DinoGame() -> impl IntoView {
                     // Speed ramp
                     d.speed += SPEED_INC * dt / 16.0;
                     d.score += d.speed * dt / 16.0 / 6.0;
-                    d.frame_count += 1;
+                    d.frame_count = d.frame_count.wrapping_add(1);
 
                     // Player physics
                     d.player_vy += GRAVITY;
@@ -297,6 +332,11 @@ pub fn DinoGame() -> impl IntoView {
                     d.obstacles.retain(|o| o.x + o.width > -10.0);
 
                     // Spawn obstacle: every ~70-120 frames, scaled by speed
+                    #[expect(
+                        clippy::cast_possible_truncation,
+                        clippy::cast_sign_loss,
+                        reason = "clamped to 50.0..=120.0 (speed starts at 2 and only grows), whole frames wanted"
+                    )]
                     let spawn_interval = ((120.0 - d.speed * 4.0).max(50.0)) as u64;
                     if d.frame_count.is_multiple_of(spawn_interval) {
                         use js_sys::Math;
@@ -342,28 +382,28 @@ pub fn DinoGame() -> impl IntoView {
                 }
 
                 // Schedule next frame
-                let win = web_sys::window().unwrap();
-                if let Some(cb) = raf_closure_clone.borrow().as_ref() {
-                    let id = win
-                        .request_animation_frame(cb.as_ref().unchecked_ref())
-                        .unwrap();
-                    raf_handle.set(Some(id));
+                // No next frame: the loop rests, the next input restarts it.
+                raf_handle.set(None);
+                if let (Some(win), Some(cb)) =
+                    (web_sys::window(), raf_closure_clone.borrow().as_ref())
+                {
+                    match win.request_animation_frame(cb.as_ref().unchecked_ref()) {
+                        Ok(id) => raf_handle.set(Some(id)),
+                        Err(err) => {
+                            leptos::logging::warn!("dino: requestAnimationFrame failed: {err:?}")
+                        }
+                    }
                 }
             }) as Box<dyn FnMut(f64)>));
 
             // Kick off the loop
-            {
-                let id = window
-                    .request_animation_frame(
-                        raf_closure
-                            .borrow()
-                            .as_ref()
-                            .unwrap()
-                            .as_ref()
-                            .unchecked_ref(),
-                    )
-                    .unwrap();
-                raf_handle.set(Some(id));
+            if let Some(cb) = raf_closure.borrow().as_ref() {
+                match window.request_animation_frame(cb.as_ref().unchecked_ref()) {
+                    Ok(id) => raf_handle.set(Some(id)),
+                    Err(err) => {
+                        leptos::logging::warn!("dino: requestAnimationFrame failed: {err:?}")
+                    }
+                }
             }
 
             // ---- Input handlers ----
@@ -418,13 +458,14 @@ pub fn DinoGame() -> impl IntoView {
                         }
                     },
                 ));
-                canvas_el
-                    .add_event_listener_with_callback(
-                        "keydown",
-                        keydown_cb.as_ref().unchecked_ref(),
-                    )
-                    .unwrap();
-                keydown_cb.forget();
+                match canvas_el.add_event_listener_with_callback(
+                    "keydown",
+                    keydown_cb.as_ref().unchecked_ref(),
+                ) {
+                    // The listener lives as long as the canvas: hand the closure to JS.
+                    Ok(()) => keydown_cb.forget(),
+                    Err(err) => leptos::logging::warn!("dino: keydown listener: {err:?}"),
+                }
             }
 
             // Click
@@ -435,10 +476,12 @@ pub fn DinoGame() -> impl IntoView {
                         jump_fn();
                     },
                 ));
-                canvas_el
+                match canvas_el
                     .add_event_listener_with_callback("click", click_cb.as_ref().unchecked_ref())
-                    .unwrap();
-                click_cb.forget();
+                {
+                    Ok(()) => click_cb.forget(),
+                    Err(err) => leptos::logging::warn!("dino: click listener: {err:?}"),
+                }
             }
 
             // Touchstart
@@ -450,20 +493,23 @@ pub fn DinoGame() -> impl IntoView {
                         jump_fn();
                     },
                 ));
-                canvas_el
-                    .add_event_listener_with_callback(
-                        "touchstart",
-                        touch_cb.as_ref().unchecked_ref(),
-                    )
-                    .unwrap();
-                touch_cb.forget();
+                match canvas_el.add_event_listener_with_callback(
+                    "touchstart",
+                    touch_cb.as_ref().unchecked_ref(),
+                ) {
+                    Ok(()) => touch_cb.forget(),
+                    Err(err) => leptos::logging::warn!("dino: touchstart listener: {err:?}"),
+                }
             }
 
             // Cleanup: cancel rAF when component unmounts (via on_cleanup).
             // raf_handle is RwSignal (Copy + Send + Sync) so on_cleanup accepts it.
             on_cleanup(move || {
                 if let Some(id) = raf_handle.get_untracked() {
-                    let _ = web_sys::window().map(|w| w.cancel_animation_frame(id));
+                    if let Some(Err(err)) = web_sys::window().map(|w| w.cancel_animation_frame(id))
+                    {
+                        leptos::logging::warn!("dino: cancelAnimationFrame failed: {err:?}");
+                    }
                 }
             });
         });
