@@ -24,6 +24,8 @@ tasks:
       - echo "Running linters and formatters"
       - cargo fmt --all -- --check
       - cargo clippy --workspace --all-targets -- -D warnings
+      # Feature-gated code (content-watch, OTLP metrics) is not built by the line above.
+      - cargo clippy --package content --package trace --all-targets --all-features -- -D warnings
       - cargo clippy --package frontend --lib --no-default-features --features hydrate --target
         wasm32-unknown-unknown -- -D warnings
 

@@ -69,15 +69,14 @@ fn init_traces(ctx: &Context) -> SdkTracerProvider {
 
 #[cfg(feature = "metrics")]
 fn init_metrics(ctx: &Context) -> SdkMeterProvider {
-    let exporter = MetricExporter::builder()
-        .with_tonic()
-        .build()
-        .expect("Failed to create metric exporter");
-
-    SdkMeterProvider::builder()
-        .with_periodic_exporter(exporter)
-        .with_resource(get_resource(ctx))
-        .build()
+    let builder = SdkMeterProvider::builder().with_resource(get_resource(ctx));
+    match MetricExporter::builder().with_tonic().build() {
+        Ok(exporter) => builder.with_periodic_exporter(exporter).build(),
+        Err(e) => {
+            eprintln!("OTLP metric exporter unavailable, metrics are not exported: {e}");
+            builder.build()
+        }
+    }
 }
 
 /// Initialise tracing with optional OpenTelemetry export and console output.

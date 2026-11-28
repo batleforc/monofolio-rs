@@ -170,6 +170,12 @@ fn keep_relevant_paths(paths: Vec<String>, config: &WatchConfig) -> Vec<String> 
         .collect()
 }
 
+/// A dev tool that cannot watch has nothing to do: say why and stop.
+fn exit_with(message: &str) -> ! {
+    eprintln!("[content-watch] {message}");
+    std::process::exit(1)
+}
+
 fn main() {
     let config = parse_args();
 
@@ -180,26 +186,31 @@ fn main() {
     );
 
     let (tx, rx) = mpsc::channel::<Result<Event, notify::Error>>();
-    let mut watcher = RecommendedWatcher::new(
+    let watcher = RecommendedWatcher::new(
         move |result| {
-            let _ = tx.send(result);
+            // Err only once the main loop has exited: the process is ending anyway.
+            if tx.send(result).is_err() {
+                eprintln!("[content-watch] event dropped, the rebuild loop has stopped");
+            }
         },
         Config::default(),
-    )
-    .expect("Failed to initialize file watcher");
-
-    watcher
-        .watch(&config.content_root, RecursiveMode::Recursive)
-        .expect("Failed to watch content root");
-    watcher
-        .watch(
+    );
+    let mut watcher = match watcher {
+        Ok(watcher) => watcher,
+        Err(error) => exit_with(&format!("Failed to initialize file watcher: {error}")),
+    };
+    for (path, mode) in [
+        (config.content_root.as_path(), RecursiveMode::Recursive),
+        (
             Path::new("scripts/list-codeblock-langs.mjs"),
             RecursiveMode::NonRecursive,
-        )
-        .expect("Failed to watch shiki language script");
-    watcher
-        .watch(Path::new("package.json"), RecursiveMode::NonRecursive)
-        .expect("Failed to watch package.json");
+        ),
+        (Path::new("package.json"), RecursiveMode::NonRecursive),
+    ] {
+        if let Err(error) = watcher.watch(path, mode) {
+            exit_with(&format!("Failed to watch {}: {error}", path.display()));
+        }
+    }
 
     if let Err(error) = run_rebuild(&config, true) {
         eprintln!("[content-watch] Initial rebuild failed: {error}");
