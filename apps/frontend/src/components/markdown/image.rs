@@ -14,7 +14,7 @@ pub fn render_image(node: MarkdownNode) -> impl IntoView {
     let is_mermaid = src.contains("/public/mermaid/") || src.contains("/mermaid/");
 
     let figure_class = if is_mermaid {
-        "mb-6 rounded-lg border border-border/70 bg-card/60 p-3 overflow-x-auto"
+        "mb-6 rounded-lg border border-border/70 bg-card/60 p-3 overflow-x-auto focus-visible:outline-2 focus-visible:outline-primary"
     } else {
         "mb-4"
     };
@@ -25,8 +25,12 @@ pub fn render_image(node: MarkdownNode) -> impl IntoView {
         "rounded-lg max-w-full h-auto"
     };
 
+    // A wide diagram scrolls sideways: focusable so the keyboard can scroll it (RGAA 7.3).
+    let scroll_tabindex = is_mermaid.then_some("0");
+    let scroll_label = is_mermaid.then(|| alt.clone());
+
     view! {
-        <figure class=figure_class>
+        <figure class=figure_class tabindex=scroll_tabindex aria-label=scroll_label>
             <img
                 src=src
                 alt=alt.clone()

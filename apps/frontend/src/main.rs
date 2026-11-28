@@ -50,6 +50,15 @@ async fn get_sitemap(store: Data<api::store::ContentStore>) -> impl Responder {
         .body(build_sitemap_xml(&store.current().db))
 }
 
+/// Crawlers only look for robots.txt at the root; the assets copy is not enough.
+#[cfg(feature = "ssr")]
+#[get("/robots.txt")]
+async fn get_robots() -> impl Responder {
+    HttpResponse::Ok()
+        .content_type("text/plain; charset=utf-8")
+        .body(include_str!("../public/robots.txt"))
+}
+
 /// CSP sent on every page. `None` under `cargo leptos watch`, whose live-reload
 /// websocket runs on another port.
 #[cfg(feature = "ssr")]
@@ -217,6 +226,7 @@ async fn main() -> anyhow::Result<()> {
         app.service(public_scope())
             .service(Scalar::with_url("/api/docs", api))
             .service(get_sitemap)
+            .service(get_robots)
             .service(Files::new("/assets", site_root.to_string()))
             .service(Files::new("/pkg", format!("{site_root}/pkg")))
             .service(Files::new("/media", media_path.clone()))

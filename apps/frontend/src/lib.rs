@@ -38,7 +38,6 @@ pub fn App() -> impl IntoView {
 
     view! {
         <Title text="Maxime Leriche - Portfolio" />
-        <Meta name="description" content="Maxime Leriche's portfolio website." />
         <Meta name="apple-mobile-web-app-title" content="Maxime Leriche Portfolio" />
         <Link rel="alternate" type_="application/rss+xml" title="RSS" href="/rss.xml" />
         <Router>

@@ -80,7 +80,9 @@ pub fn BlogReferencePage() -> impl IntoView {
                                             {image
                                                 .map(|src| {
                                                     view! {
-                                                        <a href=target_url.clone()>
+                                                        // Same target as the title link: kept for the mouse,
+                                                        // hidden from keyboard and screen readers (RGAA 6.2).
+                                                        <a href=target_url.clone() tabindex="-1" aria-hidden="true">
                                                             <img
                                                                 src=src
                                                                 alt=""
