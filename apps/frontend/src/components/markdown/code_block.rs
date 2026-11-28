@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 
 use super::MarkdownNode;
-use crate::i18n::{use_language, Language};
+use crate::i18n::use_translations;
 
 fn extract_code_title(raw: &str) -> Option<String> {
     for key in ["title=\"", "title='"] {
@@ -74,7 +74,7 @@ pub fn render_code_block(node: MarkdownNode) -> impl IntoView {
     }
 
     let copied = RwSignal::new(false);
-    let lang = use_language();
+    let t = use_translations();
     #[cfg(not(feature = "ssr"))]
     let copy_text = code_text.clone();
 
@@ -124,12 +124,7 @@ pub fn render_code_block(node: MarkdownNode) -> impl IntoView {
                     aria-live="polite"
                     class="text-xs px-2 py-1 rounded border border-border text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
                 >
-                    {move || match (copied.get(), lang.get()) {
-                        (true, Language::Fr) => "Copié",
-                        (false, Language::Fr) => "Copier",
-                        (true, Language::En) => "Copied",
-                        (false, Language::En) => "Copy",
-                    }}
+                    {move || if copied.get() { t.get().code_copied } else { t.get().code_copy }}
                 </button>
             </div>
 

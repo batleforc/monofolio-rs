@@ -5,7 +5,7 @@ use crate::components::dino_game::DinoGame;
 use crate::components::ui::{
     ButtonClass, ButtonSize, ButtonVariant, Card, PageTitle, SectionInner,
 };
-use crate::i18n::{use_language, Language};
+use crate::i18n::use_translations;
 
 /// Increment the localStorage 404 counter and return the new count.
 /// Returns 0 on SSR or if localStorage is unavailable.
@@ -40,41 +40,20 @@ pub fn NotFoundPage() -> impl IntoView {
         }
     }
 
-    let lang = use_language();
+    let t = use_translations();
 
     // — Normal 404 labels —
-    let title = move || match lang.get() {
-        Language::Fr => "404 - Page introuvable",
-        Language::En => "404 - Page not found",
-    };
-    let description = move || match lang.get() {
-        Language::Fr => "La page demandée n'existe pas (ou plus).",
-        Language::En => "The page you requested does not exist (or no longer exists).",
-    };
+    let title = move || t.get().not_found_title;
+    let description = move || t.get().not_found_description;
 
     // — Game 404 labels —
-    let game_title = move || match lang.get() {
-        Language::Fr => "404 — Joue pendant que tu es perdu",
-        Language::En => "404 — Play while you're lost",
-    };
-    let game_description = move || match lang.get() {
-        Language::Fr => "La page n'existe pas, mais le jeu, oui.",
-        Language::En => "The page doesn't exist, but the game does.",
-    };
+    let game_title = move || t.get().not_found_game_title;
+    let game_description = move || t.get().not_found_game_description;
 
     // — Shared button labels —
-    let home_label = move || match lang.get() {
-        Language::Fr => "Retour à l'accueil",
-        Language::En => "Back to home",
-    };
-    let play_label = move || match lang.get() {
-        Language::Fr => "Jouer au jeu",
-        Language::En => "Play the game",
-    };
-    let teapot_label = move || match lang.get() {
-        Language::Fr => "Voir la page 418",
-        Language::En => "Open the 418 page",
-    };
+    let home_label = move || t.get().back_home_label;
+    let play_label = move || t.get().not_found_play_label;
+    let teapot_label = move || t.get().not_found_teapot_label;
 
     // ButtonClass is Copy so both branches can capture it without issue
     let primary_btn = ButtonClass {

@@ -22,40 +22,22 @@ pub fn ContactPage() -> impl IntoView {
     .to_class();
     let copied = RwSignal::new(false);
 
-    let page_title = move || match lang.get() {
-        Language::Fr => "Contact",
-        Language::En => "Contact",
-    };
+    let page_title = move || t.get().nav_contact;
 
-    let intro = move || match lang.get() {
-        Language::Fr => "Dispo pour échanger sur des sujets Dev, Ops, architecture et plateformes.",
-        Language::En => "Available to discuss Dev, Ops, architecture and platform topics.",
-    };
+    let intro = move || t.get().contact_intro;
 
-    let availability_label = move || match lang.get() {
-        Language::Fr => "Disponibilité",
-        Language::En => "Availability",
-    };
+    let availability_label = move || t.get().availability_label;
 
-    let contact_links_title = move || match lang.get() {
-        Language::Fr => "Liens",
-        Language::En => "Links",
-    };
+    let contact_links_title = move || t.get().links_label;
 
-    let current_work_title = move || match lang.get() {
-        Language::Fr => "Poste actuel",
-        Language::En => "Current work",
-    };
+    let current_work_title = move || t.get().current_work_label;
 
-    let location_title = move || match lang.get() {
-        Language::Fr => "Localisation",
-        Language::En => "Location",
-    };
+    let location_title = move || t.get().location_label;
 
     view! {
         <StaticPageSeo
-            title="Contact | Maxime Leriche"
-            description="Page de contact pour échanger sur des sujets Dev, Ops, architecture et plateformes."
+            title=move || t.get().seo_contact_title
+            description=move || t.get().seo_contact_description
             path="/contact"
         />
         <section class="min-h-[calc(100svh-3.5rem)] cyber-grid-bg">
@@ -152,11 +134,10 @@ pub fn ContactPage() -> impl IntoView {
                                                             }
                                                         >
                                                             <span aria-live="polite">
-                                                                {move || match (copied.get(), lang.get()) {
-                                                                    (true, Language::Fr) => "Adresse copiée",
-                                                                    (false, Language::Fr) => "Copier l'adresse",
-                                                                    (true, Language::En) => "Address copied",
-                                                                    (false, Language::En) => "Copy address",
+                                                                {move || if copied.get() {
+                                                                    t.get().contact_address_copied
+                                                                } else {
+                                                                    t.get().contact_copy_address
                                                                 }}
                                                             </span>
                                                         </button>

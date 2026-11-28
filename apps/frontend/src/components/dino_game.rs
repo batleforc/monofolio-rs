@@ -1,32 +1,17 @@
 use leptos::prelude::*;
 
-use crate::i18n::{use_language, Language};
+use crate::i18n::use_translations;
 
 /// Canvas-based cyberpunk runner mini-game shown on every 5th 404 visit.
 #[component]
 pub fn DinoGame() -> impl IntoView {
-    let lang = use_language();
+    let t = use_translations();
 
-    let start_label = move || match lang.get() {
-        Language::Fr => "Appuie sur Espace ou clique pour démarrer",
-        Language::En => "Press Space or click to start",
-    };
-    let gameover_label = move || match lang.get() {
-        Language::Fr => "GAME OVER",
-        Language::En => "GAME OVER",
-    };
-    let restart_label = move || match lang.get() {
-        Language::Fr => "Espace / clic pour rejouer",
-        Language::En => "Space / click to restart",
-    };
-    let score_label = move || match lang.get() {
-        Language::Fr => "Score",
-        Language::En => "Score",
-    };
-    let best_label = move || match lang.get() {
-        Language::Fr => "Meilleur",
-        Language::En => "Best",
-    };
+    let start_label = move || t.get().dino_start_label;
+    let gameover_label = move || t.get().dino_gameover_label;
+    let restart_label = move || t.get().dino_restart_label;
+    let score_label = move || t.get().dino_score_label;
+    let best_label = move || t.get().dino_best_label;
 
     let canvas_ref = NodeRef::<leptos::html::Canvas>::new();
 
@@ -106,7 +91,11 @@ pub fn DinoGame() -> impl IntoView {
         }
 
         // Draw the full frame onto the canvas context
-        fn draw(ctx: &web_sys::CanvasRenderingContext2d, data: &GameData, fr: bool) {
+        fn draw(
+            ctx: &web_sys::CanvasRenderingContext2d,
+            data: &GameData,
+            t: &crate::i18n::Translations,
+        ) {
             // Background
             ctx.set_fill_style_str("#0a0a0f");
             ctx.fill_rect(0.0, 0.0, CANVAS_W, CANVAS_H);
@@ -182,7 +171,7 @@ pub fn DinoGame() -> impl IntoView {
             // Score text
             ctx.set_fill_style_str("#00ffdc");
             ctx.set_font("bold 14px monospace");
-            let best_word = if fr { "Meilleur" } else { "Best" };
+            let best_word = t.dino_best_label;
             let score_str = format!("Score: {:05}", data.score as u64);
             let best_str = format!("{best_word}: {:05}", data.high_score as u64);
             let _ = ctx.fill_text(&score_str, CANVAS_W - 160.0, 20.0);
@@ -204,11 +193,7 @@ pub fn DinoGame() -> impl IntoView {
                     ctx.set_font("13px monospace");
                     ctx.set_fill_style_str("#aaaaaa");
                     let _ = ctx.fill_text(
-                        if fr {
-                            "Espace ou clic pour démarrer"
-                        } else {
-                            "Press Space or click to start"
-                        },
+                        t.dino_canvas_start,
                         CANVAS_W / 2.0 - 115.0,
                         CANVAS_H / 2.0 + 12.0,
                     );
@@ -231,11 +216,7 @@ pub fn DinoGame() -> impl IntoView {
                     ctx.set_fill_style_str("#aaaaaa");
                     ctx.set_font("13px monospace");
                     let _ = ctx.fill_text(
-                        if fr {
-                            "Espace / clic pour rejouer"
-                        } else {
-                            "Space / click to restart"
-                        },
+                        t.dino_restart_label,
                         CANVAS_W / 2.0 - 96.0,
                         CANVAS_H / 2.0 + 30.0,
                     );
@@ -264,7 +245,7 @@ pub fn DinoGame() -> impl IntoView {
             let data = Rc::new(RefCell::new(new_game_data(high_score)));
 
             // Draw initial idle frame
-            draw(&ctx, &data.borrow(), lang.get_untracked() == Language::Fr);
+            draw(&ctx, &data.borrow(), t.get_untracked());
 
             // ---- rAF loop ----
             // RwSignal is Copy + Send + Sync, so it can be captured by on_cleanup.
@@ -350,7 +331,7 @@ pub fn DinoGame() -> impl IntoView {
                     }
                 }
 
-                draw(&ctx_raf, &d, lang.get_untracked() == Language::Fr);
+                draw(&ctx_raf, &d, t.get_untracked());
                 let running = d.state == GameState::Running;
                 drop(d);
 
@@ -493,10 +474,7 @@ pub fn DinoGame() -> impl IntoView {
             <canvas
                 node_ref=canvas_ref
                 class="w-full rounded border border-border bg-background touch-none select-none cursor-pointer"
-                aria-label=move || match lang.get() {
-                    Language::Fr => "Jeu de course cyberpunk",
-                    Language::En => "Cyberpunk runner game",
-                }
+                aria-label=move || t.get().dino_canvas_label
                 role="application"
                 tabindex="0"
             />

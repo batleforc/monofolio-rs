@@ -173,7 +173,6 @@ pub fn MarkdownRenderer(content: MarkdownContent) -> impl IntoView {
     }
 }
 
-/// Deserializes a `serde_json::Value` and renders it as markdown.
 /// Renders markdown with an optional sticky table of contents on the right.
 #[component]
 pub fn MarkdownWithToc(content: MarkdownContent) -> impl IntoView {

@@ -59,8 +59,8 @@ pub fn PersonJsonLd(data: HomeResponse) -> impl IntoView {
 
 #[component]
 pub fn StaticPageSeo(
-    #[prop(into)] title: String,
-    #[prop(into)] description: String,
+    #[prop(into)] title: TextProp,
+    #[prop(into)] description: TextProp,
     #[prop(into)] path: String,
 ) -> impl IntoView {
     let canonical = canonical_url(&path);

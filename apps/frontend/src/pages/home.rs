@@ -9,7 +9,7 @@ use crate::components::{
     timeline::Timeline,
 };
 use crate::date_utils::format_display_date;
-use crate::i18n::{use_language, Language};
+use crate::i18n::{use_language, use_translations};
 use crate::seo::{PersonJsonLd, StaticPageSeo};
 use crate::services::api;
 
@@ -20,23 +20,15 @@ const LAST_PROJECTS_COUNT: usize = 6;
 #[component]
 fn LatestProjectsSection(projects: Vec<ProjectSummary>) -> impl IntoView {
     let lang = use_language();
+    let t = use_translations();
     let mut latest_projects = projects;
     latest_projects.sort_by(|a, b| b.released_at.cmp(&a.released_at));
 
-    let title = move || match lang.get() {
-        Language::Fr => "Derniers projets",
-        Language::En => "Latest projects",
-    };
+    let title = move || t.get().home_title;
 
-    let empty = move || match lang.get() {
-        Language::Fr => "Aucun projet à afficher pour le moment.",
-        Language::En => "No project to display yet.",
-    };
+    let empty = move || t.get().home_empty;
 
-    let open_label = move || match lang.get() {
-        Language::Fr => "Ouvrir",
-        Language::En => "Open",
-    };
+    let open_label = move || t.get().open_label;
 
     view! {
         <section>
@@ -159,6 +151,7 @@ fn HomeContent(data: HomeResponse, projects: Vec<ProjectSummary>) -> impl IntoVi
 /// Home page.
 #[component]
 pub fn HomePage() -> impl IntoView {
+    let t = use_translations();
     let home_data = Resource::new(|| (), |_| api::home());
     let projects_data = Resource::new(|| (), |_| api::projects_nav());
 
@@ -172,8 +165,8 @@ pub fn HomePage() -> impl IntoView {
     view! {
         <div class="home-page">
             <StaticPageSeo
-                title="Maxime Leriche | Portfolio DevOps passionné"
-                description="Portfolio de Maxime Leriche alias Batleforc, ingénieur DevOps passionné : projets Kubernetes, GitOps (ArgoCD), Rust, sandbox et retours d'expérience sur l'architecture cloud-native."
+                title=move || t.get().seo_home_title
+                description=move || t.get().seo_home_description
                 path="/"
             />
             <Suspense fallback=move || {

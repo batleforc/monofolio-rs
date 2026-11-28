@@ -5,7 +5,7 @@ use leptos_router::hooks::use_location;
 
 use crate::components::doc_tree::{collect_active_path_folders, render_doc_tree};
 use crate::components::ui::{Card, PageTitle, SectionInner};
-use crate::i18n::{use_language, Language};
+use crate::i18n::use_translations;
 use crate::seo::StaticPageSeo;
 use crate::services::api;
 use model::api::{DocSidebarItem, DocSidebarItemKind};
@@ -37,7 +37,7 @@ fn collect_folder_with_index_sections(
 #[component]
 pub fn DocsReferencePage() -> impl IntoView {
     let location = use_location();
-    let lang = use_language();
+    let t = use_translations();
     let docs_nav_res = Resource::new(|| (), |_| api::doc_nav());
     let docs_nav = Signal::derive(move || docs_nav_res.get().flatten().unwrap_or_default());
     let expanded_folders: RwSignal<HashSet<String>> = RwSignal::new(HashSet::new());
@@ -56,45 +56,24 @@ pub fn DocsReferencePage() -> impl IntoView {
         expanded_folders.set(open);
     });
 
-    let title = move || match lang.get() {
-        Language::Fr => "Documentation",
-        Language::En => "Documentation",
-    };
+    let title = move || t.get().docs_title;
 
-    let subtitle = move || match lang.get() {
-        Language::Fr => "Guides et références techniques, organisés par section.",
-        Language::En => "Technical guides and references, organised by section.",
-    };
+    let subtitle = move || t.get().docs_subtitle;
 
-    let empty_label = move || match lang.get() {
-        Language::Fr => "Aucune documentation publiée pour le moment.",
-        Language::En => "No documentation published yet.",
-    };
+    let empty_label = move || t.get().docs_empty_label;
 
-    let sidebar_label = move || match lang.get() {
-        Language::Fr => "Navigation docs",
-        Language::En => "Docs navigation",
-    };
+    let sidebar_label = move || t.get().docs_sidebar_label;
 
-    let index_label = move || match lang.get() {
-        Language::Fr => "Index rapide",
-        Language::En => "Quick index",
-    };
+    let index_label = move || t.get().docs_index_label;
 
-    let index_hint = move || match lang.get() {
-        Language::Fr => "Accès direct aux sections qui ont une page d'index.",
-        Language::En => "Jump straight to sections that have an index page.",
-    };
+    let index_hint = move || t.get().docs_index_hint;
 
-    let index_empty = move || match lang.get() {
-        Language::Fr => "Aucune section avec page d'index pour le moment.",
-        Language::En => "No section with an index page yet.",
-    };
+    let index_empty = move || t.get().docs_index_empty;
 
     view! {
         <StaticPageSeo
-            title="Documentation | Maxime Leriche"
-            description="Index de la documentation technique et navigation rapide."
+            title=move || t.get().seo_docs_title
+            description=move || t.get().seo_docs_description
             path="/docs"
         />
         <section class="min-h-[calc(100svh-3.5rem)] cyber-grid-bg">
@@ -106,10 +85,7 @@ pub fn DocsReferencePage() -> impl IntoView {
                     view! {
                         <Card class="p-5">
                             <p class="text-sm text-muted-foreground">
-                                {move || match lang.get() {
-                                    Language::Fr => "Chargement de la documentation...",
-                                    Language::En => "Loading documentation...",
-                                }}
+                                {move || t.get().docs_loading}
                             </p>
                         </Card>
                     }

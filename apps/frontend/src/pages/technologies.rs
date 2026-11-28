@@ -4,7 +4,7 @@ use leptos::prelude::*;
 use web_sys::js_sys;
 
 use crate::components::ui::{Card, PageTitle, SectionInner, TagBadge};
-use crate::i18n::{use_language, Language};
+use crate::i18n::{use_translations, Translations};
 use crate::seo::StaticPageSeo;
 use crate::services::api;
 use model::api::TechnologyMindmapNode;
@@ -91,18 +91,13 @@ fn maturity_badge_class(value: &str) -> &'static str {
     }
 }
 
-fn maturity_label(value: &str, lang: Language) -> &'static str {
-    match (value, lang) {
-        ("expert", Language::Fr) => "Expert",
-        ("expert", Language::En) => "Expert",
-        ("advanced", Language::Fr) => "Avance",
-        ("advanced", Language::En) => "Advanced",
-        ("intermediate", Language::Fr) => "Intermediaire",
-        ("intermediate", Language::En) => "Intermediate",
-        ("beginner", Language::Fr) => "Debutant",
-        ("beginner", Language::En) => "Beginner",
-        (_, Language::Fr) => "A definir",
-        (_, Language::En) => "Unset",
+fn maturity_label(value: &str, t: &Translations) -> &'static str {
+    match value {
+        "expert" => t.tech_maturity_expert,
+        "advanced" => t.tech_maturity_advanced,
+        "intermediate" => t.tech_maturity_intermediate,
+        "beginner" => t.tech_maturity_beginner,
+        _ => t.tech_maturity_unset,
     }
 }
 
@@ -218,7 +213,7 @@ fn TechnologyBranch(
     depth: usize,
     on_tag_click: Callback<String>,
 ) -> impl IntoView {
-    let lang = use_language();
+    let t = use_translations();
     let has_children = !node.children.is_empty();
     let is_technology = node.maturity.is_some();
     let direct_leaf_grid = branch_has_only_technology_children(&node);
@@ -230,14 +225,8 @@ fn TechnologyBranch(
     let tags = node.tags.clone();
     let children = node.children.clone();
     let visual = resolve_technology_visual(&node.image);
-    let section_label = move || match lang.get() {
-        Language::Fr => "Catégorie",
-        Language::En => "Category",
-    };
-    let technologies_label = move || match lang.get() {
-        Language::Fr => "technos",
-        Language::En => "techs",
-    };
+    let section_label = move || t.get().tech_section_label;
+    let technologies_label = move || t.get().tech_technologies_label;
     let category_title_class = if depth == 0 {
         "text-xl md:text-2xl font-mono font-bold text-foreground"
     } else {
@@ -283,7 +272,7 @@ fn TechnologyBranch(
                                             view! {
                                                 <span class=maturity_badge_class(
                                                     &value,
-                                                )>{move || maturity_label(&label_value, lang.get())}</span>
+                                                )>{move || maturity_label(&label_value, t.get())}</span>
                                             }
                                         })}
                                 </div>
@@ -311,10 +300,7 @@ fn TechnologyBranch(
                                                         <button
                                                             type="button"
                                                             class="inline-flex min-h-6 items-center"
-                                                            aria-label=move || match lang.get() {
-                                                                Language::Fr => format!("Filtrer par #{tag_label}"),
-                                                                Language::En => format!("Filter by #{tag_label}"),
-                                                            }
+                                                            aria-label=move || format!("{} #{tag_label}", t.get().tech_filter_by)
                                                             on:click=move |_| on_tag_click.run(tag_for_click.clone())
                                                         >
                                                             <TagBadge class="border-primary/30 text-primary hover:border-primary/60 hover:text-primary transition-colors">
@@ -404,7 +390,7 @@ fn TechnologyBranch(
 
 #[component]
 pub fn TechnologiesPage() -> impl IntoView {
-    let lang = use_language();
+    let t = use_translations();
     let technology_res = Resource::new(|| (), |_| api::technology_mindmap());
     let technology_tree =
         Signal::derive(move || technology_res.get().flatten().unwrap_or_default());
@@ -438,46 +424,19 @@ pub fn TechnologiesPage() -> impl IntoView {
 
     let visible_count = Memo::new(move |_| count_visible_technologies(&filtered_tree.get()));
 
-    let title = move || match lang.get() {
-        Language::Fr => "Carte techno",
-        Language::En => "Tech map",
-    };
+    let title = move || t.get().nav_technologies;
 
-    let subtitle = move || {
-        match lang.get() {
-        Language::Fr => {
-            "Vue d'ensemble des technologies documentees, avec niveau de maturite et acces direct vers leur doc."
-        }
-        Language::En => {
-            "Overview of documented technologies, with maturity level and direct links to their docs."
-        }
-    }
-    };
+    let subtitle = move || t.get().tech_subtitle;
 
-    let search_label = move || match lang.get() {
-        Language::Fr => "Recherche par nom ou tag",
-        Language::En => "Search by name or tag",
-    };
+    let search_label = move || t.get().tech_search_label;
 
-    let search_placeholder = move || match lang.get() {
-        Language::Fr => "Ex: kubernetes, rust, gitops...",
-        Language::En => "E.g. kubernetes, rust, gitops...",
-    };
+    let search_placeholder = move || t.get().tech_search_placeholder;
 
-    let empty_label = move || match lang.get() {
-        Language::Fr => "Aucune technologie ne correspond à la recherche.",
-        Language::En => "No technology matches the current search.",
-    };
+    let empty_label = move || t.get().tech_empty_label;
 
-    let loading_label = move || match lang.get() {
-        Language::Fr => "Chargement de la carte techno...",
-        Language::En => "Loading tech map...",
-    };
+    let loading_label = move || t.get().tech_loading_label;
 
-    let count_label = move || match lang.get() {
-        Language::Fr => "technologies visibles",
-        Language::En => "visible technologies",
-    };
+    let count_label = move || t.get().tech_count_label;
 
     let on_tag_click = Callback::new(move |tag: String| {
         search_query.set(tag);
@@ -485,8 +444,8 @@ pub fn TechnologiesPage() -> impl IntoView {
 
     view! {
         <StaticPageSeo
-            title="Carte techno | Maxime Leriche"
-            description="Carte des technologies utilisees, avec liens directs vers la documentation et niveau de maturite."
+            title=move || t.get().seo_technologies_title
+            description=move || t.get().seo_technologies_description
             path="/technologies"
         />
         <section class="min-h-[calc(100svh-3.5rem)] cyber-grid-bg">

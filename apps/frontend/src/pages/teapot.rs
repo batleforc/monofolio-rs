@@ -4,32 +4,20 @@ use tw_merge::IntoTailwindClass;
 use crate::components::ui::{
     ButtonClass, ButtonSize, ButtonVariant, Card, PageTitle, SectionInner,
 };
-use crate::i18n::{use_language, Language};
+use crate::i18n::use_translations;
 
 /// Custom 418 page (I'm a teapot).
 #[component]
 pub fn TeapotPage() -> impl IntoView {
-    let lang = use_language();
+    let t = use_translations();
 
-    let title = move || match lang.get() {
-        Language::Fr => "418 - Je suis une théière",
-        Language::En => "418 - I'm a teapot",
-    };
+    let title = move || t.get().teapot_title;
 
-    let description = move || match lang.get() {
-        Language::Fr => "Cette page refuse de préparer du café. Elle préfère clairement le thé.",
-        Language::En => "This page refuses to brew coffee. It clearly prefers tea.",
-    };
+    let description = move || t.get().teapot_description;
 
-    let home_label = move || match lang.get() {
-        Language::Fr => "Retour à l'accueil",
-        Language::En => "Back to home",
-    };
+    let home_label = move || t.get().back_home_label;
 
-    let not_found_label = move || match lang.get() {
-        Language::Fr => "Aller vers 404",
-        Language::En => "Go to 404",
-    };
+    let not_found_label = move || t.get().teapot_not_found_label;
 
     let outline_btn_class = ButtonClass {
         variant: ButtonVariant::Outline,

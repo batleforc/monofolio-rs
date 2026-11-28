@@ -13,7 +13,7 @@ use crate::components::markdown::toc::{extract_headings, TableOfContents};
 use crate::components::markdown::MarkdownWithToc;
 use crate::components::ui::{ButtonClass, ButtonSize, ButtonVariant, Card, PageTitle, TagBadge};
 use crate::date_utils::format_display_date;
-use crate::i18n::{use_language, Language};
+use crate::i18n::{use_language, use_translations};
 use crate::seo::{canonical_url, DEFAULT_OG_IMAGE};
 use crate::services::api;
 
@@ -180,12 +180,13 @@ fn current_year_utc() -> i32 {
 pub fn ContentHandlePage() -> impl IntoView {
     let location = use_location();
     let lang = use_language();
+    let t = use_translations();
     // Set here, synchronously, because the headers are sent before any resource resolves.
     #[cfg(feature = "ssr")]
     {
         let handle = location.pathname.get_untracked();
-        let found = with_context::<std::sync::Arc<model::ContentDatabase>, _>(|db| {
-            ::api::page::find_page(db, &handle).is_some()
+        let found = with_context::<std::sync::Arc<::api::store::Content>, _>(|content| {
+            ::api::page::find_page(&content.db, &handle).is_some()
         });
         if found != Some(true) {
             if let Some(res) = use_context::<leptos_actix::ResponseOptions>() {
@@ -230,10 +231,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                     view! {
                         <Card class="p-5">
                             <p class="text-sm text-muted-foreground">
-                                {move || match lang.get() {
-                                    Language::Fr => "Chargement de la page...",
-                                    Language::En => "Loading page...",
-                                }}
+                                {move || t.get().content_loading}
                             </p>
                         </Card>
                     }
@@ -377,10 +375,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                         <div class="grid grid-cols-2 gap-2">
                                                             <details>
                                                                 <summary class="list-none cursor-pointer select-none rounded border border-border px-3 py-2 text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors">
-                                                                    {move || match lang.get() {
-                                                                        Language::Fr => "Navigation",
-                                                                        Language::En => "Navigation",
-                                                                    }}
+                                                                    {move || t.get().content_navigation}
                                                                 </summary>
                                                                 <div class="mt-2 rounded border border-border p-3 max-h-[55svh] overflow-auto">
                                                                     {move || {
@@ -399,10 +394,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                                 view! {
                                                                     <details>
                                                                         <summary class="list-none cursor-pointer select-none rounded border border-border px-3 py-2 text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors">
-                                                                            {move || match lang.get() {
-                                                                                Language::Fr => "Sommaire",
-                                                                                Language::En => "Contents",
-                                                                            }}
+                                                                            {move || t.get().content_toc}
                                                                         </summary>
                                                                         <div class="mt-2 rounded border border-border p-3 max-h-[55svh] overflow-auto">
                                                                             <TableOfContents entries=toc_entries.clone() />
@@ -413,10 +405,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                             } else {
                                                                 view! {
                                                                     <div class="rounded border border-dashed border-border/70 px-3 py-2 text-xs text-muted-foreground">
-                                                                        {move || match lang.get() {
-                                                                            Language::Fr => "Pas de sommaire",
-                                                                            Language::En => "No table of contents",
-                                                                        }}
+                                                                        {move || t.get().content_no_toc}
                                                                     </div>
                                                                 }
                                                                     .into_any()
@@ -429,10 +418,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                     <aside class="min-w-0 lg:sticky lg:top-16 self-start">
                                                         <Card class="p-4 max-h-[calc(100svh-6rem)] overflow-auto">
                                                             <p class="text-xs uppercase tracking-widest font-mono text-muted-foreground mb-3">
-                                                                {move || match lang.get() {
-                                                                    Language::Fr => "Navigation docs",
-                                                                    Language::En => "Docs navigation",
-                                                                }}
+                                                                {move || t.get().docs_sidebar_label}
                                                             </p>
                                                             {move || {
                                                                 render_doc_tree(
@@ -463,10 +449,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                                 if !created_at_display.is_empty() {
                                                                     view! {
                                                                         <span>
-                                                                            {move || match lang.get() {
-                                                                                Language::Fr => format!("Publié : {}", created_at_display),
-                                                                                Language::En => format!("Published: {}", created_at_display),
-                                                                            }}
+                                                                            {move || format!("{} {}", t.get().content_published, created_at_display)}
                                                                         </span>
                                                                     }
                                                                         .into_any()
@@ -482,12 +465,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                                 if !updated_at_display.is_empty() {
                                                                     view! {
                                                                         <span>
-                                                                            {move || match lang.get() {
-                                                                                Language::Fr => {
-                                                                                    format!("Mis a jour : {}", updated_at_display)
-                                                                                }
-                                                                                Language::En => format!("Updated: {}", updated_at_display),
-                                                                            }}
+                                                                            {move || format!("{} {}", t.get().content_updated, updated_at_display)}
                                                                         </span>
                                                                     }
                                                                         .into_any()
@@ -537,14 +515,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                                 .collect_view()}
                                                         </div>
                                                         <p class="text-xs text-muted-foreground">
-                                                            {move || match lang.get() {
-                                                                Language::Fr => {
-                                                                    format!("Temps de lecture : {} min", reading_time_minutes)
-                                                                }
-                                                                Language::En => {
-                                                                    format!("Reading time: {} min", reading_time_minutes)
-                                                                }
-                                                            }}
+                                                            {move || format!("{} {} min", t.get().content_reading_time, reading_time_minutes)}
                                                         </p> <div class="mt-5 border-t border-border pt-4">
                                                             <MarkdownWithToc content=content.clone() />
                                                         </div>
@@ -557,10 +528,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                                     view! {
                                                                         <a href=href class=doc_nav_btn_class.clone()>
                                                                             {move || {
-                                                                                let prefix = match lang.get() {
-                                                                                    Language::Fr => "Doc précédent",
-                                                                                    Language::En => "Previous doc",
-                                                                                };
+                                                                                let prefix = t.get().content_prev_doc;
                                                                                 format!("{}: {}", prefix, title_label)
                                                                             }}
                                                                         </a>
@@ -574,10 +542,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                                     view! {
                                                                         <a href=href class=doc_nav_btn_class.clone()>
                                                                             {move || {
-                                                                                let prefix = match lang.get() {
-                                                                                    Language::Fr => "Doc suivant",
-                                                                                    Language::En => "Next doc",
-                                                                                };
+                                                                                let prefix = t.get().content_next_doc;
                                                                                 format!("{}: {}", prefix, title_label)
                                                                             }}
                                                                         </a>
@@ -587,15 +552,9 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                             <a href=back_href class=back_btn_class.clone()>
                                                                 {move || {
                                                                     if is_blog {
-                                                                        match lang.get() {
-                                                                            Language::Fr => "Retour au blog",
-                                                                            Language::En => "Back to blog",
-                                                                        }
+                                                                        t.get().content_back_to_blog
                                                                     } else {
-                                                                        match lang.get() {
-                                                                            Language::Fr => "Retour aux projets",
-                                                                            Language::En => "Back to projects",
-                                                                        }
+                                                                        t.get().content_back_to_projects
                                                                     }
                                                                 }}
                                                             </a>
@@ -605,10 +564,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                                 rel="noopener noreferrer"
                                                                 class=edit_btn_class.clone()
                                                             >
-                                                                {move || match lang.get() {
-                                                                    Language::Fr => "Modifier sur Git",
-                                                                    Language::En => "Edit in Git",
-                                                                }}
+                                                                {move || t.get().content_edit_in_git}
                                                             </a>
                                                         </div>
                                                         <p class="mt-6 text-xs text-muted-foreground">
@@ -637,10 +593,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                             if !created_at_display.is_empty() {
                                                                 view! {
                                                                     <span>
-                                                                        {move || match lang.get() {
-                                                                            Language::Fr => format!("Publié : {}", created_at_display),
-                                                                            Language::En => format!("Published: {}", created_at_display),
-                                                                        }}
+                                                                        {move || format!("{} {}", t.get().content_published, created_at_display)}
                                                                     </span>
                                                                 }
                                                                     .into_any()
@@ -656,12 +609,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                             if !updated_at_display.is_empty() {
                                                                 view! {
                                                                     <span>
-                                                                        {move || match lang.get() {
-                                                                            Language::Fr => {
-                                                                                format!("Mis a jour : {}", updated_at_display)
-                                                                            }
-                                                                            Language::En => format!("Updated: {}", updated_at_display),
-                                                                        }}
+                                                                        {move || format!("{} {}", t.get().content_updated, updated_at_display)}
                                                                     </span>
                                                                 }
                                                                     .into_any()
@@ -709,14 +657,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                             .collect_view()}
                                                     </div>
                                                     <p class="text-xs text-muted-foreground">
-                                                        {move || match lang.get() {
-                                                            Language::Fr => {
-                                                                format!("Temps de lecture : {} min", reading_time_minutes)
-                                                            }
-                                                            Language::En => {
-                                                                format!("Reading time: {} min", reading_time_minutes)
-                                                            }
-                                                        }}
+                                                        {move || format!("{} {} min", t.get().content_reading_time, reading_time_minutes)}
                                                     </p>
                                                     {if is_blog {
                                                         view! {
@@ -731,15 +672,9 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                         <a href=back_href class=back_btn_class>
                                                             {move || {
                                                                 if is_blog {
-                                                                    match lang.get() {
-                                                                        Language::Fr => "Retour au blog",
-                                                                        Language::En => "Back to blog",
-                                                                    }
+                                                                    t.get().content_back_to_blog
                                                                 } else {
-                                                                    match lang.get() {
-                                                                        Language::Fr => "Retour aux projets",
-                                                                        Language::En => "Back to projects",
-                                                                    }
+                                                                    t.get().content_back_to_projects
                                                                 }
                                                             }}
                                                         </a>
@@ -749,10 +684,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                             rel="noopener noreferrer"
                                                             class=edit_btn_class
                                                         >
-                                                            {move || match lang.get() {
-                                                                Language::Fr => "Modifier sur Git",
-                                                                Language::En => "Edit in Git",
-                                                            }}
+                                                            {move || t.get().content_edit_in_git}
                                                         </a>
                                                     </div>
                                                     <p class="mt-6 text-xs text-muted-foreground">

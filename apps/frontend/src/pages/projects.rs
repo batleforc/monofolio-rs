@@ -8,7 +8,7 @@ use crate::components::ui::{
     ButtonClass, ButtonSize, ButtonVariant, Card, LinkCard, PageTitle, SectionInner, TagBadge,
 };
 use crate::date_utils::format_display_date;
-use crate::i18n::{use_language, Language};
+use crate::i18n::{use_language, use_translations};
 use crate::seo::StaticPageSeo;
 use crate::services::api;
 
@@ -107,6 +107,7 @@ fn sync_projects_query_to_url(search: &str, tag: &str, techno: &str, page: usize
 #[component]
 pub fn ProjectsPage() -> impl IntoView {
     let lang = use_language();
+    let t = use_translations();
 
     let projects_res = Resource::new(|| (), |_| api::projects_nav());
     let loading = Signal::derive(move || projects_res.get().is_none());
@@ -144,60 +145,27 @@ pub fn ProjectsPage() -> impl IntoView {
         let _ = &query_hydrated;
     }
 
-    let page_title = move || match lang.get() {
-        Language::Fr => "Projets",
-        Language::En => "Projects",
-    };
+    let page_title = move || t.get().nav_projects;
 
-    let page_intro = move || match lang.get() {
-        Language::Fr => "Tous les projets, avec filtres et pagination.",
-        Language::En => "All projects, with filtering and pagination.",
-    };
+    let page_intro = move || t.get().projects_page_intro;
 
-    let search_label = move || match lang.get() {
-        Language::Fr => "Recherche",
-        Language::En => "Search",
-    };
+    let search_label = move || t.get().projects_search_label;
 
-    let search_placeholder = move || match lang.get() {
-        Language::Fr => "Titre, description, tag, techno...",
-        Language::En => "Title, description, tag, tech...",
-    };
+    let search_placeholder = move || t.get().projects_search_placeholder;
 
-    let tag_label = move || match lang.get() {
-        Language::Fr => "Tag",
-        Language::En => "Tag",
-    };
+    let tag_label = move || t.get().projects_tag_label;
 
-    let techno_label = move || match lang.get() {
-        Language::Fr => "Technologie",
-        Language::En => "Technology",
-    };
+    let techno_label = move || t.get().projects_techno_label;
 
-    let all_label = move || match lang.get() {
-        Language::Fr => "Tous",
-        Language::En => "All",
-    };
+    let all_label = move || t.get().projects_all_label;
 
-    let no_result_label = move || match lang.get() {
-        Language::Fr => "Aucun projet ne correspond aux filtres.",
-        Language::En => "No project matches your filters.",
-    };
+    let no_result_label = move || t.get().projects_no_result_label;
 
-    let prev_label = move || match lang.get() {
-        Language::Fr => "Précédent",
-        Language::En => "Previous",
-    };
+    let prev_label = move || t.get().projects_prev_label;
 
-    let next_label = move || match lang.get() {
-        Language::Fr => "Suivant",
-        Language::En => "Next",
-    };
+    let next_label = move || t.get().projects_next_label;
 
-    let project_link_label = move || match lang.get() {
-        Language::Fr => "Ouvrir",
-        Language::En => "Open",
-    };
+    let project_link_label = move || t.get().open_label;
 
     let unique_tags = Memo::new(move |_| {
         let mut tags = projects_data
@@ -335,8 +303,8 @@ pub fn ProjectsPage() -> impl IntoView {
 
     view! {
         <StaticPageSeo
-            title="Projets | Maxime Leriche"
-            description="Sélection de projets, réalisations et expérimentations techniques."
+            title=move || t.get().seo_projects_title
+            description=move || t.get().seo_projects_description
             path="/projects"
         />
         <section class="min-h-[calc(100svh-3.5rem)] cyber-grid-bg">
@@ -348,10 +316,7 @@ pub fn ProjectsPage() -> impl IntoView {
                     view! {
                         <Card class="p-5">
                             <p class="text-sm text-muted-foreground">
-                                {move || match lang.get() {
-                                    Language::Fr => "Chargement des projets...",
-                                    Language::En => "Loading projects...",
-                                }}
+                                {move || t.get().projects_loading}
                             </p>
                         </Card>
                     }

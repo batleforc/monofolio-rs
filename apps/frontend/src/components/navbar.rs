@@ -2,7 +2,7 @@ use leptos::prelude::*;
 use tw_merge::{tw_merge, IntoTailwindClass};
 
 use crate::components::ui::{ButtonClass, ButtonSize, ButtonVariant};
-use crate::i18n::{toggle_language, use_language, use_translations, Language, Translations};
+use crate::i18n::{toggle_language, use_language, use_translations, Translations};
 use model::api::SearchEntry;
 
 fn filter_search_results(items: &[SearchEntry], query: &str) -> Vec<SearchEntry> {
@@ -45,23 +45,11 @@ fn filter_search_results(items: &[SearchEntry], query: &str) -> Vec<SearchEntry>
     results.into_iter().map(|(_, item)| item).take(8).collect()
 }
 
-fn static_search_entries(lang: Language, t: &'static Translations) -> Vec<SearchEntry> {
-    let home_description = match lang {
-        Language::Fr => "Page d'accueil du portfolio.",
-        Language::En => "Portfolio home page.",
-    };
-    let about_description = match lang {
-        Language::Fr => "Présentation et parcours.",
-        Language::En => "Background and profile.",
-    };
-    let contact_description = match lang {
-        Language::Fr => "Moyens de contact.",
-        Language::En => "Ways to get in touch.",
-    };
-    let technologies_description = match lang {
-        Language::Fr => "Carte des technologies et niveaux de maturité.",
-        Language::En => "Technology map and maturity levels.",
-    };
+fn static_search_entries(t: &'static Translations) -> Vec<SearchEntry> {
+    let home_description = t.nav_home_description;
+    let about_description = t.nav_about_description;
+    let contact_description = t.nav_contact_description;
+    let technologies_description = t.nav_technologies_description;
 
     vec![
         SearchEntry {
@@ -164,38 +152,17 @@ pub fn NavBar() -> impl IntoView {
         "border border-border font-mono text-xs tracking-widest"
     );
 
-    let search_placeholder = move || match lang.get() {
-        Language::Fr => "Rechercher une page...",
-        Language::En => "Search a page...",
-    };
+    let search_placeholder = move || t.get().nav_search_placeholder;
 
-    let search_empty = move || match lang.get() {
-        Language::Fr => "Aucun résultat.",
-        Language::En => "No result.",
-    };
+    let search_empty = move || t.get().nav_search_empty;
 
-    let home_link_label = move || match lang.get() {
-        Language::Fr => "Max. – Accueil",
-        Language::En => "Max. – Home",
-    };
-    let main_nav_label = move || match lang.get() {
-        Language::Fr => "Navigation principale",
-        Language::En => "Main navigation",
-    };
-    let rss_label = move || match lang.get() {
-        Language::Fr => "Flux RSS",
-        Language::En => "RSS feed",
-    };
+    let home_link_label = move || t.get().nav_home_link_label;
+    let main_nav_label = move || t.get().nav_main_nav_label;
+    let rss_label = move || t.get().nav_rss_label;
     // Keeps the visible "EN"/"FR" text inside the accessible name (WCAG 2.5.3).
-    let lang_toggle_label = move || match lang.get() {
-        Language::Fr => "EN – Switch to English",
-        Language::En => "FR – Passer en français",
-    };
+    let lang_toggle_label = move || t.get().nav_lang_toggle_label;
 
-    let search_loading_label = move || match lang.get() {
-        Language::Fr => "Chargement de l'index...",
-        Language::En => "Loading index...",
-    };
+    let search_loading_label = move || t.get().nav_search_loading_label;
 
     view! {
         <header
@@ -254,7 +221,7 @@ pub fn NavBar() -> impl IntoView {
                             return ().into_any();
                         }
                         let mut all_items = search_index.get();
-                        all_items.extend(static_search_entries(lang.get(), t.get()));
+                        all_items.extend(static_search_entries(t.get()));
                         let results = filter_search_results(&all_items, &query);
                         let is_loading = search_loading.get() && search_index.get().is_empty();
 
@@ -397,7 +364,7 @@ pub fn NavBar() -> impl IntoView {
                                     return ().into_any();
                                 }
                                 let mut all_items = search_index.get();
-                                all_items.extend(static_search_entries(lang.get(), t.get()));
+                                all_items.extend(static_search_entries(t.get()));
                                 let results = filter_search_results(&all_items, &query);
                                 let is_loading = search_loading.get()
                                     && search_index.get().is_empty();

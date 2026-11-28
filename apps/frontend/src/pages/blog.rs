@@ -2,47 +2,33 @@ use leptos::prelude::*;
 
 use crate::components::ui::{Card, LinkCard, PageTitle, SectionInner, TagBadge};
 use crate::date_utils::format_display_date;
-use crate::i18n::{use_language, Language};
+use crate::i18n::{use_language, use_translations};
 use crate::seo::StaticPageSeo;
 use crate::services::api;
 
 #[component]
 pub fn BlogReferencePage() -> impl IntoView {
     let lang = use_language();
+    let t = use_translations();
 
     // Already filtered (visible only) and sorted newest first by the content build.
     let blog_entries_res = Resource::new(|| (), |_| api::blog_nav());
     let blog_entries = Signal::derive(move || blog_entries_res.get().flatten().unwrap_or_default());
 
-    let title = move || match lang.get() {
-        Language::Fr => "Blog",
-        Language::En => "Blog",
-    };
+    let title = move || t.get().nav_blog;
 
-    let subtitle = move || match lang.get() {
-        Language::Fr => "Articles, retours d'expérience et notes techniques.",
-        Language::En => "Articles, field notes and technical write-ups.",
-    };
+    let subtitle = move || t.get().blog_subtitle;
 
-    let empty_label = move || match lang.get() {
-        Language::Fr => "Aucun article publié pour le moment.",
-        Language::En => "No article published yet.",
-    };
+    let empty_label = move || t.get().blog_empty_label;
 
-    let read_label = move || match lang.get() {
-        Language::Fr => "Lire",
-        Language::En => "Read",
-    };
+    let read_label = move || t.get().blog_read_label;
 
-    let reading_time_label = move || match lang.get() {
-        Language::Fr => "min de lecture",
-        Language::En => "min read",
-    };
+    let reading_time_label = move || t.get().blog_reading_time_label;
 
     view! {
         <StaticPageSeo
-            title="Blog | Maxime Leriche"
-            description="Articles techniques et retours d'expérience autour du développement logiciel."
+            title=move || t.get().seo_blog_title
+            description=move || t.get().seo_blog_description
             path="/blog"
         />
         <section class="min-h-[calc(100svh-3.5rem)] cyber-grid-bg">
@@ -54,10 +40,7 @@ pub fn BlogReferencePage() -> impl IntoView {
                     view! {
                         <Card class="p-5">
                             <p class="text-sm text-muted-foreground">
-                                {move || match lang.get() {
-                                    Language::Fr => "Chargement des articles...",
-                                    Language::En => "Loading blog entries...",
-                                }}
+                                {move || t.get().blog_loading}
                             </p>
                         </Card>
                     }

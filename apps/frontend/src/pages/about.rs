@@ -125,51 +125,28 @@ fn SocialTextLink(link: SocialLinkResponse) -> impl IntoView {
 #[component]
 fn MoreAboutContent(data: HomeResponse) -> impl IntoView {
     let lang = use_language();
+    let t = use_translations();
     let cv_btn_class = ButtonClass {
         variant: ButtonVariant::Outline,
         size: ButtonSize::Default,
     }
     .to_class();
 
-    let title = move || match lang.get() {
-        Language::Fr => "En savoir plus sur moi",
-        Language::En => "More about me",
-    };
+    let title = move || t.get().about_page_title;
 
-    let cv_contact_title = move || match lang.get() {
-        Language::Fr => "CV & Contact",
-        Language::En => "Resume & Contact",
-    };
+    let cv_contact_title = move || t.get().about_cv_contact_title;
 
-    let cv_label = move || match lang.get() {
-        Language::Fr => "Télécharger mon CV",
-        Language::En => "Download my CV",
-    };
+    let cv_label = move || t.get().hero_cv;
 
-    let work_label = move || match lang.get() {
-        Language::Fr => "Poste actuel",
-        Language::En => "Current work",
-    };
+    let work_label = move || t.get().current_work_label;
 
-    let location_label = move || match lang.get() {
-        Language::Fr => "Localisation",
-        Language::En => "Location",
-    };
+    let location_label = move || t.get().location_label;
 
-    let availability_label = move || match lang.get() {
-        Language::Fr => "Disponibilité",
-        Language::En => "Availability",
-    };
+    let availability_label = move || t.get().availability_label;
 
-    let links_label = move || match lang.get() {
-        Language::Fr => "Liens",
-        Language::En => "Links",
-    };
+    let links_label = move || t.get().links_label;
 
-    let useful_links_title = move || match lang.get() {
-        Language::Fr => "Liens utiles",
-        Language::En => "Useful links",
-    };
+    let useful_links_title = move || t.get().about_useful_links_title;
 
     let presentation_fr = data.presentation.clone();
     let presentation_en = data
@@ -345,8 +322,8 @@ pub fn AboutPage() -> impl IntoView {
 
     view! {
         <StaticPageSeo
-            title="À propos | Maxime Leriche"
-            description="Parcours, expériences et informations de contact de Maxime Leriche."
+            title=move || t.get().seo_about_title
+            description=move || t.get().seo_about_description
             path="/about"
         />
         <Suspense fallback=move || {
