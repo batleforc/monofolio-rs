@@ -115,6 +115,42 @@ pub(crate) fn empty_database() -> ContentDatabase {
     }
 }
 
+/// Handler test data: one visible doc entry.
+#[cfg(test)]
+pub(crate) fn sample_entry() -> model::ContentEntry {
+    model::ContentEntry {
+        stack: None,
+        quest: None,
+        links: vec![],
+        title: "Doc page".to_string(),
+        description: "A page".to_string(),
+        handle: "docs/guide/getting-started".to_string(),
+        source_path: "docs/guide/getting-started.md".to_string(),
+        minia: None,
+        kind: model::ContentKind {
+            blog: false,
+            project: false,
+            doc: true,
+        },
+        dates: model::ContentDates {
+            created_at: "2024-01-01T00:00:00Z".to_string(),
+            updated_at: "2024-01-01T00:00:00Z".to_string(),
+            updated_at_unix: 0,
+            released_at: "2024-01-01".to_string(),
+        },
+        draft: false,
+        tags: vec![],
+        techno: vec![],
+        image: String::new(),
+        reading_time_minutes: 1,
+        toc: vec![],
+        content: model::MarkdownContent {
+            format: "markdown_ast".to_string(),
+            nodes: vec![],
+        },
+    }
+}
+
 #[cfg(test)]
 fn sample_home() -> HomeConfig {
     yaml_serde::from_str("name: Max\npresentation: p\nshortDescription: s\n").expect("home yaml")
