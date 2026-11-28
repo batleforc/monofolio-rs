@@ -44,10 +44,10 @@ fn build_sitemap_xml(database: &ContentDatabase) -> String {
 
 #[cfg(feature = "ssr")]
 #[get("/sitemap.xml")]
-async fn get_sitemap(database: Data<ContentDatabase>) -> impl Responder {
+async fn get_sitemap(store: Data<api::store::ContentStore>) -> impl Responder {
     HttpResponse::Ok()
         .content_type("application/xml; charset=utf-8")
-        .body(build_sitemap_xml(database.get_ref()))
+        .body(build_sitemap_xml(&store.current().db))
 }
 
 /// CSP sent on every page. `None` under `cargo leptos watch`, whose live-reload
@@ -79,6 +79,27 @@ fn build_content_security_policy(tracking_script_src: Option<&str>) -> Option<he
     header::HeaderValue::from_str(&policy).ok()
 }
 
+/// Reload the store whenever `db.json` changes (content-build writes it last, atomically).
+#[cfg(feature = "ssr")]
+async fn reload_content_on_change(store: std::sync::Arc<api::store::ContentStore>) {
+    let db_path = store.dir().join("db.json");
+    let modified = || std::fs::metadata(&db_path).and_then(|m| m.modified()).ok();
+    let mut last = modified();
+    let mut tick = tokio::time::interval(std::time::Duration::from_millis(500));
+    loop {
+        tick.tick().await;
+        let now = modified();
+        if now == last {
+            continue;
+        }
+        last = now;
+        match store.reload() {
+            Ok(()) => tracing::info!("Content reloaded from {}", store.dir().display()),
+            Err(e) => tracing::warn!("Content reload failed, keeping the previous one: {e}"),
+        }
+    }
+}
+
 #[cfg(feature = "ssr")]
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -88,13 +109,12 @@ async fn main() -> anyhow::Result<()> {
     use api::{
         api_v1_scope,
         public::{public_scope, PublicRoot},
-        rss::RssFeed,
+        store::ContentStore,
         ApiDoc,
     };
     use leptos::prelude::*;
     use leptos_actix::{generate_route_list, LeptosRoutes};
     use leptos_meta::{Link, Meta};
-    use model::{ContentDatabase, HomeConfig};
     use std::net::Ipv4Addr;
     use trace::{shutdown_tracing, start_tracing, Context};
     use tracing_actix_web::TracingLogger;
@@ -109,22 +129,16 @@ async fn main() -> anyhow::Result<()> {
 
     let content_base_path =
         std::env::var("CONTENT_DB_PATH").unwrap_or_else(|_| "target/content-build".to_string());
-    let home_path = format!("{content_base_path}/home.yaml");
-    let home_yaml = std::fs::read_to_string(&home_path)
-        .with_context(|| format!("Failed to read home config at {home_path}"))?;
-    let home_config: HomeConfig = yaml_serde::from_str(&home_yaml)
-        .with_context(|| format!("Failed to parse home config at {home_path}"))?;
-    let content_db_path = format!("{}/db.json", content_base_path);
-    let content_database_json = std::fs::read_to_string(&content_db_path)
-        .with_context(|| format!("Failed to read content database at {content_db_path}"))?;
-    let content_database: ContentDatabase = serde_json::from_str(&content_database_json)
-        .with_context(|| format!("Failed to parse content database at {content_db_path}"))?;
-    let rss_path = format!("{content_base_path}/rss.xml");
-    let rss_feed = RssFeed(
-        std::fs::read(&rss_path)
-            .with_context(|| format!("Failed to read RSS feed at {rss_path}"))?
-            .into(),
-    );
+    // One shared store: `Data` is an Arc, cloned per worker; each render takes a snapshot.
+    let store =
+        Data::new(ContentStore::load(&content_base_path).with_context(|| {
+            format!("Failed to load the built content from {content_base_path}")
+        })?);
+    // Dev only: pick up what content-watch rebuilds; cargo leptos reloads the browser
+    // (watch-additional-files), no recompile.
+    if std::env::var_os("LEPTOS_WATCH").is_some() {
+        tokio::spawn(reload_content_on_change(store.clone().into_inner()));
+    }
     let public_root = PublicRoot(std::path::PathBuf::from(format!(
         "{content_base_path}/public"
     )));
@@ -135,9 +149,6 @@ async fn main() -> anyhow::Result<()> {
     let tracking_script_src = std::env::var("TRACKING_SCRIPT_SRC").ok();
     let tracking_site_id = std::env::var("TRACKING_SITE_ID").ok();
     let content_security_policy = build_content_security_policy(tracking_script_src.as_deref());
-
-    // One shared copy: `Data` is an Arc, cloned per worker and per render.
-    let content_database = Data::new(content_database);
 
     let mut api_doc = ApiDoc::openapi();
     api_doc.info.version = env!("CARGO_PKG_VERSION").to_string();
@@ -196,9 +207,7 @@ async fn main() -> anyhow::Result<()> {
             })
             .map(|app| app.wrap(TracingLogger::default()))
             .map(|app| app.wrap(Compress::default()))
-            .app_data(Data::new(home_config.clone()))
-            .app_data(content_database.clone())
-            .app_data(Data::new(rss_feed.clone()))
+            .app_data(store.clone())
             .app_data(Data::new(public_root.clone()))
             .app_data(Data::new(leptos_options.clone()))
             .service(api_v1_scope())
@@ -213,12 +222,10 @@ async fn main() -> anyhow::Result<()> {
             .service(Files::new("/media", media_path.clone()))
             .leptos_routes(routes.clone(), {
                 let leptos_options = leptos_options.clone();
-                let home_config = home_config.clone();
-                let content_database = content_database.clone().into_inner();
+                let store = store.clone();
                 move || {
                     use frontend::App;
-                    provide_context(home_config.clone());
-                    provide_context(content_database.clone());
+                    provide_context(store.current());
                     view! {
                         <!DOCTYPE html>
                         <html lang="fr">

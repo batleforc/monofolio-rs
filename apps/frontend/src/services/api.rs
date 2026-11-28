@@ -18,7 +18,10 @@ use model::api::{
 pub fn home() -> impl Future<Output = Option<HomeResponse>> + Send {
     #[cfg(feature = "ssr")]
     {
-        let value = leptos::prelude::use_context::<model::HomeConfig>().map(HomeResponse::from);
+        let value =
+            leptos::prelude::with_context::<std::sync::Arc<api::store::Content>, _>(|content| {
+                HomeResponse::from(content.home.clone())
+            });
         async move { value }
     }
     #[cfg(not(feature = "ssr"))]
@@ -98,7 +101,9 @@ pub fn search_index() -> impl Future<Output = Option<Vec<SearchEntry>>> + Send {
 
 #[cfg(feature = "ssr")]
 fn with_db<T>(build: impl FnOnce(&model::ContentDatabase) -> T) -> Option<T> {
-    leptos::prelude::with_context::<std::sync::Arc<model::ContentDatabase>, _>(|db| build(db))
+    leptos::prelude::with_context::<std::sync::Arc<api::store::Content>, _>(|content| {
+        build(&content.db)
+    })
 }
 
 /// GET `url` and decode its JSON body; `None` on any network, status or decoding error.

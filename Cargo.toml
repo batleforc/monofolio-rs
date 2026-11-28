@@ -119,6 +119,10 @@ style-file = "target/tmp/tailwind.css"
 # End2end testing command (can be overridden)
 end2end-cmd = "echo 'no e2e runner configured'"
 
+# Rebuilt content (content-watch): the dev server reloads it itself, this only makes
+# cargo-leptos reload the browser. No recompile: the wasm and binary are unchanged.
+watch-additional-files = ["target/content-build"]
+
 # Browser command (used by cargo-leptos to open the browser after build)
 browser-query = "google-chrome-stable"
 bin-package = "frontend"

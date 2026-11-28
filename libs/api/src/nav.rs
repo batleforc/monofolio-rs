@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+use crate::store::ContentStore;
 use actix_web::{get, web::Data, HttpResponse, Responder};
 pub use model::api::{
     BlogSidebarEntry, DocSidebarItem, DocSidebarItemKind, ProjectSummary, SearchEntry,
@@ -189,10 +190,10 @@ fn apply_technology_item(node: &mut TechnologyMindmapTreeNode, item: &Technology
     )
 )]
 #[get("/nav/blog")]
-#[instrument(name = "get_blog_nav", skip(database))]
-pub async fn get_blog_nav(database: Data<ContentDatabase>) -> impl Responder {
+#[instrument(name = "get_blog_nav", skip(store))]
+pub async fn get_blog_nav(store: Data<ContentStore>) -> impl Responder {
     info!("Serving blog nav");
-    HttpResponse::Ok().json(build_blog_nav(database.get_ref()))
+    HttpResponse::Ok().json(build_blog_nav(&store.current().db))
 }
 
 /// Blog entries as served by `/nav/blog` (also used for server-side rendering).
@@ -213,10 +214,10 @@ pub fn build_blog_nav(database: &ContentDatabase) -> Vec<BlogSidebarEntry> {
     )
 )]
 #[get("/nav/doc")]
-#[instrument(name = "get_doc_nav", skip(database))]
-pub async fn get_doc_nav(database: Data<ContentDatabase>) -> impl Responder {
+#[instrument(name = "get_doc_nav", skip(store))]
+pub async fn get_doc_nav(store: Data<ContentStore>) -> impl Responder {
     info!("Serving doc nav");
-    HttpResponse::Ok().json(build_doc_sidebar(database.get_ref()))
+    HttpResponse::Ok().json(build_doc_sidebar(&store.current().db))
 }
 
 /// Return the project list.
@@ -228,10 +229,10 @@ pub async fn get_doc_nav(database: Data<ContentDatabase>) -> impl Responder {
     )
 )]
 #[get("/nav/projects")]
-#[instrument(name = "get_projects_nav", skip(database))]
-pub async fn get_projects_nav(database: Data<ContentDatabase>) -> impl Responder {
+#[instrument(name = "get_projects_nav", skip(store))]
+pub async fn get_projects_nav(store: Data<ContentStore>) -> impl Responder {
     info!("Serving projects nav");
-    HttpResponse::Ok().json(build_projects_nav(database.get_ref()))
+    HttpResponse::Ok().json(build_projects_nav(&store.current().db))
 }
 
 /// Visible projects as served by `/nav/projects` (also used for server-side rendering).
@@ -253,10 +254,10 @@ pub fn build_projects_nav(database: &ContentDatabase) -> Vec<ProjectSummary> {
     )
 )]
 #[get("/nav/technologies")]
-#[instrument(name = "get_technology_mindmap", skip(database))]
-pub async fn get_technology_mindmap(database: Data<ContentDatabase>) -> impl Responder {
+#[instrument(name = "get_technology_mindmap", skip(store))]
+pub async fn get_technology_mindmap(store: Data<ContentStore>) -> impl Responder {
     info!("Serving technology mindmap");
-    HttpResponse::Ok().json(build_technology_mindmap(database.get_ref()))
+    HttpResponse::Ok().json(build_technology_mindmap(&store.current().db))
 }
 
 /// Return a flat search index spanning all content-backed pages.
@@ -268,10 +269,10 @@ pub async fn get_technology_mindmap(database: Data<ContentDatabase>) -> impl Res
     )
 )]
 #[get("/search")]
-#[instrument(name = "get_search_index", skip(database))]
-pub async fn get_search_index(database: Data<ContentDatabase>) -> impl Responder {
+#[instrument(name = "get_search_index", skip(store))]
+pub async fn get_search_index(store: Data<ContentStore>) -> impl Responder {
     info!("Serving search index");
-    HttpResponse::Ok().json(build_search_index(&database))
+    HttpResponse::Ok().json(build_search_index(&store.current().db))
 }
 
 /// Visible entries for the navbar search: blogs, then docs, then projects, by title.
@@ -299,7 +300,7 @@ pub fn build_search_index(database: &ContentDatabase) -> Vec<SearchEntry> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use actix_web::{test as actix_test, web::Data, App};
+    use actix_web::{test as actix_test, App};
     use model::{
         BlogTimelineEntry, ContentDatabase, ContentDates, ContentEntry, ContentKind,
         MarkdownContent, SidebarItem, TechnologyMaturity, TechnologyMindmapEntry,
@@ -553,7 +554,7 @@ mod tests {
     async fn get_blog_nav_returns_200() {
         let app = actix_test::init_service(
             App::new()
-                .app_data(Data::new(sample_database()))
+                .app_data(crate::store::test_store(sample_database()))
                 .service(get_blog_nav),
         )
         .await;
@@ -571,7 +572,7 @@ mod tests {
     async fn get_doc_nav_returns_200_with_kinds() {
         let app = actix_test::init_service(
             App::new()
-                .app_data(Data::new(sample_database()))
+                .app_data(crate::store::test_store(sample_database()))
                 .service(get_doc_nav),
         )
         .await;
@@ -604,7 +605,7 @@ mod tests {
     async fn get_projects_nav_returns_200() {
         let app = actix_test::init_service(
             App::new()
-                .app_data(Data::new(sample_database()))
+                .app_data(crate::store::test_store(sample_database()))
                 .service(get_projects_nav),
         )
         .await;
@@ -638,7 +639,7 @@ mod tests {
     async fn get_technology_mindmap_returns_nested_tree() {
         let app = actix_test::init_service(
             App::new()
-                .app_data(Data::new(sample_database()))
+                .app_data(crate::store::test_store(sample_database()))
                 .service(get_technology_mindmap),
         )
         .await;
@@ -658,7 +659,7 @@ mod tests {
     async fn get_search_index_returns_entries() {
         let app = actix_test::init_service(
             App::new()
-                .app_data(Data::new(sample_database()))
+                .app_data(crate::store::test_store(sample_database()))
                 .service(get_search_index),
         )
         .await;

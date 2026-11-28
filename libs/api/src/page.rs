@@ -1,3 +1,4 @@
+use crate::store::ContentStore;
 use actix_web::{get, web::Data, HttpResponse, Responder};
 pub use model::api::{ApiErrorResponse, PageResponse};
 use model::{ContentDatabase, ContentEntry};
@@ -25,10 +26,10 @@ pub fn find_page<'a>(database: &'a ContentDatabase, handle: &str) -> Option<&'a 
     )
 )]
 #[get("/page/{handle:.*}")]
-#[instrument(name = "get_page", skip(database))]
+#[instrument(name = "get_page", skip(store))]
 pub async fn get_page(
     path: actix_web::web::Path<String>,
-    database: Data<ContentDatabase>,
+    store: Data<ContentStore>,
 ) -> impl Responder {
     let handle = path.into_inner().trim_matches('/').to_string();
     info!(%handle, "Serving page by handle");
@@ -39,7 +40,7 @@ pub async fn get_page(
         });
     }
 
-    match find_page(&database, &handle) {
+    match find_page(&store.current().db, &handle) {
         Some(entry) => HttpResponse::Ok().json(PageResponse::from(entry)),
         None => HttpResponse::NotFound().json(ApiErrorResponse {
             error: "Page not found".to_string(),
@@ -50,7 +51,7 @@ pub async fn get_page(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use actix_web::{test as actix_test, web::Data, App};
+    use actix_web::{test as actix_test, App};
     use model::{ContentDatabase, ContentDates, ContentEntry, ContentKind, MarkdownContent};
 
     fn sample_database() -> ContentDatabase {
@@ -102,7 +103,7 @@ mod tests {
     async fn get_page_returns_200_when_found() {
         let app = actix_test::init_service(
             App::new()
-                .app_data(Data::new(sample_database()))
+                .app_data(crate::store::test_store(sample_database()))
                 .service(get_page),
         )
         .await;
@@ -121,7 +122,7 @@ mod tests {
     async fn get_page_returns_404_when_missing() {
         let app = actix_test::init_service(
             App::new()
-                .app_data(Data::new(sample_database()))
+                .app_data(crate::store::test_store(sample_database()))
                 .service(get_page),
         )
         .await;

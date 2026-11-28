@@ -1,9 +1,7 @@
-use actix_web::{get, web::Bytes, web::Data, HttpResponse, Responder};
+use actix_web::{get, web::Data, HttpResponse, Responder};
 use tracing::{info, instrument};
 
-/// Newtype holding the pre-built RSS feed XML (`Bytes`: cloned per request without copying).
-#[derive(Debug, Clone)]
-pub struct RssFeed(pub Bytes);
+use crate::store::ContentStore;
 
 /// Serve the pre-built RSS 2.0 feed.
 #[utoipa::path(
@@ -14,25 +12,27 @@ pub struct RssFeed(pub Bytes);
     )
 )]
 #[get("/rss.xml")]
-#[instrument(name = "get_rss", skip(feed))]
-pub async fn get_rss(feed: Data<RssFeed>) -> impl Responder {
+#[instrument(name = "get_rss", skip(store))]
+pub async fn get_rss(store: Data<ContentStore>) -> impl Responder {
     info!("Serving RSS feed");
     HttpResponse::Ok()
         .content_type("application/rss+xml; charset=utf-8")
-        .body(feed.0.clone())
+        .body(store.current().rss.clone())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use actix_web::{test, web::Data, App};
+    use actix_web::{test, App};
 
     #[actix_web::test]
     async fn get_rss_returns_xml_content_type() {
-        let feed = RssFeed(Bytes::from_static(
-            b"<?xml version=\"1.0\"?><rss version=\"2.0\"/>",
-        ));
-        let app = test::init_service(App::new().app_data(Data::new(feed)).service(get_rss)).await;
+        let app = test::init_service(
+            App::new()
+                .app_data(crate::store::test_store(crate::store::empty_database()))
+                .service(get_rss),
+        )
+        .await;
 
         let req = test::TestRequest::get().uri("/rss.xml").to_request();
         let resp = test::call_service(&app, req).await;
@@ -41,9 +41,8 @@ mod tests {
         let content_type = resp
             .headers()
             .get("content-type")
-            .unwrap()
-            .to_str()
-            .unwrap();
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or_default();
         assert!(content_type.contains("application/rss+xml"));
     }
 }

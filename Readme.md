@@ -150,7 +150,7 @@ Each language is a `pub static` of type `Translations`. To add a new string:
 task dev
 
 # Run unit tests
-cargo test --package content --package api
+task test
 ```
 
 ### Development Hot Reload
@@ -158,5 +158,6 @@ cargo test --package content --package api
 - `task dev` now runs two processes:
   - `cargo leptos watch --project frontend` for Rust/WASM/CSS reload.
   - `cargo run --package content --bin content-watch` for `contents/` and shiki rebuilds.
-- On content rebuild success, a frontend source sentinel is updated to trigger Leptos dev reload.
+- On content rebuild, the dev server reloads `target/content-build/db.json` by itself and
+  cargo-leptos reloads the browser (`watch-additional-files`): no Rust recompile.
 - Scope is development only.

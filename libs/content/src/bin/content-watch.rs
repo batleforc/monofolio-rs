@@ -1,8 +1,7 @@
-use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::mpsc;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 
 use content::build_content_database_and_bundle;
 use notify::{Config, Event, RecommendedWatcher, RecursiveMode, Watcher};
@@ -10,7 +9,6 @@ use notify::{Config, Event, RecommendedWatcher, RecursiveMode, Watcher};
 struct WatchConfig {
     content_root: PathBuf,
     output_dir: PathBuf,
-    sentinel_file: PathBuf,
     debounce: Duration,
 }
 
@@ -19,7 +17,6 @@ fn parse_args() -> WatchConfig {
 
     let mut content_root = PathBuf::from("contents");
     let mut output_dir = PathBuf::from("target/content-build");
-    let mut sentinel_file = PathBuf::from("apps/frontend/src/content_reload_sentinel.rs");
     let mut debounce_ms = 600_u64;
 
     while let Some(arg) = args.next() {
@@ -34,11 +31,6 @@ fn parse_args() -> WatchConfig {
                     output_dir = PathBuf::from(value);
                 }
             }
-            "--sentinel-file" => {
-                if let Some(value) = args.next() {
-                    sentinel_file = PathBuf::from(value);
-                }
-            }
             "--debounce-ms" => {
                 if let Some(value) = args.next() {
                     debounce_ms = value.parse().unwrap_or(600);
@@ -46,7 +38,7 @@ fn parse_args() -> WatchConfig {
             }
             "--help" | "-h" => {
                 println!(
-                    "Usage: content-watch [--content-root <path>] [--output-dir <path>] [--sentinel-file <path>] [--debounce-ms <ms>]\n\nDefaults:\n  --content-root contents\n  --output-dir target/content-build\n  --sentinel-file apps/frontend/src/content_reload_sentinel.rs\n  --debounce-ms 600"
+                    "Usage: content-watch [--content-root <path>] [--output-dir <path>] [--debounce-ms <ms>]\n\nDefaults:\n  --content-root contents\n  --output-dir target/content-build\n  --debounce-ms 600"
                 );
                 std::process::exit(0);
             }
@@ -57,7 +49,6 @@ fn parse_args() -> WatchConfig {
     WatchConfig {
         content_root,
         output_dir,
-        sentinel_file,
         debounce: Duration::from_millis(debounce_ms),
     }
 }
@@ -119,33 +110,6 @@ fn run_signature_generation(output_dir: &Path) -> Result<(), String> {
     )
 }
 
-fn write_reload_sentinel(path: &Path) -> Result<u64, String> {
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent)
-            .map_err(|error| format!("Failed to create sentinel directory: {error}"))?;
-    }
-
-    let now_unix = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_err(|error| format!("Failed to read system clock: {error}"))?
-        .as_secs();
-
-    let content = format!("pub const CONTENT_RELOAD_UNIX: u64 = {now_unix};\n");
-    fs::write(path, content).map_err(|error| format!("Failed to write sentinel file: {error}"))?;
-
-    Ok(now_unix)
-}
-
-/// db.json without its build timestamp plus home.yaml (both read by the server), to tell
-/// whether the content really changed.
-fn content_fingerprint(output_dir: &Path) -> Option<(serde_json::Value, String)> {
-    let raw = fs::read_to_string(output_dir.join("db.json")).ok()?;
-    let mut value: serde_json::Value = serde_json::from_str(&raw).ok()?;
-    value.as_object_mut()?.remove("generated_at_unix");
-    let home = fs::read_to_string(output_dir.join("home.yaml")).ok()?;
-    Some((value, home))
-}
-
 /// The shiki bundle only depends on the code-block languages used in markdown.
 fn is_shiki_input(path: &str) -> bool {
     path.ends_with(".md")
@@ -154,8 +118,6 @@ fn is_shiki_input(path: &str) -> bool {
 }
 
 fn run_rebuild(config: &WatchConfig, run_shiki: bool) -> Result<(), String> {
-    let before = content_fingerprint(&config.output_dir);
-
     if run_shiki {
         println!("[content-watch] Running shiki generation...");
         run_shiki_pipeline()?;
@@ -175,19 +137,8 @@ fn run_rebuild(config: &WatchConfig, run_shiki: bool) -> Result<(), String> {
     println!("[content-watch] Regenerating signature...");
     run_signature_generation(&config.output_dir)?;
 
-    // The sentinel forces cargo leptos to rebuild and restart the server: skip it
-    // when the content database is unchanged (e.g. the initial pass on startup).
-    if before.is_some() && before == content_fingerprint(&config.output_dir) {
-        println!("[content-watch] Content unchanged, reload sentinel left as is");
-        return Ok(());
-    }
-
-    let timestamp = write_reload_sentinel(&config.sentinel_file)?;
-    println!(
-        "[content-watch] Updated reload sentinel at {} ({timestamp})",
-        config.sentinel_file.display()
-    );
-
+    // The dev server reloads db.json itself and cargo leptos reloads the browser
+    // (watch-additional-files): nothing to recompile.
     Ok(())
 }
 
@@ -206,10 +157,8 @@ fn event_paths(event: &Event) -> Vec<String> {
 
 fn is_generated_path(path: &str, config: &WatchConfig) -> bool {
     let output_dir = config.output_dir.display().to_string();
-    let sentinel = config.sentinel_file.display().to_string();
 
     path.starts_with(&output_dir)
-        || path == sentinel
         || path.ends_with("apps/frontend/shiki.entry.js")
         || path.ends_with("apps/frontend/public/js/shiki.bundle.js")
 }

@@ -328,9 +328,11 @@ dependencies = [
  "model",
  "serde",
  "serde_json",
+ "thiserror 2.0.21",
  "tracing",
  "utoipa",
  "utoipa-actix-web",
+ "yaml_serde",
 ]
 
 [[package]]
@@ -1304,7 +1306,6 @@ dependencies = [
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",
- "yaml_serde",
 ]
 
 [[package]]

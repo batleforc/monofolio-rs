@@ -1,6 +1,6 @@
+use crate::store::ContentStore;
 use actix_web::{get, web::Data, HttpResponse, Responder};
 pub use model::api::{HistoryEntryResponse, HomeResponse, SocialLinkResponse};
-use model::HomeConfig;
 use tracing::{info, instrument};
 
 /// Return the home-page configuration data.
@@ -12,20 +12,20 @@ use tracing::{info, instrument};
     )
 )]
 #[get("/home")]
-#[instrument(name = "get_home", skip(home_config))]
-pub async fn get_home(home_config: Data<HomeConfig>) -> impl Responder {
+#[instrument(name = "get_home", skip(store))]
+pub async fn get_home(store: Data<ContentStore>) -> impl Responder {
     info!("Serving home config");
-    let response = HomeResponse::from(home_config.get_ref().clone());
+    let response = HomeResponse::from(store.current().home.clone());
     HttpResponse::Ok().json(response)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use actix_web::{test, web::Data, App};
+    use actix_web::{test, App};
 
-    fn sample_config() -> HomeConfig {
-        HomeConfig {
+    fn sample_config() -> model::HomeConfig {
+        model::HomeConfig {
             name: "Max".to_string(),
             presentation: "Hello".to_string(),
             presentation_en: Some("Hello EN".to_string()),
@@ -60,7 +60,7 @@ mod tests {
     async fn get_home_returns_json() {
         let app = test::init_service(
             App::new()
-                .app_data(Data::new(sample_config()))
+                .app_data(crate::store::test_store_with_home(sample_config()))
                 .service(get_home),
         )
         .await;
