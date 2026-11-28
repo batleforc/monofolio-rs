@@ -1,163 +1,130 @@
 # Monofolio V2
 
-Monofolio V2 is a migration from my previous monofolio attempt, it was build with vueJs.
+Personal portfolio, blog and docs of Maxime Leriche, live at <https://maxleriche.net>.
+V2 replaces a Vue.js site with Rust: server-side rendered pages, hydrated in the browser, and a
+documented public API so the site can grow modules beyond static pages.
 
-The goal of this V2 is to strengthen is to redo the design, the codebase, the way i did it and work on the performance and the SEO of the website, and to make it more maintainable and scalable.
+## Stack
 
-## Goals
+- [Leptos](https://github.com/leptos-rs/leptos) 0.8, SSR on Actix, hydrated as WASM
+  ([cargo-leptos](https://github.com/leptos-rs/cargo-leptos)).
+- [Rust/UI](https://github.com/rust-ui/ui) components and Tailwind CSS 4.
+- Content compiled at build time by `content-build`: Markdown ([pulldown-cmark](https://pulldown-cmark.github.io/pulldown-cmark/))
+  and YAML into one JSON database, with page miniatures (`image`), Mermaid diagrams rendered to
+  images, and the RSS feed. Code blocks are highlighted in the browser by [Shiki](https://github.com/shikijs/shiki).
+- Public API under `/api/v1`, OpenAPI from code ([utoipa](https://github.com/juhaku/utoipa)),
+  browsable at `/api/docs` (Scalar).
+- Tracing to the console and OTLP (`libs/trace`).
 
-- Redo the design of the website, make it more modern and more user friendly. Make it more SEO friendly and more performant.
-- Fix the markdown parser and maybe do it at build time not at startup time.
-- Fix the different pages that has been broken will writing V2, like the blog page and the project page.
-- Add the the content that should have been added with all the projects done in the past 2 years, and the blog posts that i wanted to write but never had the time to do it.
-
-## Tech Stack
-
-- Move to [Leptos](https://github.com/leptos-rs/leptos) with SSR (using Actix) for better performance and SEO.
-- Use Shadcn UI for the UI and use [Rust/UI](http://github.com/rust-ui/ui) for the components and the design system.
-- handle:
-  - the markdown parsing with [pulldown-cmark](https://pulldown-cmark.github.io/pulldown-cmark/index.html)
-  - the image optimization with [image](https://github.com/image-rs/image)
-  - the code block parsing with [Shiki](https://github.com/shikijs/shiki)
-  - the RSS feed generation by hand and helped by actix
-  - the animation with [Takumi](https://github.com/kane50613/takumi)
-  - the graphs with Mermaid.js (maybe turn each graph into image with takumi for better performance and SEO or use [mermaid-rs-renderer](https://github.com/1jehuang/mermaid-rs-renderer))
-- Data
-  - The whole content of the website is etiher stored in markdown files or in a YAML file, the markdown files are used for the blog posts and the projects, and the YAML file is used for the different pages like the home page, the about page, etc... this way i can easily add new content without having to change the codebase.
-  - The markdown file should be parsed have a separate build step to generate a tiny database like that would include all the handle done
-  - Build command for that step:
-    - `cargo run -p content --bin content-build`
-    - Optional paths:
-      - `--content-root <path>` (default: `contents`)
-      - `--output-dir <path>` (default: `target/content-build`)
-  - This should also allow to have search engine inside the website and to have a better user experience when navigating through the website.
-  - The sidebar should also be generated based on the front matter of the markdown files
-- docs:
-  - Take into account the front_matter of the markdown file and add some other header like the creation date, last update date, release date (when the front matter param release become true) and the reading time.
-- Hot Reloading:
-  - I need the Data to be hot reloaded when i change the markdown files or the YAML file, this way i can see the changes in real time without having to restart the server.
-- Testing:
-  - I dont know which bees has stung me but i want to make sure that the code is fully tested and covered has much as possible.
-  - So i need to do:
-    - Unit Tests
-      - Rust basic unit tests for the different functions and modules
-    - End to End Tests
-      - Tests that cover the whole flow of the website, like making sure that the home page has the correct amount of data, that the docs page is working correctly, that the blog page is working correctly, etc...
-    - Performance Tests
-      - Measure that the build time is not too long (build of the database and the build of the binary)
-      - Measure that the loading time (not the rendering time) is not too long (the time it takes for the server to respond to a request and to send the data to the client)
-      - Measure that the rendering time is not too long (the time it takes for the client to render the page after receiving the data from the server)
-      - Measure the time it takes to go from the request to the page fully rendered and interactive (the time it takes for the user to see the page and to be able to interact with it)
-    - Security Tests
-      - Make sure that the website is not vulnerable to common attacks like XSS, CSRF, etc...
-      - No major CVEs in the dependencies
-    - SEO Tests
-      - Make sure that the website is SEO friendly and that the different pages are indexed correctly by the search engines. The miniature of each page should be correct, the title and the description should be correct, the different tags should be correct, etc...
-    - Accessibility Tests
-      - Make sure that the website is accessible for everyone, that it follows the best practices for accessibility, that it has a good contrast ratio, that it has a good font size, that it has a good color scheme, etc...
-
-## Pages Structure
-
-- Home Page [MVP] : Will include a brief intro, my current situation, my projects and my blog posts
-- More about me [MVP] : Will include a more detailed intro, my experience, my CV, my skills and my contact information and a timeline of my career and my life.
-- Projects [MVP] : Will include my projects, each project will have its own page with a detailed description, the technologies used, the challenges faced and the solutions found.
-- Blog [MVP] : Will include my blog posts, each blog post will have different categories, tags, subjects
-- Docs [MVP] : Some projects will have a more detailed documentation, some waiting to be moved to their own website or just some knowledge base articles like
-- Contact [P2]: Will include a contact form and my social media links.
-- Useful Links [P2]: Will include some useful materials that doesn't belong in the other pages but has the potential to be useful for the visitors, like some tools, some libraries, some articles, some videos, etc...
-- 404 Page [MVP] : Will include a custom 404 page with a nice design and a link to the home page.
-- 418 Page [MVP] : Will include the i'm a teapot page that i love to add to each design
-- Easter Eggs [P2]: Because Why not and i have a uge data base of ideas for easter eggs.
-- Other pages that i will add later on like a page for my talks, a page for my open source contributions, a page for my certifications, etc...
-
-## Themes
-
-- I won't lie, i stand in between two minds, a fully Cyberpunk design (70%) and a more Steampunk one (30%), i will try to find a way to mix both of them together and create a unique design that represent me and my work.
-- It should also be able to switch from French to English (if the page has already been translated)
-- I loved my previous design, but it wasn't really me, it was more of a professional one that didn't help me convey my personality across my work.
-
----
-
-## Home Page - Developer Guide
-
-### Architecture
-
-The home page is **100% client-hydrated**: the server delivers a lightweight loading skeleton, and the WASM bundle fetches content from `/api/v1/home` after hydration.
+## Layout
 
 ```text
-Server (SSR)              Client (WASM)
-─────────────             ─────────────
-Loading skeleton   →  hydrates  →  fetches /api/v1/home  →  renders content
+apps/frontend      Leptos app: pages, components, i18n, the SSR server (src/main.rs)
+libs/api           HTTP handlers, the in-memory content store, OpenAPI doc
+libs/content       content-build, content-watch, generate-signature, Markdown pipeline
+libs/model         shared types and API payloads (server and WASM)
+libs/trace         tracing setup
+contents/          the site's content: blogs/, docs/, media/, home.yaml, config.yaml
+e2e/               Playwright browser tests
+perf/k6/           k6 load scenarios
 ```
 
-### Editing `contents/home.yaml`
+Where new code goes: shared types and payloads in `libs/model`, queries and handlers in
+`libs/api`, one function per endpoint in `apps/frontend/src/services/api.rs`, UI strings in
+`apps/frontend/src/i18n/translations.rs`.
 
-`home.yaml` is the single source of truth for home-page content.
+## Getting started
+
+Tools are pinned in `mise.toml`; nothing is installed by hand.
+
+```bash
+mise install          # Rust (with the wasm32 target), node, pnpm, task, cocogitto, …
+task init             # project CLIs + git hooks (cog)
+pnpm install
+task gen              # Shiki bundle + content database (target/content-build)
+task dev              # SSR server on :3000, Rust/WASM/CSS and content hot reload
+```
+
+`task dev` runs `cargo leptos watch` and `content-watch` together: an edit under `contents/`
+rebuilds the database, the server reloads it and the browser refreshes, with no Rust recompile.
+
+`task --list` shows every task.
+
+## Writing content
+
+- Blog posts in `contents/blogs/`, docs and projects in `contents/docs/`, one Markdown file per
+  page. The front matter drives the title, description, tags, release date, sidebar and stack
+  map; creation and update dates come from `git log`. A page shows up once it has a release date
+  and is not a draft.
+- `contents/home.yaml` holds the home and about pages (see below). Media go in `contents/media/`.
+
+### `contents/home.yaml`
 
 | Field | Description |
 |---|---|
 | `name` | Full display name |
-| `presentation` | Multi-line bio (FR) |
-| `presentationEn` | Multi-line bio (EN, optional) |
-| `shortDescription` | One-liner below the name (FR) |
-| `shortDescriptionEn` | One-liner below the name (EN, optional) |
-| `coverTitle` | List of rotating hero subtitles (FR) |
-| `coverTitleEn` | List of rotating hero subtitles (EN, optional) |
+| `presentation` / `presentationEn` | Multi-line bio (FR / EN, optional) |
+| `shortDescription` / `shortDescriptionEn` | One-liner below the name |
+| `coverTitle` / `coverTitleEn` | Rotating hero subtitles |
 | `cvUrl` | Path/URL of the downloadable CV |
 | `url[]` | Social links (`name`, `url`, `primaire`, `imgUrl`) |
 | `history[]` | Career/education timeline entries |
 
-#### `history[]` entry fields
+`history[]` entries take `title`/`titleEn`, `lieux` (location), `date` (free text), `weight`
+(sort order, ascending), `icoUrl` (`ico#school`, `ico#work`, `ico#handyman`), `imgUrl`
+(`media#filename.png`) and `description`/`descriptionEn`.
 
-| Field | Description |
+### Translations
+
+The UI is French by default; the toggle switches to English, is saved in `localStorage` (`lang`)
+and updates `<html lang>`. To add a UI string, add a field to `Translations` in
+`apps/frontend/src/i18n/translations.rs`, fill it in both `FR` and `EN`, and read it with
+`t.get().<field>`.
+
+## Quality gates
+
+| Task | What it checks |
 |---|---|
-| `title` | Entry title (FR) |
-| `titleEn` | Entry title (EN, optional) |
-| `lieux` | Location |
-| `date` | Date range (free text) |
-| `weight` | Sort order (ascending) |
-| `icoUrl` | Icon: `ico#school`, `ico#work`, `ico#handyman` |
-| `imgUrl` | Logo image: `media#filename.png` |
-| `description` | Multi-line description (FR) |
-| `descriptionEn` | Multi-line description (EN, optional) |
+| `task lint` | rustfmt, clippy with the ANSSI workspace lints (SSR, WASM and feature-gated code) |
+| `task check` | compilation for the SSR and WASM targets |
+| `task test` | unit and in-process handler tests |
+| `task coverage-check` | the same tests, failing under 80 % line coverage (`task coverage` for the HTML report) |
+| `task e2e` | against a running server (`E2E_URL`, default `http://localhost:3000`): every sitemap page renders without console or hydration errors, has its SEO tags and passes axe (WCAG 2.1 AA); 404, language toggle, feeds, security headers. Run `task e2e:install` once. |
+| `task perf:run:read` | k6 warm-read load test with latency thresholds, against `PERF_URL` |
+| `task audit` | RustSec, cargo-deny, pnpm audit, Trivy on the image |
+| `task deps` | outdated and unused dependencies, current advisories |
 
-### Adding / Updating Translations
+CI (GitHub, public mirror): `ci.yaml` runs lint, check and the coverage gate; `e2e.yaml` builds the
+image, starts it and runs `task e2e` (and k6 on a `perf` label); security scanners run on their
+own schedules.
 
-UI strings (nav labels, buttons, loading text) live in:
-
-```text
-apps/frontend/src/i18n/translations.rs
-```
-
-Each language is a `pub static` of type `Translations`. To add a new string:
-
-1. Add a field to the `Translations` struct.
-2. Fill in both `FR` and `EN` static instances.
-3. Reference the field via `t.get().<field>` in a component.
-
-### i18n Language Toggle
-
-- The active language is stored as a `RwSignal<Language>` in the Leptos context.
-- Pressing the language button calls `toggle_language(lang)` which:
-  - Switches the signal between `Fr` and `En`.
-  - Persists the choice to `localStorage` under the key `"lang"`.
-- On page load the stored value is read, defaulting to `Fr` if absent.
-
-### Running Locally
+## Running the image
 
 ```bash
-# Start development mode (SSR + frontend + content + shiki hot reload)
-task dev
-
-# Run unit tests
-task test
+podman compose up --build      # or docker compose; serves http://localhost:3000
 ```
 
-### Development Hot Reload
+| Variable | Default | Purpose |
+|---|---|---|
+| `LEPTOS_SITE_ADDR` | `0.0.0.0:3000` | listen address |
+| `CONTENT_DB_PATH` | `target/content-build` | output of `content-build` |
+| `MEDIA_PATH` | `contents/media` | files served at `/media` |
+| `TRACKING_SCRIPT_SRC`, `TRACKING_SITE_ID` | unset | analytics script, added to the CSP when set |
+| `POD_NAME` | `not_a_pod` | tracing resource attribute |
+| `OTEL_SDK_DISABLED` | unset | `true` turns the OTLP exporter off |
 
-- `task dev` now runs two processes:
-  - `cargo leptos watch --project frontend` for Rust/WASM/CSS reload.
-  - `cargo run --package content --bin content-watch` for `contents/` and shiki rebuilds.
-- On content rebuild, the dev server reloads `target/content-build/db.json` by itself and
-  cargo-leptos reloads the browser (`watch-additional-files`): no Rust recompile.
-- Scope is development only.
+Probes: `GET /api/v1/health` (liveness, the process answers) and `GET /api/v1/health/ready`
+(readiness, `503` while the content database is empty).
+
+## Deploy and release
+
+Forgejo (`.forgejo/workflows/build.yaml`) builds the image on every push to `main` or `v*` tag,
+pushes it, then syncs the ArgoCD application.
+
+Releases are cut with cocogitto; the changelog is generated from the conventional commits:
+
+```bash
+cog bump --auto --dry-run                  # the next version
+cog bump --auto                            # task version:set, CHANGELOG.md, commit, tag vX.Y.Z
+git push --atomic origin HEAD vX.Y.Z       # the tag builds the image tagged vX.Y.Z
+```
