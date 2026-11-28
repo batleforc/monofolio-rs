@@ -18,6 +18,8 @@ tags:
   - "Rust"
   - "Programming Language"
   - "Backend"
+stack:
+  layer: languages
 ---
 
 ## Rust

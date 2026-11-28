@@ -24,6 +24,8 @@ tags:
   - "Vue"
   - "Angular"
   - "I will stop here, there is too much to list"
+stack:
+  layer: languages
 ---
 
 ## JavaScript

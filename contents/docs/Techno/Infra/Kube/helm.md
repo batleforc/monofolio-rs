@@ -21,6 +21,10 @@ tags:
   - "Kubernetes"
   - "Helm"
   - "Package Manager"
+stack:
+  layer: kubernetes
+  depends_on:
+    - golang
 ---
 
 ## Helm

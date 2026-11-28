@@ -27,6 +27,14 @@ tags:
   - "Web"
   - "Kubernetes"
 image: "media#application/forgejo.png"
+stack:
+  layer: applications
+  depends_on:
+    - argocd
+    - terraform
+    - vault
+    - authentik
+    - golang
 ---
 
 ## Forgejo

@@ -20,6 +20,10 @@ tags:
   - "Cloud"
   - "Infrastructure as Code"
 image: "icomoon#terraform"
+stack:
+  layer: foundation
+  depends_on:
+    - golang
 ---
 
 ## Terraform

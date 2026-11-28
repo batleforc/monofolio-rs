@@ -16,6 +16,8 @@ tags:
   - "Programming Language"
   - "c++"
   - "Backend"
+stack:
+  layer: languages
 ---
 
 ## C++

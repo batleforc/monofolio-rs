@@ -18,6 +18,10 @@ tags:
   - "Tuwunel"
   - "Chat"
 image: "media#application/tuwunel.png"
+stack:
+  layer: applications
+  depends_on:
+    - rust
 ---
 
 ## Tuwunel

@@ -1,6 +1,6 @@
 ---
 date: 2024-09-04T22:51:00Z
-title: "language"
+title: "Langages"
 description: "Programming Language"
 spec:
   blog: false

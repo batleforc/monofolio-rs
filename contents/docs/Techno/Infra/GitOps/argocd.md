@@ -21,6 +21,10 @@ tags:
   - "GitOps"
   - "Continous Deployment"
 image: "media#techno/argo.png"
+stack:
+  layer: gitops
+  depends_on:
+    - golang
 ---
 
 ## ArgoCD

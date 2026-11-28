@@ -18,6 +18,8 @@ techno:
 tags:
   - "SQL"
   - "DataBase"
+stack:
+  layer: data
 ---
 
 ## PostgreSQL

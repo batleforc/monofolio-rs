@@ -17,6 +17,10 @@ tags:
   - "Netbird"
   - "Security"
 image: "media#application/netbird.png"
+stack:
+  layer: foundation
+  depends_on:
+    - golang
 ---
 
 ## Netbird

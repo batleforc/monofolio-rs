@@ -20,6 +20,10 @@ tags:
   - "Yaml"
   - "Infrastructure as Code"
 image: "icomoon#ansible"
+stack:
+  layer: foundation
+  depends_on:
+    - python
 ---
 
 ## Ansible

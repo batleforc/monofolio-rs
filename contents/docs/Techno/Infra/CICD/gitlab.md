@@ -24,6 +24,10 @@ tags:
   - "Continous Integration"
   - "Continous Deployment"
 image: "icomoon#gitlab"
+stack:
+  layer: cicd
+  depends_on:
+    - golang
 ---
 
 ## Gitlab CI/CD

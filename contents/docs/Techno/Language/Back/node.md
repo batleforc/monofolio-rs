@@ -19,6 +19,10 @@ tags:
   - "Programming Language"
   - "Node.js"
   - "Backend"
+stack:
+  layer: languages
+  depends_on:
+    - javascript
 ---
 
 ## Node.js

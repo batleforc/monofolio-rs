@@ -27,6 +27,10 @@ tags:
   - "Web"
   - "Kubernetes"
 image: "icomoon#gitea"
+stack:
+  layer: applications
+  depends_on:
+    - golang
 ---
 
 ## Gitea

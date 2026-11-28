@@ -21,6 +21,10 @@ tags:
   - "Continous Integration"
   - "Continous Deployment"
 image: "media#techno/concourse.png"
+stack:
+  layer: cicd
+  depends_on:
+    - golang
 ---
 
 ## Concourse

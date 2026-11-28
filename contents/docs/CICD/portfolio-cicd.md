@@ -20,6 +20,14 @@ techno:
   - Forgejo
   - Tekton
   - Kustomize
+stack:
+  layer: cicd
+  depends_on:
+    - tekton
+    - argocd
+    - helm
+    - terraform
+    - forgejo
 ---
 
 ## Goal

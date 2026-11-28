@@ -25,6 +25,10 @@ tags:
   - "Tekton"
   - "Continous Integration"
 image: "media#techno/tekton.png"
+stack:
+  layer: cicd
+  depends_on:
+    - golang
 ---
 
 ## Tekton

@@ -16,6 +16,8 @@ tags:
   - "Virtualisation"
   - "Proxmox"
 image: "icomoon#proxmox"
+stack:
+  layer: foundation
 ---
 
 ## Proxmox VE

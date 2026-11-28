@@ -21,6 +21,11 @@ tags:
   - "Web"
   - "Kubernetes"
 image: "media#application/authentik.png"
+stack:
+  layer: applications
+  depends_on:
+    - python
+    - rust
 ---
 
 ## Authentik

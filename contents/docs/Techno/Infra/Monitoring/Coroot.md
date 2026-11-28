@@ -17,6 +17,10 @@ tags:
   - "Coroot"
   - "ebpf"
 image: "media#application/coroot.png"
+stack:
+  layer: kubernetes
+  depends_on:
+    - golang
 ---
 
 ## Coroot

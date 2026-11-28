@@ -21,6 +21,8 @@ tags:
   - "Data Science"
   - "Machine Learning"
   - "I will stop here, there is too much to list"
+stack:
+  layer: languages
 ---
 
 ## Python

@@ -18,6 +18,10 @@ techno:
 tags:
   - "SQL"
   - "DataBase"
+stack:
+  layer: data
+  depends_on:
+    - c
 ---
 
 ## MariaDB

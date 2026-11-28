@@ -16,6 +16,10 @@ tags:
   - "Virtualisation"
   - "KubeVirt"
 image: "icomoon#kubernetes"
+stack:
+  layer: foundation
+  depends_on:
+    - golang
 ---
 
 ## KubeVirt

@@ -26,6 +26,11 @@ tags:
   - "Web"
   - "Kubernetes"
 image: "media#application/eclipse-che.png"
+stack:
+  layer: applications
+  depends_on:
+    - java
+    - golang
 ---
 
 ## Eclipse Che

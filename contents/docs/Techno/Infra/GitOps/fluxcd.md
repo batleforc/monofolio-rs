@@ -22,6 +22,10 @@ tags:
   - "FluxCD"
   - "Continous Deployment"
 image: "media#techno/fluxcd.png"
+stack:
+  layer: gitops
+  depends_on:
+    - golang
 ---
 
 ## FluxCD

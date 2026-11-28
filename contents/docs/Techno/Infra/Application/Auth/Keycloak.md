@@ -21,6 +21,10 @@ tags:
   - "Web"
   - "Kubernetes"
 image: "media#application/keycloak.png"
+stack:
+  layer: applications
+  depends_on:
+    - java
 ---
 
 ## Keycloak

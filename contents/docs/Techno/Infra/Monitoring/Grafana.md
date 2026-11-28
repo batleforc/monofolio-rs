@@ -17,4 +17,9 @@ tags:
   - "Grafana"
   - "Observability"
 image: "media#application/grafana.png"
+stack:
+  layer: kubernetes
+  depends_on:
+    - golang
+    - react
 ---

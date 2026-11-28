@@ -17,6 +17,10 @@ tags:
   - "Vault"
   - "Security"
 image: "media#techno/vault.png"
+stack:
+  layer: data
+  depends_on:
+    - golang
 ---
 
 ## Vault

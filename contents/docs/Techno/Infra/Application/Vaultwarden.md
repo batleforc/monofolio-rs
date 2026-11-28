@@ -17,6 +17,10 @@ tags:
   - "Rust"
   - "Security"
 image: "media#application/vaultwarden.png"
+stack:
+  layer: applications
+  depends_on:
+    - rust
 ---
 
 ## Vaultwarden

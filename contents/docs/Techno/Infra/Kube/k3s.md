@@ -22,6 +22,10 @@ tags:
   - "Lightweight"
   - "K8s"
 image: "media#techno/k3s.png"
+stack:
+  layer: kubernetes
+  depends_on:
+    - golang
 ---
 
 ## K3s

@@ -22,6 +22,10 @@ tags:
   - "Canonical"
   - "K8s"
 image: "media#techno/microk8s.png"
+stack:
+  layer: kubernetes
+  depends_on:
+    - golang
 ---
 
 ## MicroK8S

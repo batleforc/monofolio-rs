@@ -21,6 +21,10 @@ tags:
   - "Harbor"
   - "Security"
 image: "media#application/harbor.png"
+stack:
+  layer: applications
+  depends_on:
+    - golang
 ---
 
 ## Harbor

@@ -22,6 +22,10 @@ tags:
   - "Continous Deployment"
   - "CI/CD"
 image: "icomoon#github"
+stack:
+  layer: cicd
+  depends_on:
+    - csharp
 ---
 
 ## Github Actions

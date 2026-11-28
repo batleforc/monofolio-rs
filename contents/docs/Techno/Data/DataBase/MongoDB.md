@@ -18,6 +18,10 @@ techno:
 tags:
   - "NoSQL"
   - "DataBase"
+stack:
+  layer: data
+  depends_on:
+    - c
 ---
 
 ## MongoDB

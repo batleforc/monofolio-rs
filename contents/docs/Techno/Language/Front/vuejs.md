@@ -20,6 +20,10 @@ tags:
   - "Web Development"
   - "JavaScript"
   - "TypeScript"
+stack:
+  layer: languages
+  depends_on:
+    - javascript
 ---
 
 ## Vue.js

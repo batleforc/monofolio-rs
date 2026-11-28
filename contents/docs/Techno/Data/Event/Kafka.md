@@ -18,6 +18,10 @@ techno:
 tags:
   - "Event"
   - "Streaming"
+stack:
+  layer: data
+  depends_on:
+    - java
 ---
 
 ## Kafka
