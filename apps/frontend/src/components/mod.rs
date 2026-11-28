@@ -3,6 +3,7 @@ pub mod dino_game;
 pub mod doc_tree;
 pub mod footer;
 pub mod hero;
+pub mod icon;
 pub mod markdown;
 pub mod navbar;
 pub mod state;

@@ -1,5 +1,5 @@
+use crate::components::icon::UiIcon;
 use icons::common::icon_type::IconType;
-use icons::leptos::icon_component::LeptosIcon;
 use leptos::prelude::*;
 use leptos_icons::Icon;
 use tw_merge::IntoTailwindClass;
@@ -31,7 +31,7 @@ fn social_icon_type(img_url: &str) -> SocialIconType {
     }
 }
 
-/// A single social icon button rendered with `LeptosIcon`.
+/// A single social icon button rendered with `UiIcon`.
 #[component]
 fn SocialIconButton(link: SocialLinkResponse) -> impl IntoView {
     let icon = social_icon_type(&link.img_url);
@@ -52,7 +52,7 @@ fn SocialIconButton(link: SocialLinkResponse) -> impl IntoView {
         >
             {match icon {
                 SocialIconType::Builtin(icon) => {
-                    view! { <LeptosIcon icon class="w-4 h-4" /> }.into_any()
+                    view! { <UiIcon icon class="w-4 h-4" /> }.into_any()
                 }
                 SocialIconType::Gitea => {
                     view! {
@@ -61,6 +61,7 @@ fn SocialIconButton(link: SocialLinkResponse) -> impl IntoView {
                             width="1rem"
                             height="1rem"
                             style="color: currentColor;"
+                            attr:aria-hidden="true"
                         />
                     }
                         .into_any()
@@ -72,6 +73,7 @@ fn SocialIconButton(link: SocialLinkResponse) -> impl IntoView {
                             width="1rem"
                             height="1rem"
                             style="color: currentColor;"
+                            attr:aria-hidden="true"
                         />
                     }
                         .into_any()
@@ -143,7 +145,7 @@ pub fn Hero(data: HomeResponse) -> impl IntoView {
 
                 <div class="flex flex-wrap items-center gap-4 mt-8">
                     <a href=cta_url class=primary_btn_class>
-                        <LeptosIcon icon=IconType::ArrowRight class="w-4 h-4" />
+                        <UiIcon icon=IconType::ArrowRight class="w-4 h-4" />
                         {move || t.get().hero_cta}
                     </a>
                     {cv_url

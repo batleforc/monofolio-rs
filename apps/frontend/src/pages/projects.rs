@@ -11,6 +11,7 @@ use crate::date_utils::format_display_date;
 use crate::i18n::{use_language, use_translations};
 use crate::seo::StaticPageSeo;
 use crate::services::api;
+use model::api::ProjectSummary;
 
 const PROJECTS_PER_PAGE: usize = 6;
 
@@ -106,16 +107,51 @@ fn sync_projects_query_to_url(search: &str, tag: &str, techno: &str, page: usize
 
 #[component]
 pub fn ProjectsPage() -> impl IntoView {
+    let t = use_translations();
+    let projects_res = Resource::new(|| (), |_| api::projects_nav());
+
+    view! {
+        <StaticPageSeo
+            title=move || t.get().seo_projects_title
+            description=move || t.get().seo_projects_description
+            path="/projects"
+        />
+        <section class="min-h-[calc(100svh-3.5rem)] cyber-grid-bg">
+            <SectionInner>
+                <PageTitle>{move || t.get().nav_projects}</PageTitle>
+                <p class="text-muted-foreground mb-6">{move || t.get().projects_page_intro}</p>
+
+                <Suspense fallback=move || {
+                    view! {
+                        <Card class="p-5">
+                            <p class="text-sm text-muted-foreground">
+                                {move || t.get().projects_loading}
+                            </p>
+                        </Card>
+                    }
+                }>
+                    {move || {
+                        projects_res
+                            .get()
+                            .map(|projects| {
+                                view! { <ProjectsBrowser projects=projects.unwrap_or_default() /> }
+                            })
+                    }}
+                </Suspense>
+            </SectionInner>
+        </section>
+    }
+}
+
+/// Filters, list and pagination over the loaded projects. A child component so its
+/// memos read plain data, not the resource (which must be read inside `<Suspense/>`).
+#[component]
+fn ProjectsBrowser(projects: Vec<ProjectSummary>) -> impl IntoView {
     let lang = use_language();
     let t = use_translations();
-
-    let projects_res = Resource::new(|| (), |_| api::projects_nav());
-    let loading = Signal::derive(move || projects_res.get().is_none());
-    let projects_data = Memo::new(move |_| {
-        let mut projects = projects_res.get().flatten().unwrap_or_default();
-        projects.sort_by(|a, b| b.released_at.cmp(&a.released_at));
-        projects
-    });
+    let mut projects = projects;
+    projects.sort_by(|a, b| b.released_at.cmp(&a.released_at));
+    let projects_data = Signal::stored(projects);
 
     let search_query = RwSignal::new(String::new());
     let selected_tag = RwSignal::new(String::from("all"));
@@ -144,10 +180,6 @@ pub fn ProjectsPage() -> impl IntoView {
     {
         let _ = &query_hydrated;
     }
-
-    let page_title = move || t.get().nav_projects;
-
-    let page_intro = move || t.get().projects_page_intro;
 
     let search_label = move || t.get().projects_search_label;
 
@@ -247,9 +279,6 @@ pub fn ProjectsPage() -> impl IntoView {
     });
 
     Effect::new(move |_| {
-        if loading.get() {
-            return;
-        }
         let total = total_pages.get();
         let page = current_page.get();
         if page > total {
@@ -302,25 +331,6 @@ pub fn ProjectsPage() -> impl IntoView {
     let next_disabled = move || current_page.get() >= total_pages.get();
 
     view! {
-        <StaticPageSeo
-            title=move || t.get().seo_projects_title
-            description=move || t.get().seo_projects_description
-            path="/projects"
-        />
-        <section class="min-h-[calc(100svh-3.5rem)] cyber-grid-bg">
-            <SectionInner>
-                <PageTitle>{page_title}</PageTitle>
-                <p class="text-muted-foreground mb-6">{page_intro}</p>
-
-                <Suspense fallback=move || {
-                    view! {
-                        <Card class="p-5">
-                            <p class="text-sm text-muted-foreground">
-                                {move || t.get().projects_loading}
-                            </p>
-                        </Card>
-                    }
-                }>
                 <Card class="p-4 sm:p-5 mb-6">
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <label class="flex flex-col gap-1 text-sm">
@@ -556,8 +566,5 @@ pub fn ProjectsPage() -> impl IntoView {
                     }
                         .into_any()
                 }}
-                </Suspense>
-            </SectionInner>
-        </section>
     }
 }

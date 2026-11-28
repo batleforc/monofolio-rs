@@ -1,5 +1,5 @@
+use crate::components::icon::UiIcon;
 use icons::common::icon_type::IconType;
-use icons::leptos::icon_component::LeptosIcon;
 use leptos::prelude::*;
 use leptos_icons::Icon;
 use tw_merge::IntoTailwindClass;
@@ -66,7 +66,7 @@ fn SocialTextLink(link: SocialLinkResponse) -> impl IntoView {
         >
             {match icon {
                 SocialIconType::Builtin(icon) => {
-                    view! { <LeptosIcon icon class="w-4 h-4" /> }.into_any()
+                    view! { <UiIcon icon class="w-4 h-4" /> }.into_any()
                 }
                 SocialIconType::Gitea => {
                     view! {
@@ -75,6 +75,7 @@ fn SocialTextLink(link: SocialLinkResponse) -> impl IntoView {
                             width="1rem"
                             height="1rem"
                             style="color: currentColor;"
+                            attr:aria-hidden="true"
                         />
                     }
                         .into_any()
@@ -86,6 +87,7 @@ fn SocialTextLink(link: SocialLinkResponse) -> impl IntoView {
                             width="1rem"
                             height="1rem"
                             style="color: currentColor;"
+                            attr:aria-hidden="true"
                         />
                     }
                         .into_any()

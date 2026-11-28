@@ -392,8 +392,44 @@ fn TechnologyBranch(
 pub fn TechnologiesPage() -> impl IntoView {
     let t = use_translations();
     let technology_res = Resource::new(|| (), |_| api::technology_mindmap());
-    let technology_tree =
-        Signal::derive(move || technology_res.get().flatten().unwrap_or_default());
+
+    view! {
+        <StaticPageSeo
+            title=move || t.get().seo_technologies_title
+            description=move || t.get().seo_technologies_description
+            path="/technologies"
+        />
+        <section class="min-h-[calc(100svh-3.5rem)] cyber-grid-bg">
+            <SectionInner>
+                <PageTitle>{move || t.get().nav_technologies}</PageTitle>
+                <p class="mb-6 text-muted-foreground">{move || t.get().tech_subtitle}</p>
+
+                <Suspense fallback=move || {
+                    view! {
+                        <Card class="p-5">
+                            <p class="text-sm text-muted-foreground">
+                                {move || t.get().tech_loading_label}
+                            </p>
+                        </Card>
+                    }
+                }>
+                    {move || {
+                        technology_res
+                            .get()
+                            .map(|tree| view! { <TechnologyExplorer tree=tree.unwrap_or_default() /> })
+                    }}
+                </Suspense>
+            </SectionInner>
+        </section>
+    }
+}
+
+/// Search and tree over the loaded technologies. A child component so its memos read
+/// plain data, not the resource (which must be read inside `<Suspense/>`).
+#[component]
+fn TechnologyExplorer(tree: Vec<TechnologyMindmapNode>) -> impl IntoView {
+    let t = use_translations();
+    let technology_tree = StoredValue::new(tree);
     let search_query = RwSignal::new(String::new());
     #[cfg(not(feature = "ssr"))]
     let query_hydrated = RwSignal::new(false);
@@ -419,22 +455,16 @@ pub fn TechnologiesPage() -> impl IntoView {
 
     let filtered_tree = Memo::new(move |_| {
         let query = search_query.get().trim().to_ascii_lowercase();
-        filter_technology_tree(&technology_tree.get(), &query)
+        filter_technology_tree(&technology_tree.read_value(), &query)
     });
 
     let visible_count = Memo::new(move |_| count_visible_technologies(&filtered_tree.get()));
-
-    let title = move || t.get().nav_technologies;
-
-    let subtitle = move || t.get().tech_subtitle;
 
     let search_label = move || t.get().tech_search_label;
 
     let search_placeholder = move || t.get().tech_search_placeholder;
 
     let empty_label = move || t.get().tech_empty_label;
-
-    let loading_label = move || t.get().tech_loading_label;
 
     let count_label = move || t.get().tech_count_label;
 
@@ -443,23 +473,6 @@ pub fn TechnologiesPage() -> impl IntoView {
     });
 
     view! {
-        <StaticPageSeo
-            title=move || t.get().seo_technologies_title
-            description=move || t.get().seo_technologies_description
-            path="/technologies"
-        />
-        <section class="min-h-[calc(100svh-3.5rem)] cyber-grid-bg">
-            <SectionInner>
-                <PageTitle>{title}</PageTitle>
-                <p class="mb-6 text-muted-foreground">{subtitle}</p>
-
-                <Suspense fallback=move || {
-                    view! {
-                        <Card class="p-5">
-                            <p class="text-sm text-muted-foreground">{loading_label}</p>
-                        </Card>
-                    }
-                }>
                 <Card class="mb-6 p-4 sm:p-5">
                     <div class="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
                         <label class="flex flex-col gap-1 text-sm">
@@ -508,8 +521,5 @@ pub fn TechnologiesPage() -> impl IntoView {
                     }
                         .into_any()
                 }}
-                </Suspense>
-            </SectionInner>
-        </section>
     }
 }

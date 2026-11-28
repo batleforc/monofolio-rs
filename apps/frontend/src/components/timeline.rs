@@ -1,5 +1,5 @@
+use crate::components::icon::UiIcon;
 use icons::common::icon_type::IconType;
-use icons::leptos::icon_component::LeptosIcon;
 use leptos::prelude::*;
 
 use crate::components::ui::{Card, SectionInner, SectionTitle};
@@ -178,7 +178,7 @@ pub fn Timeline(
                                                     .into_any()
                                             } else {
                                                 view! {
-                                                    <LeptosIcon icon class="w-3.5 h-3.5 stroke-current" />
+                                                    <UiIcon icon class="w-3.5 h-3.5 stroke-current" />
                                                 }
                                                     .into_any()
                                             }
@@ -238,7 +238,7 @@ pub fn Timeline(
                                                                     rel="noopener noreferrer"
                                                                     class="inline-flex items-center gap-1 text-xs font-medium text-primary hover:text-foreground underline-offset-2 hover:underline transition-colors"
                                                                 >
-                                                                    <LeptosIcon
+                                                                    <UiIcon
                                                                         icon=IconType::ExternalLink
                                                                         class="w-3 h-3 stroke-current"
                                                                     />
@@ -267,7 +267,7 @@ pub fn Timeline(
                                 class="inline-flex items-center gap-2 mt-8 ms-10 text-sm font-mono text-primary underline-offset-4 hover:underline"
                             >
                                 {move || t.get().timeline_see_all}
-                                <LeptosIcon icon=IconType::ArrowRight class="w-4 h-4" />
+                                <UiIcon icon=IconType::ArrowRight class="w-4 h-4" />
                             </a>
                         }
                     })}

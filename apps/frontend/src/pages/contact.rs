@@ -1,5 +1,5 @@
+use crate::components::icon::UiIcon;
 use icons::common::icon_type::IconType;
-use icons::leptos::icon_component::LeptosIcon;
 use leptos::prelude::*;
 use tw_merge::IntoTailwindClass;
 
@@ -105,7 +105,7 @@ pub fn ContactPage() -> impl IntoView {
                                                 view! {
                                                     <div class="flex flex-wrap items-center gap-3 mb-6">
                                                         <a href=mailto class=primary_btn_class.clone()>
-                                                            <LeptosIcon icon=IconType::Mail class="w-4 h-4" />
+                                                            <UiIcon icon=IconType::Mail class="w-4 h-4" />
                                                             <span>{email.clone()}</span>
                                                         </a>
                                                         <button
