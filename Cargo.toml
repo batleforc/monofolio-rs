@@ -69,49 +69,18 @@ yaml_serde = "0.10"
 tracing = { version = "0.1", features = ["std"] }
 tracing-actix-web = { version = "0.7" }
 tracing-opentelemetry = { version = "0.34" }
-tracing-subscriber = {
-  version = "0.3",
-  features = [
-    "env-filter",
-    "fmt",
-    "registry",
-    "std",
-  ]
-}
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "registry", "std"] }
 
 # OpenTelemetry
 opentelemetry = { version = "0.33", features = ["metrics", "trace"] }
-opentelemetry-otlp = {
-  version = "0.33",
-  features = [
-    "grpc-tonic",
-    "metrics",
-    "trace",
-  ]
-}
-opentelemetry_sdk = {
-  version = "0.33",
-  features = [
-    "metrics",
-    "rt-tokio",
-    "trace",
-  ]
-}
+opentelemetry-otlp = { version = "0.33", features = ["grpc-tonic", "metrics", "trace"] }
+opentelemetry_sdk = { version = "0.33", features = ["metrics", "rt-tokio", "trace"] }
 
 gray_matter = "0.3"
 # Only the formats content-build decodes (jpg, png, webp; others are copied
 # as-is). The defaults pulled every codec, AVIF included (rav1e), which
 # dominated cold builds.
-image = {
-  version = "0.25",
-  default-features = false,
-  features = [
-    "jpeg",
-    "png",
-    "rayon",
-    "webp",
-  ]
-}
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "rayon", "webp"] }
 mermaid-rs-renderer = { version = "0.3", default-features = false }
 notify = "9"
 # Content parsing

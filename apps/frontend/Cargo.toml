@@ -52,31 +52,6 @@ utoipa-actix-web = { workspace = true, optional = true }
 utoipa-scalar = { workspace = true, optional = true }
 wasm-bindgen = { version = "0.2", optional = true }
 wasm-bindgen-futures = { version = "0.4", optional = true }
-web-sys = {
-  version = "0.3",
-  features = [
-    "CanvasRenderingContext2d",
-    "Clipboard",
-    "Document",
-    "Element",
-    "EventTarget",
-    "HtmlCanvasElement",
-    "HtmlHeadElement",
-    "KeyboardEvent",
-    "Location",
-    "MouseEvent",
-    "Navigator",
-    "ScrollBehavior",
-    "ScrollIntoViewOptions",
-    "ScrollLogicalPosition",
-    "Storage",
-    "Touch",
-    "TouchEvent",
-    "TouchList",
-    "Window",
-  ],
-  optional = true
-}
 
 api = { path = "../../libs/api", optional = true }
 model = { path = "../../libs/model" }
@@ -118,3 +93,29 @@ ssr = [
 
 [lints]
 workspace = true
+
+# Its own table: a multi-line inline table is TOML 1.1, which older cargo (cargo-deny) rejects.
+[dependencies.web-sys]
+version = "0.3"
+optional = true
+features = [
+    "CanvasRenderingContext2d",
+    "Clipboard",
+    "Document",
+    "Element",
+    "EventTarget",
+    "HtmlCanvasElement",
+    "HtmlHeadElement",
+    "KeyboardEvent",
+    "Location",
+    "MouseEvent",
+    "Navigator",
+    "ScrollBehavior",
+    "ScrollIntoViewOptions",
+    "ScrollLogicalPosition",
+    "Storage",
+    "Touch",
+    "TouchEvent",
+    "TouchList",
+    "Window",
+]
