@@ -5,7 +5,8 @@ use tw_merge::IntoTailwindClass;
 use web_sys::js_sys;
 
 use crate::components::quest::{
-    build_journal, filter_status, quest_target, Branch, Journal, MainQuest, Plate, Stamp,
+    build_journal, filter_status, is_planned, quest_target, ArticleItem, Branch, Journal, MainQuest,
+    Plate, Stamp,
 };
 use crate::components::ui::{
     ButtonClass, ButtonSize, ButtonVariant, Card, LinkCard, PageTitle, SectionInner, TagBadge,
@@ -595,7 +596,13 @@ fn MainQuestBlock(main: MainQuest) -> impl IntoView {
     let docs = node.quest.as_ref().and_then(|q| q.docs.clone());
     let (written, planned): (Vec<Branch>, Vec<Branch>) =
         chantiers.into_iter().partition(|c| c.status != QuestStatus::Planned);
-    let article_count: usize = written.iter().chain(tools.iter()).map(|b| b.articles.len()).sum::<usize>() + articles.len();
+    let article_count = written
+        .iter()
+        .chain(tools.iter())
+        .flat_map(|b| b.articles.iter())
+        .chain(articles.iter())
+        .filter(|a| !is_planned(a))
+        .count();
     let stats = {
         let (c, o) = (written.len() + planned.len(), tools.len());
         move || {
@@ -703,7 +710,7 @@ fn ArticleList(articles: Vec<ProjectSummary>, more_href: String) -> impl IntoVie
         <ul class="flex flex-col">
             {articles.into_iter().take(MAX_ARTICLES).map(|a| view! {
                 <li>
-                    <QuestLink project=a class="flex items-center min-h-11 underline decoration-muted-foreground underline-offset-4 hover:decoration-primary" />
+                    <ArticleItem article=a class="flex items-center min-h-11 underline decoration-muted-foreground underline-offset-4 hover:decoration-primary" />
                 </li>
             }).collect_view()}
         </ul>
@@ -718,7 +725,7 @@ fn ArticleList(articles: Vec<ProjectSummary>, more_href: String) -> impl IntoVie
 #[component]
 fn BranchCard(branch: Branch) -> impl IntoView {
     let Branch { node, articles, status } = branch;
-    let n = articles.len();
+    let n = articles.iter().filter(|a| !is_planned(a)).count();
     let page = format!("/{}", node.handle.trim_start_matches('/'));
     view! {
         <Card class="h-full p-5 flex flex-col gap-2">

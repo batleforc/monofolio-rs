@@ -79,6 +79,35 @@ fn explicit_status(project: &ProjectSummary) -> Option<QuestStatus> {
     project.quest.as_ref().and_then(|q| q.status)
 }
 
+/// An article announced but not written yet (`status: planned`): listed, not linked.
+pub fn is_planned(project: &ProjectSummary) -> bool {
+    explicit_status(project) == Some(QuestStatus::Planned)
+}
+
+/// Article line: a link, or the muted title with "(à écrire)" when still planned.
+#[component]
+pub fn ArticleItem(article: ProjectSummary, #[prop(into)] class: String) -> impl IntoView {
+    let t = use_translations();
+    if is_planned(&article) {
+        view! {
+            <span class="flex items-center gap-2 min-h-11 text-muted-foreground">
+                {article.title}
+                <span class="font-mono text-xs">{move || format!("({})", t.get().status_planned.to_lowercase())}</span>
+            </span>
+        }
+        .into_any()
+    } else {
+        let (href, external) = quest_target(&article);
+        view! {
+            <a href=href class=class>
+                {article.title}
+                {external.then(|| view! { <span class="sr-only">" " {move || t.get().projects_external}</span> })}
+            </a>
+        }
+        .into_any()
+    }
+}
+
 /// A chantier or a forged tool with its published articles.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Branch {
@@ -116,9 +145,12 @@ fn branch(node: &ProjectSummary, all: &[ProjectSummary]) -> Branch {
         .filter(|p| kind(p).is_none())
         .cloned()
         .collect();
-    // No status written: published articles mean done, none yet means still to write.
-    let status = explicit_status(node).unwrap_or(if articles.is_empty() {
+    // No status written: derived from how many of its articles are written.
+    let published = articles.iter().filter(|a| !is_planned(a)).count();
+    let status = explicit_status(node).unwrap_or(if published == 0 {
         QuestStatus::Planned
+    } else if published < articles.len() {
+        QuestStatus::Active
     } else {
         QuestStatus::Done
     });
@@ -257,9 +289,8 @@ pub fn QuestPanel(handle: String, quest: QuestMeta) -> impl IntoView {
                                                 <li class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 border-b border-primary/15 last:border-b-0">
                                                     <h3 class="font-mono text-lg font-bold basis-40 shrink-0"><a href=href class="hover:text-primary">{b.node.title.clone()}</a></h3>
                                                     <ul class="flex-[1_1_18rem] flex flex-col">
-                                                        {b.articles.into_iter().map(|a| {
-                                                            let (href, _) = quest_target(&a);
-                                                            view! { <li><a href=href class=format!("flex items-center min-h-10 {link}")>{a.title}</a></li> }
+                                                        {b.articles.into_iter().map(|a| view! {
+                                                            <li><ArticleItem article=a class=format!("flex items-center min-h-11 {link}") /></li>
                                                         }).collect_view()}
                                                     </ul>
                                                     <Stamp status=b.status />
@@ -274,9 +305,8 @@ pub fn QuestPanel(handle: String, quest: QuestMeta) -> impl IntoView {
                             <div class="flex flex-col gap-3">
                                 <h2 class=h2>{move || t.get().projects_articles}</h2>
                                 <ul class="flex flex-col">
-                                    {articles.into_iter().map(|a| {
-                                        let (href, _) = quest_target(&a);
-                                        view! { <li><a href=href class=format!("flex items-center min-h-11 {link}")>{a.title}</a></li> }
+                                    {articles.into_iter().map(|a| view! {
+                                        <li><ArticleItem article=a class=format!("flex items-center min-h-11 {link}") /></li>
                                     }).collect_view()}
                                 </ul>
                             </div>
@@ -354,6 +384,18 @@ mod tests {
         assert_eq!(main.tools[0].node.handle, "batlehub");
         let sides: Vec<_> = j.sides.iter().map(|s| s.handle.as_str()).collect();
         assert_eq!(sides, vec!["monofolio", "orphan", "legacy"]);
+    }
+
+    #[test]
+    fn planned_articles_make_a_chantier_in_progress() {
+        let mut todo = p("todo", None, Some("git"));
+        if let Some(q) = todo.quest.as_mut() {
+            q.status = Some(QuestStatus::Planned);
+        }
+        let all = vec![p("git", Some(QuestKind::Side), None), p("done", None, Some("git")), todo.clone()];
+        assert_eq!(branch(&all[0], &all).status, QuestStatus::Active);
+        let only_todo = vec![p("git", Some(QuestKind::Side), None), todo];
+        assert_eq!(branch(&only_todo[0], &only_todo).status, QuestStatus::Planned);
     }
 
     #[test]
