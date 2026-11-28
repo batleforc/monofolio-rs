@@ -13,6 +13,7 @@ required-features = ["dev-tools"]
 gray_matter = { workspace = true }
 image = { workspace = true }
 mermaid-rs-renderer = { workspace = true }
+model = { path = "../model" }
 notify = { workspace = true, optional = true }
 pulldown-cmark = { workspace = true }
 regex = { workspace = true }

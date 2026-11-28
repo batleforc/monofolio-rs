@@ -1,6 +1,4 @@
 use leptos::prelude::*;
-use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
 
 #[cfg(not(feature = "ssr"))]
 use js_sys;
@@ -45,25 +43,7 @@ use toc::{extract_headings, TableOfContents};
 
 use crate::components::ui::ProseContent;
 
-/// Represents a markdown AST node.
-/// Corresponds to the backend's `MarkdownNode` structure.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-pub struct MarkdownNode {
-    pub kind: String,
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub text: String,
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub attrs: BTreeMap<String, String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub children: Vec<MarkdownNode>,
-}
-
-/// Markdown content container with format and nodes.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-pub struct MarkdownContent {
-    pub format: String,
-    pub nodes: Vec<MarkdownNode>,
-}
+pub use model::{MarkdownContent, MarkdownNode};
 
 /// Recursively extract plain text from a node tree.
 pub fn extract_text(nodes: &[MarkdownNode]) -> String {
@@ -194,15 +174,6 @@ pub fn MarkdownRenderer(content: MarkdownContent) -> impl IntoView {
 }
 
 /// Deserializes a `serde_json::Value` and renders it as markdown.
-#[component]
-pub fn MarkdownFromValue(value: serde_json::Value) -> impl IntoView {
-    match serde_json::from_value::<MarkdownContent>(value) {
-        Ok(content) => view! { <MarkdownWithToc content=content /> }.into_any(),
-        Err(_) => view! { <div class="text-sm text-muted-foreground">"Failed to parse markdown content"</div> }
-        .into_any(),
-    }
-}
-
 /// Renders markdown with an optional sticky table of contents on the right.
 #[component]
 pub fn MarkdownWithToc(content: MarkdownContent) -> impl IntoView {

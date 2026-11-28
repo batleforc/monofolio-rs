@@ -2,11 +2,11 @@ use leptos::prelude::*;
 
 use crate::components::ui::{SectionInner, SectionTitle};
 use crate::i18n::{use_language, use_translations, Language};
-use crate::pages::home::HomeData;
+use crate::pages::home::HomeResponse;
 
 /// About / presentation section.
 #[component]
-pub fn About(data: HomeData) -> impl IntoView {
+pub fn About(data: HomeResponse) -> impl IntoView {
     let lang = use_language();
     let t = use_translations();
 

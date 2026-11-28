@@ -1,11 +1,9 @@
 pub mod config;
 pub mod database;
-pub mod home;
 pub mod markdown;
 pub mod post;
 
-/// Public origin of the site, used for absolute URLs (canonical, sitemap, RSS).
-pub const SITE_URL: &str = "https://maxleriche.net";
+pub use model::SITE_URL;
 
 pub use config::SiteConfig;
 pub use database::{
@@ -16,10 +14,10 @@ pub use database::{
     ContentDatabase, ContentDatabaseError, ContentDates, ContentEntry, ContentKind,
     ContentOutputBundle, DirMeta, SidebarItem, TechnologyMindmapEntry,
 };
-pub use home::{HistoryEntry, HomeConfig, SocialLink};
 pub use markdown::{
     parse_markdown_document, resolve_handle, FrontmatterError, MarkdownContent, MarkdownDocument,
     MarkdownHeading, MarkdownLink, MarkdownMeta, MarkdownNode, MarkdownSpec, MindmapMeta,
     TechnologyMaturity,
 };
+pub use model::{HistoryEntry, HomeConfig, SocialLink};
 pub use post::{Post, PostMeta};

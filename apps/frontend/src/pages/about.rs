@@ -1,10 +1,7 @@
-#[cfg(feature = "ssr")]
-use content::HomeConfig;
 use icons::common::icon_type::IconType;
 use icons::leptos::icon_component::LeptosIcon;
 use leptos::prelude::*;
 use leptos_icons::Icon;
-use leptos_router::hooks::use_location;
 use tw_merge::IntoTailwindClass;
 
 use crate::components::timeline::Timeline;
@@ -12,29 +9,9 @@ use crate::components::ui::{
     ButtonClass, ButtonSize, ButtonVariant, Card, PageTitle, SectionInner, SectionTitle,
 };
 use crate::i18n::{use_language, use_translations, Language};
-use crate::pages::home::{HomeData, SocialLinkData};
+use crate::pages::home::{HomeResponse, SocialLinkResponse};
 use crate::seo::StaticPageSeo;
-use crate::services::api::fetch_json;
-
-#[cfg_attr(feature = "ssr", allow(dead_code))]
-async fn load_home_data() -> Option<HomeData> {
-    fetch_json("/api/v1/home").await
-}
-
-#[cfg(not(feature = "ssr"))]
-async fn load_home_data_send_safe() -> Option<HomeData> {
-    let (tx, rx) = futures::channel::oneshot::channel::<Option<HomeData>>();
-    wasm_bindgen_futures::spawn_local(async move {
-        let _ = tx.send(load_home_data().await);
-    });
-    match rx.await {
-        Ok(data) => data,
-        Err(err) => {
-            tracing::warn!("oneshot receiver canceled in send-safe fetch: {err}");
-            None
-        }
-    }
-}
+use crate::services::api;
 
 pub(crate) fn resolve_cv_url(raw: &str) -> String {
     if raw.starts_with("http://") || raw.starts_with("https://") {
@@ -54,15 +31,6 @@ enum SocialIconType {
     Icomoon(String),
 }
 
-fn resolve_icomoon_symbol(raw: &str) -> Option<String> {
-    let name = raw.strip_prefix("icomoon#")?.trim().to_ascii_lowercase();
-    if name.is_empty() {
-        None
-    } else {
-        Some(format!("/assets/icon/symbol-defs.svg#ico-{name}"))
-    }
-}
-
 fn social_icon_type(img_url: &str) -> SocialIconType {
     match img_url {
         "ico#github" => SocialIconType::Builtin(IconType::Github),
@@ -74,14 +42,14 @@ fn social_icon_type(img_url: &str) -> SocialIconType {
             SocialIconType::Media(img_url.to_string().replace("media#", "/public/media/"))
         }
         _ if img_url.starts_with("/") => SocialIconType::Url(img_url.to_string()),
-        _ => resolve_icomoon_symbol(img_url)
+        _ => crate::media::icomoon_symbol_url(img_url)
             .map(SocialIconType::Icomoon)
             .unwrap_or(SocialIconType::Builtin(IconType::ExternalLink)),
     }
 }
 
 #[component]
-fn SocialTextLink(link: SocialLinkData) -> impl IntoView {
+fn SocialTextLink(link: SocialLinkResponse) -> impl IntoView {
     let icon = social_icon_type(&link.img_url);
     let name_text = link.name.clone();
     let name_title = link.name.clone();
@@ -155,7 +123,7 @@ fn SocialTextLink(link: SocialLinkData) -> impl IntoView {
 }
 
 #[component]
-fn MoreAboutContent(data: HomeData) -> impl IntoView {
+fn MoreAboutContent(data: HomeResponse) -> impl IntoView {
     let lang = use_language();
     let cv_btn_class = ButtonClass {
         variant: ButtonVariant::Outline,
@@ -373,27 +341,7 @@ fn MoreAboutContent(data: HomeData) -> impl IntoView {
 #[component]
 pub fn AboutPage() -> impl IntoView {
     let t = use_translations();
-    let location = use_location();
-    #[cfg(feature = "ssr")]
-    let home_config = use_context::<HomeConfig>();
-    let home_data = Resource::new(move || location.pathname.get(), {
-        #[cfg(feature = "ssr")]
-        let home_config = home_config.clone();
-        move |_| {
-            #[cfg(feature = "ssr")]
-            let home_config = home_config.clone();
-            async move {
-                #[cfg(not(feature = "ssr"))]
-                {
-                    load_home_data_send_safe().await
-                }
-                #[cfg(feature = "ssr")]
-                {
-                    home_config.map(HomeData::from)
-                }
-            }
-        }
-    });
+    let home_data = Resource::new(|| (), |_| api::home());
 
     view! {
         <StaticPageSeo

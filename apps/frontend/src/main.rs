@@ -3,7 +3,7 @@ use actix_web::{dev::Service, http::header};
 #[cfg(feature = "ssr")]
 use actix_web::{get, web::Data, HttpResponse, Responder};
 #[cfg(feature = "ssr")]
-use content::{escape_xml, ContentDatabase, SITE_URL};
+use model::{escape_xml, ContentDatabase, SITE_URL};
 use tracing_actix_web::RequestId;
 
 #[cfg(feature = "ssr")]
@@ -91,10 +91,10 @@ async fn main() -> anyhow::Result<()> {
         rss::RssFeed,
         ApiDoc,
     };
-    use content::{ContentDatabase, HomeConfig};
     use leptos::prelude::*;
     use leptos_actix::{generate_route_list, LeptosRoutes};
     use leptos_meta::{Link, Meta};
+    use model::{ContentDatabase, HomeConfig};
     use std::net::Ipv4Addr;
     use trace::{shutdown_tracing, start_tracing, Context};
     use tracing_actix_web::TracingLogger;
@@ -291,7 +291,7 @@ async fn main() -> anyhow::Result<()> {
 #[cfg(all(test, feature = "ssr"))]
 mod tests {
     use super::build_sitemap_xml;
-    use content::{ContentDatabase, ContentDates, ContentEntry, ContentKind, MarkdownContent};
+    use model::{ContentDatabase, ContentDates, ContentEntry, ContentKind, MarkdownContent};
 
     #[test]
     fn sitemap_contains_static_and_content_urls() {

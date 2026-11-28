@@ -2,130 +2,25 @@ use std::collections::HashSet;
 #[cfg(feature = "ssr")]
 use std::time::{SystemTime, UNIX_EPOCH};
 
-#[cfg(feature = "ssr")]
-use content::{ContentDatabase, ContentEntry, SidebarItem};
 use leptos::prelude::*;
 use leptos_meta::{Link, Meta, Title};
 use leptos_router::hooks::use_location;
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
-#[cfg(feature = "ssr")]
-use std::sync::Arc;
+use model::api::{DocSidebarItem, DocSidebarItemKind, PageResponse};
 use tw_merge::IntoTailwindClass;
 
+use crate::components::doc_tree::{collect_active_path_folders, render_doc_tree};
 use crate::components::markdown::toc::{extract_headings, TableOfContents};
-use crate::components::markdown::{MarkdownContent, MarkdownFromValue};
+use crate::components::markdown::MarkdownWithToc;
 use crate::components::ui::{ButtonClass, ButtonSize, ButtonVariant, Card, PageTitle, TagBadge};
 use crate::date_utils::format_display_date;
 use crate::i18n::{use_language, Language};
 use crate::seo::{canonical_url, DEFAULT_OG_IMAGE};
-use crate::services::api::fetch_json;
-
-#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
-struct DocSidebarItemData {
-    title: String,
-    handle: String,
-    order: u64,
-    kind: String,
-    children: Vec<DocSidebarItemData>,
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
-struct PageData {
-    title: String,
-    description: String,
-    handle: String,
-    source_path: String,
-    created_at: String,
-    updated_at: String,
-    blog: bool,
-    project: bool,
-    doc: bool,
-    tags: Vec<String>,
-    techno: Vec<String>,
-    image: String,
-    minia: Option<String>,
-    reading_time_minutes: usize,
-    content: Value,
-}
+use crate::services::api;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum HeaderImageSource {
     Image(String),
     Icomoon(String),
-}
-
-#[allow(dead_code)]
-async fn load_page_data(_handle: String) -> Option<PageData> {
-    #[cfg(not(feature = "ssr"))]
-    {
-        let handle = _handle;
-        let endpoint = format!("/api/v1/page/{}", handle.trim_start_matches('/'));
-        fetch_json(&endpoint).await
-    }
-    #[cfg(feature = "ssr")]
-    {
-        let _ = &_handle;
-        None
-    }
-}
-
-#[allow(dead_code)]
-async fn load_docs_nav() -> Vec<DocSidebarItemData> {
-    fetch_json("/api/v1/nav/doc").await.unwrap_or_default()
-}
-
-#[cfg(not(feature = "ssr"))]
-async fn load_page_data_send_safe(handle: String) -> Option<PageData> {
-    let (tx, rx) = futures::channel::oneshot::channel::<Option<PageData>>();
-    wasm_bindgen_futures::spawn_local(async move {
-        let _ = tx.send(load_page_data(handle).await);
-    });
-    match rx.await {
-        Ok(data) => data,
-        Err(err) => {
-            tracing::warn!("oneshot receiver canceled in send-safe fetch: {err}");
-            None
-        }
-    }
-}
-
-#[cfg(not(feature = "ssr"))]
-async fn load_docs_nav_send_safe() -> Vec<DocSidebarItemData> {
-    let (tx, rx) = futures::channel::oneshot::channel::<Vec<DocSidebarItemData>>();
-    wasm_bindgen_futures::spawn_local(async move {
-        let _ = tx.send(load_docs_nav().await);
-    });
-    match rx.await {
-        Ok(data) => data,
-        Err(err) => {
-            tracing::warn!("oneshot receiver canceled in send-safe fetch: {err}");
-            Vec::new()
-        }
-    }
-}
-
-#[cfg(feature = "ssr")]
-impl From<&ContentEntry> for PageData {
-    fn from(entry: &ContentEntry) -> Self {
-        Self {
-            title: entry.title.clone(),
-            description: entry.description.clone(),
-            handle: entry.handle.clone(),
-            source_path: entry.source_path.clone(),
-            created_at: entry.dates.created_at.clone(),
-            updated_at: entry.dates.updated_at.clone(),
-            blog: entry.kind.blog,
-            project: entry.kind.project,
-            doc: entry.kind.doc,
-            tags: entry.tags.clone(),
-            techno: entry.techno.clone(),
-            image: entry.image.clone(),
-            minia: entry.minia.clone(),
-            reading_time_minutes: entry.reading_time_minutes,
-            content: serde_json::to_value(&entry.content).unwrap_or(serde_json::Value::Null),
-        }
-    }
 }
 
 fn resolve_header_image(raw: &str) -> Option<HeaderImageSource> {
@@ -190,12 +85,12 @@ fn slugify_like_handle(value: &str) -> String {
     out.trim_matches('-').to_string()
 }
 
-fn flatten_doc_index(items: &[DocSidebarItemData], out: &mut Vec<(String, String)>) {
+fn flatten_doc_index(items: &[DocSidebarItem], out: &mut Vec<(String, String)>) {
     let mut sorted = items.to_vec();
     sorted.sort_by_key(|a| a.order);
 
     for item in sorted {
-        if item.kind != "folder" {
+        if item.kind != DocSidebarItemKind::Folder {
             out.push((item.title.clone(), item.handle.clone()));
         }
         flatten_doc_index(&item.children, out);
@@ -281,292 +176,36 @@ fn current_year_utc() -> i32 {
     }
 }
 
-#[cfg(feature = "ssr")]
-fn map_sidebar_item(item: &SidebarItem, known_doc_handles: &HashSet<String>) -> DocSidebarItemData {
-    let kind = if item.children.is_empty() {
-        "markdown".to_string()
-    } else if known_doc_handles.contains(&item.handle) {
-        "folder_with_index".to_string()
-    } else {
-        "folder".to_string()
-    };
-    DocSidebarItemData {
-        title: item.title.clone(),
-        handle: item.handle.clone(),
-        order: item.order as u64,
-        kind,
-        children: item
-            .children
-            .iter()
-            .map(|child| map_sidebar_item(child, known_doc_handles))
-            .collect(),
-    }
-}
-
-#[cfg(feature = "ssr")]
-fn map_sidebar_item_filtered(
-    item: &SidebarItem,
-    known_doc_handles: &HashSet<String>,
-) -> Option<DocSidebarItemData> {
-    let mut mapped = map_sidebar_item(item, known_doc_handles);
-    mapped.children = item
-        .children
-        .iter()
-        .filter_map(|child| map_sidebar_item_filtered(child, known_doc_handles))
-        .collect();
-
-    if known_doc_handles.contains(&mapped.handle) || !mapped.children.is_empty() {
-        Some(mapped)
-    } else {
-        None
-    }
-}
-
-fn render_doc_sidebar_tree(
-    items: Vec<DocSidebarItemData>,
-    active_handle: String,
-    depth: usize,
-    expanded_folders: RwSignal<HashSet<String>>,
-) -> impl IntoView {
-    let mut sorted = items;
-    sorted.sort_by_key(|a| a.order);
-
-    view! {
-        <ul class="flex flex-col gap-1.5">
-            {sorted
-                .into_iter()
-                .map(|item| {
-                    let indent = match depth {
-                        0 => "",
-                        1 => "ms-2",
-                        2 => "ms-4",
-                        3 => "ms-6",
-                        _ => "ms-8",
-                    };
-                    let href = format!("/{}", item.handle.trim_start_matches('/'));
-                    let has_children = !item.children.is_empty();
-                    let children = item.children.clone();
-                    let is_folder = item.kind == "folder";
-                    let is_folder_with_index = item.kind == "folder_with_index";
-                    let is_folder_like = is_folder || is_folder_with_index;
-                    let is_active = item.handle == active_handle;
-                    let item_title = item.title.clone();
-                    let handle = item.handle.clone();
-                    let handle_for_toggle = handle.clone();
-                    let handle_for_open = handle.clone();
-                    let active_handle_next = active_handle.clone();
-
-                    view! {
-                        <li class=indent>
-                            <div class="flex items-center gap-2">
-                                {if is_folder_like && has_children {
-                                    view! {
-                                        <button
-                                            type="button"
-                                            class="inline-flex h-5 w-5 items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
-                                            on:click=move |_| {
-                                                if depth == 0 {
-                                                    return;
-                                                }
-                                                expanded_folders
-                                                    .update(|open| {
-                                                        if open.contains(&handle_for_toggle) {
-                                                            open.remove(&handle_for_toggle);
-                                                        } else {
-                                                            open.insert(handle_for_toggle.clone());
-                                                        }
-                                                    });
-                                            }
-                                        >
-                                            <span aria-hidden="true">
-                                                {move || {
-                                                    if depth == 0
-                                                        || expanded_folders
-                                                            .with(|open| open.contains(&handle_for_open))
-                                                    {
-                                                        "▾"
-                                                    } else {
-                                                        "▸"
-                                                    }
-                                                }}
-                                            </span>
-                                        </button>
-                                    }
-                                        .into_any()
-                                } else {
-                                    view! { <span class="inline-flex h-5 w-5"></span> }.into_any()
-                                }}
-                                {if is_folder_with_index {
-                                    view! {
-                                        <a
-                                            href=href
-                                            class=if is_active {
-                                                "text-sm font-semibold text-primary underline"
-                                            } else {
-                                                "text-sm font-semibold text-foreground hover:text-primary transition-colors"
-                                            }
-                                        >
-                                            {item_title}
-                                        </a>
-                                    }
-                                        .into_any()
-                                } else if is_folder {
-                                    view! {
-                                        <span class="text-xs uppercase tracking-wide text-muted-foreground">
-                                            {item_title}
-                                        </span>
-                                    }
-                                        .into_any()
-                                } else {
-                                    view! {
-                                        <a
-                                            href=href
-                                            class=if is_active {
-                                                "text-sm font-semibold text-primary underline"
-                                            } else {
-                                                "text-sm font-medium text-primary hover:text-foreground underline-offset-2 hover:underline"
-                                            }
-                                        >
-                                            {item_title}
-                                        </a>
-                                    }
-                                        .into_any()
-                                }}
-                            </div>
-
-                            {move || {
-                                let is_open = depth == 0
-                                    || expanded_folders.with(|open| open.contains(&handle));
-                                if has_children && is_open {
-                                    view! {
-                                        <div class="mt-2">
-                                            {render_doc_sidebar_tree(
-                                                children.clone(),
-                                                active_handle_next.clone(),
-                                                depth + 1,
-                                                expanded_folders,
-                                            )}
-                                        </div>
-                                    }
-                                        .into_any()
-                                } else {
-                                    ().into_any()
-                                }
-                            }}
-                        </li>
-                    }
-                })
-                .collect_view()}
-        </ul>
-    }
-}
-
-#[allow(dead_code)]
-fn collect_active_path_folders(
-    items: &[DocSidebarItemData],
-    active_handle: &str,
-    out: &mut HashSet<String>,
-) -> bool {
-    for item in items {
-        let self_matches = item.handle == active_handle;
-        let child_matches = collect_active_path_folders(&item.children, active_handle, out);
-        if self_matches || child_matches {
-            if !item.children.is_empty() {
-                out.insert(item.handle.clone());
-            }
-            return true;
-        }
-    }
-    false
-}
-
 #[component]
 pub fn ContentHandlePage() -> impl IntoView {
     let location = use_location();
     let lang = use_language();
-    #[cfg(feature = "ssr")]
-    let content_db = use_context::<Arc<ContentDatabase>>();
     // Set here, synchronously, because the headers are sent before any resource resolves.
     #[cfg(feature = "ssr")]
     {
         let handle = location.pathname.get_untracked();
-        let handle = handle.trim_start_matches('/');
-        let found = content_db.as_ref().is_some_and(|db| {
-            db.entries
-                .iter()
-                .any(|entry| entry.handle == handle && entry.is_visible())
+        let found = with_context::<std::sync::Arc<model::ContentDatabase>, _>(|db| {
+            ::api::page::find_page(db, &handle).is_some()
         });
-        if !found {
+        if found != Some(true) {
             if let Some(res) = use_context::<leptos_actix::ResponseOptions>() {
                 res.set_status(actix_web::http::StatusCode::NOT_FOUND);
             }
         }
     }
 
-    let page_data = Resource::new(move || location.pathname.get(), {
-        #[cfg(feature = "ssr")]
-        let content_db = content_db.clone();
-        move |pathname: String| {
-            #[cfg(feature = "ssr")]
-            let content_db = content_db.clone();
-            async move {
-                if !pathname.starts_with("/blogs/") && !pathname.starts_with("/docs/") {
-                    return None;
-                }
-                let handle = pathname.trim_start_matches('/').to_string();
-                #[cfg(not(feature = "ssr"))]
-                {
-                    load_page_data_send_safe(handle).await
-                }
-                #[cfg(feature = "ssr")]
-                {
-                    content_db.and_then(|db| {
-                        db.entries
-                            .iter()
-                            .find(|entry| entry.handle == handle && entry.is_visible())
-                            .map(PageData::from)
-                    })
-                }
-            }
-        }
-    });
+    let page_data = Resource::new(
+        move || location.pathname.get(),
+        |pathname: String| api::page(pathname),
+    );
     // Keyed on "is a docs page" so it loads once, and never on blog pages.
-    let docs_nav: Resource<Vec<DocSidebarItemData>> = Resource::new(
+    let docs_nav = Resource::new(
         move || location.pathname.with(|p| p.starts_with("/docs")),
-        {
-            #[cfg(feature = "ssr")]
-            let content_db = content_db.clone();
-            move |is_docs: bool| {
-                #[cfg(feature = "ssr")]
-                let content_db = content_db.clone();
-                async move {
-                    if !is_docs {
-                        return Vec::new();
-                    }
-                    #[cfg(not(feature = "ssr"))]
-                    {
-                        load_docs_nav_send_safe().await
-                    }
-                    #[cfg(feature = "ssr")]
-                    {
-                        content_db
-                            .map(|db| {
-                                let known_doc_handles: HashSet<String> = db
-                                    .entries
-                                    .iter()
-                                    .filter(|entry| entry.kind.doc && entry.is_visible())
-                                    .map(|entry| entry.handle.clone())
-                                    .collect();
-                                db.sidebar
-                                    .iter()
-                                    .filter_map(|item| {
-                                        map_sidebar_item_filtered(item, &known_doc_handles)
-                                    })
-                                    .collect::<Vec<DocSidebarItemData>>()
-                            })
-                            .unwrap_or_default()
-                    }
-                }
+        |is_docs: bool| async move {
+            if is_docs {
+                api::doc_nav().await.unwrap_or_default()
+            } else {
+                Vec::new()
             }
         },
     );
@@ -613,7 +252,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                 .get()
                                 .flatten()
                                 .map(|page| {
-                                    let PageData {
+                                    let PageResponse {
                                         title,
                                         description,
                                         handle,
@@ -730,11 +369,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                         {if is_doc {
                                             let handle_for_sidebar = handle.clone();
                                             let handle_for_mobile_sidebar = handle.clone();
-                                            let toc_entries = serde_json::from_value::<
-                                                MarkdownContent,
-                                            >(content.clone())
-                                                .map(|markdown| extract_headings(&markdown.nodes))
-                                                .unwrap_or_default();
+                                            let toc_entries = extract_headings(&content.nodes);
                                             let has_toc_entries = !toc_entries.is_empty();
                                             view! {
                                                 <div class="lg:hidden sticky top-14 z-40 mb-4">
@@ -749,7 +384,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                                 </summary>
                                                                 <div class="mt-2 rounded border border-border p-3 max-h-[55svh] overflow-auto">
                                                                     {move || {
-                                                                        render_doc_sidebar_tree(
+                                                                        render_doc_tree(
                                                                                 docs_nav.get().unwrap_or_default(),
                                                                                 handle_for_mobile_sidebar.clone(),
                                                                                 0,
@@ -800,7 +435,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                                 }}
                                                             </p>
                                                             {move || {
-                                                                render_doc_sidebar_tree(
+                                                                render_doc_tree(
                                                                         docs_nav.get().unwrap_or_default(),
                                                                         handle_for_sidebar.clone(),
                                                                         0,
@@ -911,7 +546,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                                 }
                                                             }}
                                                         </p> <div class="mt-5 border-t border-border pt-4">
-                                                            <MarkdownFromValue value=content.clone() />
+                                                            <MarkdownWithToc content=content.clone() />
                                                         </div>
                                                         <div class="mt-4 flex flex-wrap gap-2">
                                                             {previous_doc
@@ -1086,7 +721,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                     {if is_blog {
                                                         view! {
                                                             <div class="mt-5 border-t border-border pt-4">
-                                                                <MarkdownFromValue value=content />
+                                                                <MarkdownWithToc content=content />
                                                             </div>
                                                         }
                                                             .into_any()

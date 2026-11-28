@@ -1,46 +1,7 @@
 use actix_web::{get, web::Data, HttpResponse, Responder};
-use content::ContentDatabase;
-use serde::{Deserialize, Serialize};
+pub use model::api::ContentDatabaseStatusResponse;
+use model::ContentDatabase;
 use tracing::{info, instrument};
-use utoipa::ToSchema;
-
-/// Summary of content database stats exposed by the API.
-#[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
-pub struct ContentDatabaseStatusResponse {
-    pub generated_at_unix: u64,
-    pub total_entries: usize,
-    pub blog_entries: usize,
-    pub doc_entries: usize,
-    pub project_entries: usize,
-}
-
-impl From<&ContentDatabase> for ContentDatabaseStatusResponse {
-    fn from(database: &ContentDatabase) -> Self {
-        let blog_entries = database
-            .entries
-            .iter()
-            .filter(|entry| entry.kind.blog)
-            .count();
-        let doc_entries = database
-            .entries
-            .iter()
-            .filter(|entry| entry.kind.doc)
-            .count();
-        let project_entries = database
-            .entries
-            .iter()
-            .filter(|entry| entry.kind.project)
-            .count();
-
-        Self {
-            generated_at_unix: database.generated_at_unix,
-            total_entries: database.entries.len(),
-            blog_entries,
-            doc_entries,
-            project_entries,
-        }
-    }
-}
 
 /// Return summary metrics for the content database currently used by the API.
 #[utoipa::path(

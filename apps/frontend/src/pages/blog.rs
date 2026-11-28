@@ -1,47 +1,17 @@
 use leptos::prelude::*;
-use serde::{Deserialize, Serialize};
 
 use crate::components::ui::{Card, LinkCard, PageTitle, SectionInner, TagBadge};
 use crate::date_utils::format_display_date;
 use crate::i18n::{use_language, Language};
 use crate::seo::StaticPageSeo;
-use crate::services::api::json_resource;
-
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-struct BlogEntryData {
-    title: String,
-    description: String,
-    handle: String,
-    date: String,
-    minia: Option<String>,
-    tags: Vec<String>,
-    image: String,
-    reading_time_minutes: usize,
-}
-
-fn resolve_blog_image(raw: &str) -> Option<String> {
-    if raw.trim().is_empty() {
-        return None;
-    }
-    if raw.starts_with("http://") || raw.starts_with("https://") || raw.starts_with('/') {
-        return Some(raw.to_string());
-    }
-    if let Some(file_name) = raw.strip_prefix("media#") {
-        return Some(format!("/public/media/{}", file_name));
-    }
-    Some(format!("/public/media/{}", raw))
-}
+use crate::services::api;
 
 #[component]
 pub fn BlogReferencePage() -> impl IntoView {
     let lang = use_language();
 
-    #[cfg(feature = "ssr")]
-    let initial = crate::services::api::from_content_db(api::nav::build_blog_nav);
-    #[cfg(not(feature = "ssr"))]
-    let initial = None;
     // Already filtered (visible only) and sorted newest first by the content build.
-    let blog_entries_res = json_resource::<Vec<BlogEntryData>>("/api/v1/nav/blog", initial);
+    let blog_entries_res = Resource::new(|| (), |_| api::blog_nav());
     let blog_entries = Signal::derive(move || blog_entries_res.get().flatten().unwrap_or_default());
 
     let title = move || match lang.get() {
@@ -113,9 +83,9 @@ pub fn BlogReferencePage() -> impl IntoView {
                                     let date_raw = entry.date;
                                     let handle = entry.handle;
                                     let image = if !&entry.image.is_empty() {
-                                        resolve_blog_image(&entry.image)
+                                        crate::media::media_url(&entry.image)
                                     } else if let Some(minia) = &entry.minia {
-                                        resolve_blog_image(minia)
+                                        crate::media::media_url(minia)
                                     } else {
                                         None
                                     };

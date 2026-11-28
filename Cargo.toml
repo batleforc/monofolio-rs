@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["apps/frontend", "libs/api", "libs/content", "libs/trace"]
+members = ["apps/frontend", "libs/api", "libs/content", "libs/model", "libs/trace"]
 
 [workspace.dependencies]
 actix-files = { version = "0.7" }

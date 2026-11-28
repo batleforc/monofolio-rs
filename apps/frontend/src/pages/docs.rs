@@ -2,168 +2,17 @@ use std::collections::HashSet;
 
 use leptos::prelude::*;
 use leptos_router::hooks::use_location;
-use serde::{Deserialize, Serialize};
 
+use crate::components::doc_tree::{collect_active_path_folders, render_doc_tree};
 use crate::components::ui::{Card, PageTitle, SectionInner};
 use crate::i18n::{use_language, Language};
 use crate::seo::StaticPageSeo;
-use crate::services::api::json_resource;
+use crate::services::api;
+use model::api::{DocSidebarItem, DocSidebarItemKind};
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-struct DocSidebarItemData {
-    title: String,
-    handle: String,
-    order: u64,
-    kind: String,
-    children: Vec<DocSidebarItemData>,
-}
-
-#[allow(dead_code)]
-fn render_doc_tree(
-    items: Vec<DocSidebarItemData>,
-    active_handle: String,
-    depth: usize,
-    expanded_folders: RwSignal<HashSet<String>>,
-) -> impl IntoView {
-    let mut sorted = items;
-    sorted.sort_by_key(|a| a.order);
-
-    view! {
-        <ul class="flex flex-col gap-1.5">
-            {sorted
-                .into_iter()
-                .map(|item| {
-                    let indent = match depth {
-                        0 => "",
-                        1 => "ms-2",
-                        2 => "ms-4",
-                        3 => "ms-6",
-                        _ => "ms-8",
-                    };
-                    let href = format!("/{}", item.handle.trim_start_matches('/'));
-                    let has_children = !item.children.is_empty();
-                    let children = item.children.clone();
-                    let is_folder = item.kind == "folder";
-                    let is_folder_with_index = item.kind == "folder_with_index";
-                    let is_folder_like = is_folder || is_folder_with_index;
-                    let is_active = item.handle == active_handle;
-                    let title = item.title.clone();
-                    let handle = item.handle.clone();
-                    let handle_for_toggle = handle.clone();
-                    let handle_for_open = handle.clone();
-                    let handle_for_expanded = handle.clone();
-                    let active_handle_next = active_handle.clone();
-                    view! {
-                        <li class=indent>
-                            <div class="flex items-center gap-2">
-                                {if is_folder_like && has_children {
-                                    view! {
-                                        <button
-                                            type="button"
-                                            class="inline-flex h-6 w-6 items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
-                                            aria-label=title.clone()
-                                            aria-expanded=move || {
-                                                (depth == 0
-                                                    || expanded_folders
-                                                        .with(|open| open.contains(&handle_for_expanded)))
-                                                    .to_string()
-                                            }
-                                            on:click=move |_| {
-                                                if depth == 0 {
-                                                    return;
-                                                }
-                                                expanded_folders
-                                                    .update(|open| {
-                                                        if open.contains(&handle_for_toggle) {
-                                                            open.remove(&handle_for_toggle);
-                                                        } else {
-                                                            open.insert(handle_for_toggle.clone());
-                                                        }
-                                                    });
-                                            }
-                                        >
-                                            <span aria-hidden="true">
-                                                {move || {
-                                                    if depth == 0
-                                                        || expanded_folders
-                                                            .with(|open| open.contains(&handle_for_open))
-                                                    {
-                                                        "▾"
-                                                    } else {
-                                                        "▸"
-                                                    }
-                                                }}
-                                            </span>
-                                        </button>
-                                    }
-                                        .into_any()
-                                } else {
-                                    view! { <span class="inline-flex h-6 w-6"></span> }.into_any()
-                                }}
-                                {if is_folder_with_index {
-                                    view! {
-                                        <a
-                                            href=href
-                                            class=if is_active {
-                                                "text-sm font-semibold text-primary underline"
-                                            } else {
-                                                "text-sm font-semibold text-foreground hover:text-primary transition-colors"
-                                            }
-                                        >
-                                            {title.clone()}
-                                        </a>
-                                    }
-                                        .into_any()
-                                } else if is_folder {
-                                    view! {
-                                        <span class="text-xs uppercase tracking-wide text-muted-foreground">
-                                            {title}
-                                        </span>
-                                    }
-                                        .into_any()
-                                } else {
-                                    view! {
-                                        <a
-                                            href=href
-                                            class="text-sm font-medium text-primary hover:text-foreground underline-offset-2 hover:underline"
-                                        >
-                                            {title}
-                                        </a>
-                                    }
-                                        .into_any()
-                                }}
-                            </div>
-
-                            {move || {
-                                let is_open = depth == 0
-                                    || expanded_folders.with(|open| open.contains(&handle));
-                                if has_children && is_open {
-                                    view! {
-                                        <div class="mt-2">
-                                            {render_doc_tree(
-                                                children.clone(),
-                                                active_handle_next.clone(),
-                                                depth + 1,
-                                                expanded_folders,
-                                            )}
-                                        </div>
-                                    }
-                                        .into_any()
-                                } else {
-                                    ().into_any()
-                                }
-                            }}
-                        </li>
-                    }
-                })
-                .collect_view()}
-        </ul>
-    }
-}
-
-fn collect_index_entries(items: &[DocSidebarItemData], out: &mut Vec<DocSidebarItemData>) {
+fn collect_index_entries(items: &[DocSidebarItem], out: &mut Vec<DocSidebarItem>) {
     for item in items {
-        if item.kind != "folder" && item.kind != "folder_with_index" {
+        if item.kind == DocSidebarItemKind::Markdown {
             out.push(item.clone());
         }
         collect_index_entries(&item.children, out);
@@ -171,11 +20,11 @@ fn collect_index_entries(items: &[DocSidebarItemData], out: &mut Vec<DocSidebarI
 }
 
 fn collect_folder_with_index_sections(
-    items: &[DocSidebarItemData],
-    out: &mut Vec<(DocSidebarItemData, Vec<DocSidebarItemData>)>,
+    items: &[DocSidebarItem],
+    out: &mut Vec<(DocSidebarItem, Vec<DocSidebarItem>)>,
 ) {
     for item in items {
-        if item.kind == "folder_with_index" {
+        if item.kind == DocSidebarItemKind::FolderWithIndex {
             let mut entries = Vec::new();
             collect_index_entries(&item.children, &mut entries);
             entries.sort_by_key(|a| a.order);
@@ -185,52 +34,27 @@ fn collect_folder_with_index_sections(
     }
 }
 
-#[allow(dead_code)]
-fn collect_active_path_folders(
-    items: &[DocSidebarItemData],
-    active_handle: &str,
-    out: &mut HashSet<String>,
-) -> bool {
-    for item in items {
-        let self_matches = item.handle == active_handle;
-        let child_matches = collect_active_path_folders(&item.children, active_handle, out);
-        if self_matches || child_matches {
-            if !item.children.is_empty() {
-                out.insert(item.handle.clone());
-            }
-            return true;
-        }
-    }
-    false
-}
-
 #[component]
 pub fn DocsReferencePage() -> impl IntoView {
-    let _location = use_location();
+    let location = use_location();
     let lang = use_language();
-    #[cfg(feature = "ssr")]
-    let initial = crate::services::api::from_content_db(api::nav::build_doc_sidebar);
-    #[cfg(not(feature = "ssr"))]
-    let initial = None;
-    let docs_nav_res = json_resource::<Vec<DocSidebarItemData>>("/api/v1/nav/doc", initial);
+    let docs_nav_res = Resource::new(|| (), |_| api::doc_nav());
     let docs_nav = Signal::derive(move || docs_nav_res.get().flatten().unwrap_or_default());
     let expanded_folders: RwSignal<HashSet<String>> = RwSignal::new(HashSet::new());
 
-    #[cfg(not(feature = "ssr"))]
-    {
-        Effect::new(move |_| {
-            let handle = _location.pathname.get().trim_start_matches('/').to_string();
-            let nav_data = docs_nav.get();
-            if !handle.starts_with("docs/") && handle != "docs" {
-                expanded_folders.set(HashSet::new());
-                return;
-            }
+    // Effects only run in the browser.
+    Effect::new(move |_| {
+        let handle = location.pathname.get().trim_start_matches('/').to_string();
+        let nav_data = docs_nav.get();
+        if !handle.starts_with("docs/") && handle != "docs" {
+            expanded_folders.set(HashSet::new());
+            return;
+        }
 
-            let mut open = HashSet::new();
-            collect_active_path_folders(&nav_data, &handle, &mut open);
-            expanded_folders.set(open);
-        });
-    }
+        let mut open = HashSet::new();
+        collect_active_path_folders(&nav_data, &handle, &mut open);
+        expanded_folders.set(open);
+    });
 
     let title = move || match lang.get() {
         Language::Fr => "Documentation",
@@ -300,7 +124,7 @@ pub fn DocsReferencePage() -> impl IntoView {
                             .into_any();
                     }
                     let nav_data = docs_nav.get();
-                    let mut index_sections: Vec<(DocSidebarItemData, Vec<DocSidebarItemData>)> = Vec::new();
+                    let mut index_sections: Vec<(DocSidebarItem, Vec<DocSidebarItem>)> = Vec::new();
                     collect_folder_with_index_sections(&nav_data, &mut index_sections);
                     let nav_data_for_mobile = nav_data.clone();
                     let nav_data_for_desktop = nav_data.clone();
@@ -318,7 +142,7 @@ pub fn DocsReferencePage() -> impl IntoView {
                                             {move || {
                                                 render_doc_tree(
                                                         nav_data_for_mobile.clone(),
-                                                        _location
+                                                        location
                                                             .pathname
                                                             .get()
                                                             .trim_start_matches('/')
@@ -407,7 +231,7 @@ pub fn DocsReferencePage() -> impl IntoView {
                                     {move || {
                                         render_doc_tree(
                                                 nav_data_for_desktop.clone(),
-                                                _location
+                                                location
                                                     .pathname
                                                     .get()
                                                     .trim_start_matches('/')

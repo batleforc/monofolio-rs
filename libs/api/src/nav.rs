@@ -1,13 +1,12 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use actix_web::{get, web::Data, HttpResponse, Responder};
-use content::{
-    BlogTimelineEntry, ContentDatabase, ContentEntry, SidebarItem, TechnologyMaturity,
-    TechnologyMindmapEntry,
+pub use model::api::{
+    BlogSidebarEntry, DocSidebarItem, DocSidebarItemKind, ProjectSummary, SearchEntry,
+    TechnologyMindmapNode,
 };
-use serde::{Deserialize, Serialize};
+use model::{ContentDatabase, SidebarItem, TechnologyMaturity, TechnologyMindmapEntry};
 use tracing::{info, instrument};
-use utoipa::ToSchema;
 
 fn segment_to_title(segment: &str) -> String {
     segment
@@ -27,132 +26,6 @@ fn segment_to_title(segment: &str) -> String {
         })
         .collect::<Vec<_>>()
         .join(" ")
-}
-
-/// A lightweight project summary derived from a [`ContentEntry`].
-#[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
-pub struct ProjectSummary {
-    pub title: String,
-    pub description: String,
-    pub handle: String,
-    pub tags: Vec<String>,
-    pub techno: Vec<String>,
-    pub minia: Option<String>,
-    pub image: String,
-    pub released_at: String,
-}
-
-impl From<&ContentEntry> for ProjectSummary {
-    fn from(entry: &ContentEntry) -> Self {
-        Self {
-            title: entry.title.clone(),
-            description: entry.description.clone(),
-            handle: entry.handle.clone(),
-            tags: entry.tags.clone(),
-            techno: entry.techno.clone(),
-            minia: entry.minia.clone(),
-            image: entry.image.clone(),
-            released_at: entry.dates.released_at.clone(),
-        }
-    }
-}
-
-/// Lightweight entry used by the global navbar search.
-#[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
-pub struct SearchEntry {
-    pub title: String,
-    pub description: String,
-    pub handle: String,
-    pub href: String,
-    pub kind: String,
-}
-
-impl From<&ContentEntry> for SearchEntry {
-    fn from(entry: &ContentEntry) -> Self {
-        let kind = if entry.kind.doc {
-            "doc"
-        } else if entry.kind.blog {
-            "blog"
-        } else if entry.kind.project {
-            "project"
-        } else {
-            "content"
-        };
-
-        Self {
-            title: entry.title.clone(),
-            description: entry.description.clone(),
-            handle: entry.handle.clone(),
-            href: format!("/{}", entry.handle.trim_start_matches('/')),
-            kind: kind.to_string(),
-        }
-    }
-}
-
-/// Blog timeline entry used for the blog sidebar.
-#[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
-pub struct BlogSidebarEntry {
-    pub title: String,
-    pub description: String,
-    pub handle: String,
-    pub date: String,
-    pub tags: Vec<String>,
-    pub minia: Option<String>,
-    pub image: String,
-    pub reading_time_minutes: usize,
-}
-
-impl From<&BlogTimelineEntry> for BlogSidebarEntry {
-    fn from(entry: &BlogTimelineEntry) -> Self {
-        Self {
-            title: entry.title.clone(),
-            description: entry.description.clone(),
-            handle: entry.handle.clone(),
-            date: entry.date.clone(),
-            tags: entry.tags.clone(),
-            minia: entry.minia.clone(),
-            image: entry.image.clone(),
-            reading_time_minutes: entry.reading_time_minutes,
-        }
-    }
-}
-
-/// Whether a doc sidebar item is a plain markdown file, a pure folder, or a folder with an index.
-#[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-pub enum DocSidebarItemKind {
-    /// A leaf node backed by a single markdown file.
-    Markdown,
-    /// A directory with no associated `index.md`.
-    Folder,
-    /// A directory that has an associated `index.md` file.
-    FolderWithIndex,
-}
-
-/// Recursive doc sidebar tree node.
-#[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
-pub struct DocSidebarItem {
-    pub title: String,
-    pub handle: String,
-    pub order: usize,
-    pub kind: DocSidebarItemKind,
-    #[schema(no_recursion)]
-    pub children: Vec<DocSidebarItem>,
-}
-
-/// Recursive technology tree node used by the technology mindmap page.
-#[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
-pub struct TechnologyMindmapNode {
-    pub title: String,
-    pub handle: String,
-    pub href: Option<String>,
-    pub description: String,
-    pub tags: Vec<String>,
-    pub techno: Vec<String>,
-    pub image: String,
-    pub maturity: Option<String>,
-    #[schema(no_recursion)]
-    pub children: Vec<TechnologyMindmapNode>,
 }
 
 #[derive(Debug, Default)]
@@ -398,6 +271,11 @@ pub async fn get_technology_mindmap(database: Data<ContentDatabase>) -> impl Res
 #[instrument(name = "get_search_index", skip(database))]
 pub async fn get_search_index(database: Data<ContentDatabase>) -> impl Responder {
     info!("Serving search index");
+    HttpResponse::Ok().json(build_search_index(&database))
+}
+
+/// Visible entries for the navbar search: blogs, then docs, then projects, by title.
+pub fn build_search_index(database: &ContentDatabase) -> Vec<SearchEntry> {
     let mut entries: Vec<SearchEntry> = database
         .entries
         .iter()
@@ -415,14 +293,14 @@ pub async fn get_search_index(database: Data<ContentDatabase>) -> impl Responder
             .cmp(&kind_order(&b.kind))
             .then_with(|| a.title.to_lowercase().cmp(&b.title.to_lowercase()))
     });
-    HttpResponse::Ok().json(entries)
+    entries
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use actix_web::{test as actix_test, web::Data, App};
-    use content::{
+    use model::{
         BlogTimelineEntry, ContentDatabase, ContentDates, ContentEntry, ContentKind,
         MarkdownContent, SidebarItem, TechnologyMaturity, TechnologyMindmapEntry,
     };

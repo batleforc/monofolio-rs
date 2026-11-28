@@ -2,6 +2,8 @@ use std::collections::BTreeMap;
 
 use pulldown_cmark::{Event, HeadingLevel, Options, Parser, Tag};
 use serde::{Deserialize, Serialize};
+
+pub use model::{MarkdownContent, MarkdownHeading, MarkdownNode, TechnologyMaturity};
 use thiserror::Error;
 
 /// Why a markdown file's front-matter was rejected.
@@ -22,16 +24,6 @@ pub struct MarkdownSpec {
     pub project: bool,
     #[serde(default)]
     pub doc: bool,
-}
-
-/// Fixed maturity levels used by technology pages shown on the mindmap page.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-pub enum TechnologyMaturity {
-    Beginner,
-    Intermediate,
-    Advanced,
-    Expert,
 }
 
 /// Front-matter settings for the technology mindmap page.
@@ -80,14 +72,6 @@ pub struct MarkdownMeta {
     pub release: bool,
 }
 
-/// A heading found while parsing markdown.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-pub struct MarkdownHeading {
-    pub level: u8,
-    pub id: String,
-    pub title: String,
-}
-
 /// Full parsed markdown output.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
 pub struct MarkdownDocument {
@@ -95,25 +79,6 @@ pub struct MarkdownDocument {
     pub content: MarkdownContent,
     pub headings: Vec<MarkdownHeading>,
     pub reading_time_minutes: usize,
-}
-
-/// JSON payload persisted in the content database and rendered by the front.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
-pub struct MarkdownContent {
-    pub format: String,
-    pub nodes: Vec<MarkdownNode>,
-}
-
-/// A renderable JSON AST node for markdown content.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
-pub struct MarkdownNode {
-    pub kind: String,
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub text: String,
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub attrs: BTreeMap<String, String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub children: Vec<MarkdownNode>,
 }
 
 /// Resolve known in-content handles to public routes.

@@ -6,43 +6,14 @@ use tw_merge::IntoTailwindClass;
 use crate::components::ui::{ButtonClass, ButtonSize, ButtonVariant};
 use crate::components::ui::{Card, PageTitle, SectionInner};
 use crate::i18n::{use_language, use_translations, Language};
-use crate::pages::home::HomeData;
 use crate::seo::StaticPageSeo;
-use crate::services::api::fetch_json;
-
-#[cfg_attr(feature = "ssr", allow(dead_code))]
-async fn load_home_data() -> Option<HomeData> {
-    fetch_json("/api/v1/home").await
-}
+use crate::services::api;
 
 #[component]
 pub fn ContactPage() -> impl IntoView {
     let lang = use_language();
     let t = use_translations();
-    let home_data: RwSignal<Option<HomeData>> = RwSignal::new(None);
-    let loading = RwSignal::new(true);
-    let fetch_error = RwSignal::new(false);
-
-    let do_fetch = move || {
-        loading.set(true);
-        fetch_error.set(false);
-        #[cfg(not(feature = "ssr"))]
-        {
-            wasm_bindgen_futures::spawn_local(async move {
-                match load_home_data().await {
-                    Some(data) => {
-                        home_data.set(Some(data));
-                        fetch_error.set(false);
-                    }
-                    None => fetch_error.set(true),
-                }
-                loading.set(false);
-            });
-        }
-    };
-
-    #[cfg(not(feature = "ssr"))]
-    do_fetch();
+    let home_data = Resource::new(|| (), |_| api::home());
 
     let retry_btn_class = ButtonClass {
         variant: ButtonVariant::Primary,
@@ -92,27 +63,25 @@ pub fn ContactPage() -> impl IntoView {
                 <PageTitle>{page_title}</PageTitle>
                 <p class="text-muted-foreground mb-8 max-w-2xl">{intro}</p>
 
-                <Show when=move || loading.get()>
-                    <div class="min-h-40 flex items-center text-muted-foreground">
-                        {move || t.get().loading}
-                    </div>
-                </Show>
-
-                <Show when=move || fetch_error.get() && !loading.get()>
+                <Suspense fallback=move || {
+                    view! {
+                        <div class="min-h-40 flex items-center text-muted-foreground">
+                            {move || t.get().loading}
+                        </div>
+                    }
+                }>
+                <Show when=move || matches!(home_data.get(), Some(None))>
                     <div class="min-h-40 flex flex-col gap-4 items-start justify-center">
                         <p class="text-muted-foreground">{move || t.get().error_loading}</p>
-                        <button class=retry_btn_class.clone() on:click=move |_| do_fetch()>
+                        <button class=retry_btn_class.clone() on:click=move |_| home_data.refetch()>
                             {move || t.get().error_retry}
                         </button>
                     </div>
                 </Show>
-
-                <Show when=move || {
-                    !loading.get() && !fetch_error.get()
-                }>
                     {move || {
                         home_data
                             .get()
+                            .flatten()
                             .map(|data| {
                                 let availability = match lang.get() {
                                     Language::Fr => data.contact_availability.clone(),
@@ -235,7 +204,7 @@ pub fn ContactPage() -> impl IntoView {
                                 }
                             })
                     }}
-                </Show>
+                </Suspense>
             </SectionInner>
         </section>
     }

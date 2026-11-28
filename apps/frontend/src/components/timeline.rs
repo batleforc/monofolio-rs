@@ -5,21 +5,12 @@ use leptos::prelude::*;
 use crate::components::ui::{Card, SectionInner, SectionTitle};
 use crate::date_utils::format_display_date;
 use crate::i18n::{use_language, use_translations, Language};
-use crate::pages::home::{HistoryEntryData, HomeData};
+use crate::pages::home::{HistoryEntryResponse, HomeResponse};
 
 /// Convert a `media#filename.ext` value to a served URL.
 fn media_url(raw: &str) -> Option<String> {
     raw.strip_prefix("media#")
         .map(|filename| format!("/public/media/{}", filename))
-}
-
-fn resolve_icomoon_symbol(raw: &str) -> Option<String> {
-    let name = raw.strip_prefix("icomoon#")?.trim().to_ascii_lowercase();
-    if name.is_empty() {
-        None
-    } else {
-        Some(format!("/assets/icon/symbol-defs.svg#ico-{name}"))
-    }
 }
 
 /// Map a home.yaml `icoUrl` value to the appropriate `IconType`.
@@ -32,14 +23,14 @@ fn timeline_icon_type(ico: &str) -> IconType {
     }
 }
 
-fn entry_title(entry: &HistoryEntryData, lang: Language) -> &str {
+fn entry_title(entry: &HistoryEntryResponse, lang: Language) -> &str {
     match lang {
         Language::En => entry.title_en.as_deref().unwrap_or(entry.title.as_str()),
         Language::Fr => entry.title.as_str(),
     }
 }
 
-fn entry_description(entry: &HistoryEntryData, lang: Language) -> &str {
+fn entry_description(entry: &HistoryEntryResponse, lang: Language) -> &str {
     match lang {
         Language::En => entry
             .description_en
@@ -52,7 +43,7 @@ fn entry_description(entry: &HistoryEntryData, lang: Language) -> &str {
 /// Career / education timeline section.
 #[component]
 pub fn Timeline(
-    data: HomeData,
+    data: HomeResponse,
     /// Show only the latest N entries plus a link to the full journey on /about.
     #[prop(optional)]
     limit: Option<usize>,
@@ -76,7 +67,7 @@ pub fn Timeline(
                         .into_iter()
                         .map(|entry| {
                             let icon = timeline_icon_type(&entry.ico_url);
-                            let icomoon_symbol = resolve_icomoon_symbol(&entry.ico_url);
+                            let icomoon_symbol = crate::media::icomoon_symbol_url(&entry.ico_url);
                             let ico_url_norm = entry.ico_url.trim().to_ascii_lowercase();
                             let title_norm = entry.title.trim().to_ascii_lowercase();
                             let is_pacman = ico_url_norm.contains("pacman")

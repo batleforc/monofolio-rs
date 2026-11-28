@@ -3,7 +3,11 @@ use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-use crate::markdown::{FrontmatterError, MarkdownContent, MarkdownHeading, TechnologyMaturity};
+use crate::markdown::FrontmatterError;
+pub use model::{
+    BlogTimelineEntry, ContentDatabase, ContentDates, ContentEntry, ContentKind, SidebarItem,
+    TechnologyMindmapEntry,
+};
 
 fn default_index_is_main_item() -> bool {
     true
@@ -78,92 +82,6 @@ pub enum ContentDatabaseError {
         first: String,
         second: String,
     },
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
-pub struct ContentKind {
-    pub blog: bool,
-    pub project: bool,
-    pub doc: bool,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
-pub struct ContentDates {
-    #[serde(default)]
-    pub created_at: String,
-    #[serde(default)]
-    pub updated_at: String,
-    #[serde(default)]
-    pub updated_at_unix: u64,
-    #[serde(default)]
-    pub released_at: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-pub struct SidebarItem {
-    pub title: String,
-    pub handle: String,
-    pub order: usize,
-    pub children: Vec<SidebarItem>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-pub struct BlogTimelineEntry {
-    pub title: String,
-    pub description: String,
-    pub handle: String,
-    pub date: String,
-    pub tags: Vec<String>,
-    pub image: String,
-    pub minia: Option<String>,
-    pub reading_time_minutes: usize,
-    pub draft: bool,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-pub struct ContentEntry {
-    pub title: String,
-    pub description: String,
-    pub handle: String,
-    pub source_path: String,
-    pub kind: ContentKind,
-    pub dates: ContentDates,
-    pub draft: bool,
-    pub tags: Vec<String>,
-    pub techno: Vec<String>,
-    pub image: String,
-    pub minia: Option<String>,
-    pub reading_time_minutes: usize,
-    pub toc: Vec<MarkdownHeading>,
-    pub content: MarkdownContent,
-}
-
-impl ContentEntry {
-    /// Single visibility rule for public pages, navigation, sitemap and feeds.
-    pub fn is_visible(&self) -> bool {
-        !self.draft && !self.dates.released_at.trim().is_empty()
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-pub struct ContentDatabase {
-    pub generated_at_unix: u64,
-    pub entries: Vec<ContentEntry>,
-    pub sidebar: Vec<SidebarItem>,
-    pub blog_timeline: Vec<BlogTimelineEntry>,
-    pub technology_map: Vec<TechnologyMindmapEntry>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-pub struct TechnologyMindmapEntry {
-    pub title: String,
-    pub description: String,
-    pub handle: String,
-    pub source_path: String,
-    pub tags: Vec<String>,
-    pub techno: Vec<String>,
-    pub image: String,
-    pub maturity: TechnologyMaturity,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -9,6 +9,7 @@ use leptos_router::{
 mod components;
 mod date_utils;
 mod i18n;
+mod media;
 mod pages;
 mod seo;
 mod services;

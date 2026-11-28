@@ -1,5 +1,6 @@
 use super::{write_file_atomically, ContentDatabase, ContentDatabaseError, ContentOutputBundle};
 use crate::SITE_URL;
+pub use model::escape_xml;
 
 pub(super) fn write_blog_rss_feed(
     bundle: &ContentOutputBundle,
@@ -111,26 +112,6 @@ fn rfc822_date(iso: &str) -> Option<String> {
     Some(format!(
         "{weekday}, {day:02} {month_name} {year} {time} {zone}"
     ))
-}
-
-pub fn escape_xml(value: &str) -> String {
-    let mut escaped = String::with_capacity(value.len());
-
-    for ch in value.chars() {
-        match ch {
-            '&' => escaped.push_str("&amp;"),
-            '<' => escaped.push_str("&lt;"),
-            '>' => escaped.push_str("&gt;"),
-            '"' => escaped.push_str("&quot;"),
-            '\'' => escaped.push_str("&apos;"),
-            // Not allowed anywhere in XML 1.0, even escaped.
-            '\u{FFFE}' | '\u{FFFF}' => {}
-            c if c < '\u{20}' && !matches!(c, '\t' | '\n' | '\r') => {}
-            _ => escaped.push(ch),
-        }
-    }
-
-    escaped
 }
 
 #[cfg(test)]

@@ -1,5 +1,4 @@
 use leptos::prelude::*;
-use serde::{Deserialize, Serialize};
 use tw_merge::IntoTailwindClass;
 
 #[cfg(not(feature = "ssr"))]
@@ -11,34 +10,9 @@ use crate::components::ui::{
 use crate::date_utils::format_display_date;
 use crate::i18n::{use_language, Language};
 use crate::seo::StaticPageSeo;
-use crate::services::api::json_resource;
+use crate::services::api;
 
 const PROJECTS_PER_PAGE: usize = 6;
-
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-struct ProjectSummaryData {
-    title: String,
-    description: String,
-    handle: String,
-    tags: Vec<String>,
-    techno: Vec<String>,
-    minia: Option<String>,
-    image: String,
-    released_at: String,
-}
-
-pub(crate) fn resolve_project_image(raw: &str) -> Option<String> {
-    if raw.trim().is_empty() {
-        return None;
-    }
-    if raw.starts_with("http://") || raw.starts_with("https://") || raw.starts_with('/') {
-        return Some(raw.to_string());
-    }
-    if let Some(file_name) = raw.strip_prefix("media#") {
-        return Some(format!("/public/media/{}", file_name));
-    }
-    Some(format!("/public/media/{}", raw))
-}
 
 #[cfg(not(feature = "ssr"))]
 fn decode_query_component(value: &str) -> String {
@@ -134,11 +108,7 @@ fn sync_projects_query_to_url(search: &str, tag: &str, techno: &str, page: usize
 pub fn ProjectsPage() -> impl IntoView {
     let lang = use_language();
 
-    #[cfg(feature = "ssr")]
-    let initial = crate::services::api::from_content_db(api::nav::build_projects_nav);
-    #[cfg(not(feature = "ssr"))]
-    let initial = None;
-    let projects_res = json_resource::<Vec<ProjectSummaryData>>("/api/v1/nav/projects", initial);
+    let projects_res = Resource::new(|| (), |_| api::projects_nav());
     let loading = Signal::derive(move || projects_res.get().is_none());
     let projects_data = Memo::new(move |_| {
         let mut projects = projects_res.get().flatten().unwrap_or_default();
@@ -497,9 +467,9 @@ pub fn ProjectsPage() -> impl IntoView {
                                         let tags = project.tags;
                                         let techno = project.techno;
                                         let image = if !&project.image.is_empty() {
-                                            resolve_project_image(&project.image)
+                                            crate::media::media_url(&project.image)
                                         } else if let Some(minia) = &project.minia {
-                                            resolve_project_image(minia)
+                                            crate::media::media_url(minia)
                                         } else {
                                             None
                                         };

@@ -1,5 +1,4 @@
 use leptos::prelude::*;
-use serde::{Deserialize, Serialize};
 
 #[cfg(not(feature = "ssr"))]
 use web_sys::js_sys;
@@ -7,20 +6,8 @@ use web_sys::js_sys;
 use crate::components::ui::{Card, PageTitle, SectionInner, TagBadge};
 use crate::i18n::{use_language, Language};
 use crate::seo::StaticPageSeo;
-use crate::services::api::json_resource;
-
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-struct TechnologyNodeData {
-    title: String,
-    handle: String,
-    href: Option<String>,
-    description: String,
-    tags: Vec<String>,
-    techno: Vec<String>,
-    image: String,
-    maturity: Option<String>,
-    children: Vec<TechnologyNodeData>,
-}
+use crate::services::api;
+use model::api::TechnologyMindmapNode;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum TechnologyVisual {
@@ -142,7 +129,7 @@ fn resolve_technology_visual(raw: &str) -> Option<TechnologyVisual> {
     )))
 }
 
-fn node_matches_query(node: &TechnologyNodeData, query: &str) -> bool {
+fn node_matches_query(node: &TechnologyMindmapNode, query: &str) -> bool {
     if query.is_empty() {
         return true;
     }
@@ -159,7 +146,10 @@ fn node_matches_query(node: &TechnologyNodeData, query: &str) -> bool {
     haystack.contains(query)
 }
 
-fn filter_technology_tree(nodes: &[TechnologyNodeData], query: &str) -> Vec<TechnologyNodeData> {
+fn filter_technology_tree(
+    nodes: &[TechnologyMindmapNode],
+    query: &str,
+) -> Vec<TechnologyMindmapNode> {
     nodes
         .iter()
         .filter_map(|node| {
@@ -175,7 +165,7 @@ fn filter_technology_tree(nodes: &[TechnologyNodeData], query: &str) -> Vec<Tech
         .collect()
 }
 
-fn count_visible_technologies(nodes: &[TechnologyNodeData]) -> usize {
+fn count_visible_technologies(nodes: &[TechnologyMindmapNode]) -> usize {
     nodes
         .iter()
         .map(|node| {
@@ -209,7 +199,7 @@ fn render_visual(visual: TechnologyVisual) -> impl IntoView {
     }
 }
 
-fn branch_technology_count(node: &TechnologyNodeData) -> usize {
+fn branch_technology_count(node: &TechnologyMindmapNode) -> usize {
     usize::from(node.maturity.is_some())
         + node
             .children
@@ -218,13 +208,13 @@ fn branch_technology_count(node: &TechnologyNodeData) -> usize {
             .sum::<usize>()
 }
 
-fn branch_has_only_technology_children(node: &TechnologyNodeData) -> bool {
+fn branch_has_only_technology_children(node: &TechnologyMindmapNode) -> bool {
     !node.children.is_empty() && node.children.iter().all(|child| child.maturity.is_some())
 }
 
 #[component]
 fn TechnologyBranch(
-    node: TechnologyNodeData,
+    node: TechnologyMindmapNode,
     depth: usize,
     on_tag_click: Callback<String>,
 ) -> impl IntoView {
@@ -415,12 +405,7 @@ fn TechnologyBranch(
 #[component]
 pub fn TechnologiesPage() -> impl IntoView {
     let lang = use_language();
-    #[cfg(feature = "ssr")]
-    let initial = crate::services::api::from_content_db(api::nav::build_technology_mindmap);
-    #[cfg(not(feature = "ssr"))]
-    let initial = None;
-    let technology_res =
-        json_resource::<Vec<TechnologyNodeData>>("/api/v1/nav/technologies", initial);
+    let technology_res = Resource::new(|| (), |_| api::technology_mindmap());
     let technology_tree =
         Signal::derive(move || technology_res.get().flatten().unwrap_or_default());
     let search_query = RwSignal::new(String::new());

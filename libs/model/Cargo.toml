@@ -1,0 +1,16 @@
+[package]
+name = "model"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+serde = { workspace = true }
+utoipa = { workspace = true, optional = true }
+
+[dev-dependencies]
+yaml_serde = { workspace = true }
+
+[features]
+default = []
+openapi = ["dep:utoipa"]

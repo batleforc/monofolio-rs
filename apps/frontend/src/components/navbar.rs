@@ -1,46 +1,17 @@
 use leptos::prelude::*;
-use serde::Deserialize;
 use tw_merge::{tw_merge, IntoTailwindClass};
 
 use crate::components::ui::{ButtonClass, ButtonSize, ButtonVariant};
 use crate::i18n::{toggle_language, use_language, use_translations, Language, Translations};
+use model::api::SearchEntry;
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
-struct SearchEntryData {
-    title: String,
-    description: String,
-    handle: String,
-    href: String,
-    kind: String,
-}
-
-#[cfg_attr(feature = "ssr", allow(dead_code))]
-async fn load_search_index() -> Vec<SearchEntryData> {
-    #[cfg(not(feature = "ssr"))]
-    {
-        let resp = match gloo_net::http::Request::get("/api/v1/search").send().await {
-            Ok(resp) => resp,
-            Err(_) => return vec![],
-        };
-        let text = match resp.text().await {
-            Ok(text) => text,
-            Err(_) => return vec![],
-        };
-        serde_json::from_str::<Vec<SearchEntryData>>(&text).unwrap_or_default()
-    }
-    #[cfg(feature = "ssr")]
-    {
-        vec![]
-    }
-}
-
-fn filter_search_results(items: &[SearchEntryData], query: &str) -> Vec<SearchEntryData> {
+fn filter_search_results(items: &[SearchEntry], query: &str) -> Vec<SearchEntry> {
     let needle = query.trim().to_lowercase();
     if needle.is_empty() {
         return vec![];
     }
 
-    let mut results: Vec<(u8, SearchEntryData)> = items
+    let mut results: Vec<(u8, SearchEntry)> = items
         .iter()
         .filter_map(|item| {
             let title = item.title.to_lowercase();
@@ -74,7 +45,7 @@ fn filter_search_results(items: &[SearchEntryData], query: &str) -> Vec<SearchEn
     results.into_iter().map(|(_, item)| item).take(8).collect()
 }
 
-fn static_search_entries(lang: Language, t: &'static Translations) -> Vec<SearchEntryData> {
+fn static_search_entries(lang: Language, t: &'static Translations) -> Vec<SearchEntry> {
     let home_description = match lang {
         Language::Fr => "Page d'accueil du portfolio.",
         Language::En => "Portfolio home page.",
@@ -93,28 +64,28 @@ fn static_search_entries(lang: Language, t: &'static Translations) -> Vec<Search
     };
 
     vec![
-        SearchEntryData {
+        SearchEntry {
             title: t.nav_home.to_string(),
             description: home_description.to_string(),
             handle: String::new(),
             href: "/".to_string(),
             kind: "page".to_string(),
         },
-        SearchEntryData {
+        SearchEntry {
             title: t.nav_about.to_string(),
             description: about_description.to_string(),
             handle: "about".to_string(),
             href: "/about".to_string(),
             kind: "page".to_string(),
         },
-        SearchEntryData {
+        SearchEntry {
             title: t.nav_contact.to_string(),
             description: contact_description.to_string(),
             handle: "contact".to_string(),
             href: "/contact".to_string(),
             kind: "page".to_string(),
         },
-        SearchEntryData {
+        SearchEntry {
             title: t.nav_technologies.to_string(),
             description: technologies_description.to_string(),
             handle: "technologies".to_string(),
@@ -150,7 +121,7 @@ pub fn NavBar() -> impl IntoView {
     let lang = use_language();
     let t = use_translations();
     let search_query = RwSignal::new(String::new());
-    let search_index: RwSignal<Vec<SearchEntryData>> = RwSignal::new(vec![]);
+    let search_index: RwSignal<Vec<SearchEntry>> = RwSignal::new(vec![]);
     let search_loading = RwSignal::new(true);
     let mobile_menu_open = RwSignal::new(false);
     let location = leptos_router::hooks::use_location();
@@ -168,7 +139,11 @@ pub fn NavBar() -> impl IntoView {
             did_init.set(true);
 
             wasm_bindgen_futures::spawn_local(async move {
-                search_index.set(load_search_index().await);
+                search_index.set(
+                    crate::services::api::search_index()
+                        .await
+                        .unwrap_or_default(),
+                );
                 search_loading.set(false);
             });
         });

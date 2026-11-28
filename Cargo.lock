@@ -325,7 +325,7 @@ version = "0.1.0"
 dependencies = [
  "actix-files 0.7.5",
  "actix-web",
- "content",
+ "model",
  "serde",
  "serde_json",
  "tracing",
@@ -753,6 +753,7 @@ dependencies = [
  "gray_matter",
  "image",
  "mermaid-rs-renderer",
+ "model",
  "notify",
  "pulldown-cmark",
  "regex",
@@ -1278,7 +1279,6 @@ dependencies = [
  "anyhow",
  "api",
  "console_error_panic_hook",
- "content",
  "futures",
  "gloo-net 0.8.0",
  "icondata_si",
@@ -1290,6 +1290,7 @@ dependencies = [
  "leptos_meta",
  "leptos_router",
  "leptos_ui",
+ "model",
  "serde",
  "serde_json",
  "tokio",
@@ -2692,6 +2693,15 @@ dependencies = [
  "log",
  "wasi",
  "windows-sys",
+]
+
+[[package]]
+name = "model"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "utoipa",
+ "yaml_serde",
 ]
 
 [[package]]

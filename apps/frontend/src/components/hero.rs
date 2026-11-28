@@ -7,7 +7,7 @@ use tw_merge::IntoTailwindClass;
 use crate::components::ui::{ButtonClass, ButtonSize, ButtonVariant};
 use crate::i18n::use_translations;
 use crate::pages::about::resolve_cv_url;
-use crate::pages::home::{HomeData, SocialLinkData};
+use crate::pages::home::{HomeResponse, SocialLinkResponse};
 
 /// Map a home.yaml imgUrl value to the appropriate `IconType`.
 enum SocialIconType {
@@ -18,15 +18,6 @@ enum SocialIconType {
     Icomoon(String),
 }
 
-fn resolve_icomoon_symbol(raw: &str) -> Option<String> {
-    let name = raw.strip_prefix("icomoon#")?.trim().to_ascii_lowercase();
-    if name.is_empty() {
-        None
-    } else {
-        Some(format!("/assets/icon/symbol-defs.svg#ico-{name}"))
-    }
-}
-
 fn social_icon_type(img_url: &str) -> SocialIconType {
     match img_url {
         "ico#github" => SocialIconType::Builtin(IconType::Github),
@@ -34,7 +25,7 @@ fn social_icon_type(img_url: &str) -> SocialIconType {
         "ico#gitea" => SocialIconType::Gitea,
         "ico#bluesky" => SocialIconType::Bluesky,
         _ if img_url.starts_with("/public/minia/") => SocialIconType::Minia(img_url.to_string()),
-        _ => resolve_icomoon_symbol(img_url)
+        _ => crate::media::icomoon_symbol_url(img_url)
             .map(SocialIconType::Icomoon)
             .unwrap_or(SocialIconType::Builtin(IconType::ExternalLink)),
     }
@@ -42,7 +33,7 @@ fn social_icon_type(img_url: &str) -> SocialIconType {
 
 /// A single social icon button rendered with `LeptosIcon`.
 #[component]
-fn SocialIconButton(link: SocialLinkData) -> impl IntoView {
+fn SocialIconButton(link: SocialLinkResponse) -> impl IntoView {
     let icon = social_icon_type(&link.img_url);
     let btn_class = ButtonClass {
         variant: ButtonVariant::Icon,
@@ -106,7 +97,7 @@ fn SocialIconButton(link: SocialLinkData) -> impl IntoView {
 
 /// Hero section: name, current role, positioning sentence, CTA buttons and social links.
 #[component]
-pub fn Hero(data: HomeData) -> impl IntoView {
+pub fn Hero(data: HomeResponse) -> impl IntoView {
     let t = use_translations();
 
     let name = data.name.clone();

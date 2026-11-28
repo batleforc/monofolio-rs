@@ -2,9 +2,9 @@ use leptos::prelude::*;
 use leptos_meta::{Link, Meta, Script, Title};
 use serde_json::json;
 
-use crate::pages::home::HomeData;
+use crate::pages::home::HomeResponse;
 
-pub use content::SITE_URL;
+pub use model::SITE_URL;
 pub const DEFAULT_OG_IMAGE: &str = "https://maxleriche.net/assets/apple-touch-icon.png";
 
 pub fn canonical_url(path: &str) -> String {
@@ -23,7 +23,7 @@ pub fn og_minia_url(path: &str) -> String {
     format!("{SITE_URL}/public/minia/{}.webp", path)
 }
 
-pub fn build_person_json_ld(data: &HomeData) -> String {
+pub fn build_person_json_ld(data: &HomeResponse) -> String {
     let mut person = json!({
         "@context": "https://schema.org",
         "@type": "Person",
@@ -50,7 +50,7 @@ pub fn build_person_json_ld(data: &HomeData) -> String {
 }
 
 #[component]
-pub fn PersonJsonLd(data: HomeData) -> impl IntoView {
+pub fn PersonJsonLd(data: HomeResponse) -> impl IntoView {
     let json_string = build_person_json_ld(&data);
     view! {
         <Script type_="application/ld+json">{json_string}</Script>
@@ -83,7 +83,7 @@ pub fn StaticPageSeo(
 #[cfg(test)]
 mod tests {
     use super::{build_person_json_ld, canonical_url};
-    use crate::pages::home::{HomeData, SocialLinkData};
+    use crate::pages::home::{HomeResponse, SocialLinkResponse};
 
     #[test]
     fn canonical_url_handles_root_and_paths() {
@@ -97,14 +97,14 @@ mod tests {
 
     #[test]
     fn person_json_ld_contains_required_fields() {
-        let data = HomeData {
+        let data = HomeResponse {
             name: "Maxime Leriche".to_string(),
             short_description: "Dev, Ops".to_string(),
             short_description_en: Some("Dev, Ops, Arch".to_string()),
             contact_email: Some("max@maxleriche.net".to_string()),
             current_work: Some("Engineer".to_string()),
             contact_location: Some("Nouvelle-Aquitaine, France".to_string()),
-            url: vec![SocialLinkData {
+            url: vec![SocialLinkResponse {
                 name: "GitHub".to_string(),
                 url: "https://github.com/batleforc".to_string(),
                 primaire: true,

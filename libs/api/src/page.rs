@@ -1,53 +1,15 @@
 use actix_web::{get, web::Data, HttpResponse, Responder};
-use content::{ContentDatabase, ContentEntry};
-use serde::{Deserialize, Serialize};
+pub use model::api::{ApiErrorResponse, PageResponse};
+use model::{ContentDatabase, ContentEntry};
 use tracing::{info, instrument};
-use utoipa::ToSchema;
 
-/// Simplified page payload looked up by content handle.
-#[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
-pub struct PageResponse {
-    pub title: String,
-    pub description: String,
-    pub handle: String,
-    pub source_path: String,
-    pub created_at: String,
-    pub updated_at: String,
-    pub blog: bool,
-    pub project: bool,
-    pub doc: bool,
-    pub tags: Vec<String>,
-    pub techno: Vec<String>,
-    pub image: String,
-    pub reading_time_minutes: usize,
-    pub content: serde_json::Value,
-}
-
-impl From<&ContentEntry> for PageResponse {
-    fn from(entry: &ContentEntry) -> Self {
-        Self {
-            title: entry.title.clone(),
-            description: entry.description.clone(),
-            handle: entry.handle.clone(),
-            source_path: entry.source_path.clone(),
-            created_at: entry.dates.created_at.clone(),
-            updated_at: entry.dates.updated_at.clone(),
-            blog: entry.kind.blog,
-            project: entry.kind.project,
-            doc: entry.kind.doc,
-            tags: entry.tags.clone(),
-            techno: entry.techno.clone(),
-            image: entry.image.clone(),
-            reading_time_minutes: entry.reading_time_minutes,
-            content: serde_json::to_value(&entry.content).unwrap_or(serde_json::Value::Null),
-        }
-    }
-}
-
-/// Basic API error response.
-#[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
-pub struct ApiErrorResponse {
-    pub error: String,
+/// The visible entry with this handle (leading/trailing `/` ignored).
+pub fn find_page<'a>(database: &'a ContentDatabase, handle: &str) -> Option<&'a ContentEntry> {
+    let handle = handle.trim_matches('/');
+    database
+        .entries
+        .iter()
+        .find(|entry| entry.handle == handle && entry.is_visible())
 }
 
 /// Return one page by its content handle.
@@ -77,11 +39,7 @@ pub async fn get_page(
         });
     }
 
-    match database
-        .entries
-        .iter()
-        .find(|entry| entry.handle == handle && entry.is_visible())
-    {
+    match find_page(&database, &handle) {
         Some(entry) => HttpResponse::Ok().json(PageResponse::from(entry)),
         None => HttpResponse::NotFound().json(ApiErrorResponse {
             error: "Page not found".to_string(),
@@ -93,7 +51,7 @@ pub async fn get_page(
 mod tests {
     use super::*;
     use actix_web::{test as actix_test, web::Data, App};
-    use content::{ContentDatabase, ContentDates, ContentEntry, ContentKind, MarkdownContent};
+    use model::{ContentDatabase, ContentDates, ContentEntry, ContentKind, MarkdownContent};
 
     fn sample_database() -> ContentDatabase {
         ContentDatabase {

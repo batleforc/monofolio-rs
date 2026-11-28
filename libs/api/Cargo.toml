@@ -12,4 +12,4 @@ utoipa-actix-web = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 tracing = { workspace = true }
-content = { path = "../content" }
+model = { path = "../model", features = ["openapi"] }

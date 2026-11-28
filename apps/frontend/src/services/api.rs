@@ -1,81 +1,125 @@
-use leptos::prelude::*;
-use serde::{de::DeserializeOwned, Serialize};
+//! One function per `/api/v1` endpoint, the only place that knows where data comes from.
+//!
+//! On the server each one answers from the in-memory data (no HTTP round trip); in the
+//! browser it fetches the endpoint. Wrapped in a `Resource`, the server value is serialised
+//! into the page, so hydration does not fetch again: only client-side navigation does.
+//!
+//! The server branch reads the context before returning the future, because a resource
+//! fetcher's future may be polled outside the reactive owner.
 
-#[cfg(not(feature = "ssr"))]
-use gloo_net::http::Request;
+use std::future::Future;
 
-/// Fetch JSON from a frontend API route during client hydration.
-#[cfg(not(feature = "ssr"))]
-pub async fn fetch_json<T>(url: &str) -> Option<T>
-where
-    T: DeserializeOwned,
-{
-    let resp = Request::get(url).send().await.ok()?;
-    let text = resp.text().await.ok()?;
-    serde_json::from_str::<T>(&text).ok()
+use model::api::{
+    BlogSidebarEntry, DocSidebarItem, HomeResponse, PageResponse, ProjectSummary, SearchEntry,
+    TechnologyMindmapNode,
+};
+
+/// `/api/v1/home`
+pub fn home() -> impl Future<Output = Option<HomeResponse>> + Send {
+    #[cfg(feature = "ssr")]
+    {
+        let value = leptos::prelude::use_context::<model::HomeConfig>().map(HomeResponse::from);
+        async move { value }
+    }
+    #[cfg(not(feature = "ssr"))]
+    fetch("/api/v1/home".to_string())
 }
 
-/// No-op stub for SSR builds. SSR shouldn't perform client-only API calls.
+/// `/api/v1/page/{handle}`: a visible blog post or doc page.
+pub fn page(handle: String) -> impl Future<Output = Option<PageResponse>> + Send {
+    #[cfg(feature = "ssr")]
+    {
+        let value =
+            with_db(|db| api::page::find_page(db, &handle).map(PageResponse::from)).flatten();
+        async move { value }
+    }
+    #[cfg(not(feature = "ssr"))]
+    fetch(format!("/api/v1/page/{}", handle.trim_matches('/')))
+}
+
+/// `/api/v1/nav/blog`
+pub fn blog_nav() -> impl Future<Output = Option<Vec<BlogSidebarEntry>>> + Send {
+    #[cfg(feature = "ssr")]
+    {
+        let value = with_db(api::nav::build_blog_nav);
+        async move { value }
+    }
+    #[cfg(not(feature = "ssr"))]
+    fetch("/api/v1/nav/blog".to_string())
+}
+
+/// `/api/v1/nav/doc`
+pub fn doc_nav() -> impl Future<Output = Option<Vec<DocSidebarItem>>> + Send {
+    #[cfg(feature = "ssr")]
+    {
+        let value = with_db(api::nav::build_doc_sidebar);
+        async move { value }
+    }
+    #[cfg(not(feature = "ssr"))]
+    fetch("/api/v1/nav/doc".to_string())
+}
+
+/// `/api/v1/nav/projects`
+pub fn projects_nav() -> impl Future<Output = Option<Vec<ProjectSummary>>> + Send {
+    #[cfg(feature = "ssr")]
+    {
+        let value = with_db(api::nav::build_projects_nav);
+        async move { value }
+    }
+    #[cfg(not(feature = "ssr"))]
+    fetch("/api/v1/nav/projects".to_string())
+}
+
+/// `/api/v1/nav/technologies`
+pub fn technology_mindmap() -> impl Future<Output = Option<Vec<TechnologyMindmapNode>>> + Send {
+    #[cfg(feature = "ssr")]
+    {
+        let value = with_db(api::nav::build_technology_mindmap);
+        async move { value }
+    }
+    #[cfg(not(feature = "ssr"))]
+    fetch("/api/v1/nav/technologies".to_string())
+}
+
+/// `/api/v1/search`
+#[cfg_attr(
+    feature = "ssr",
+    expect(dead_code, reason = "loaded lazily, in the browser only")
+)]
+pub fn search_index() -> impl Future<Output = Option<Vec<SearchEntry>>> + Send {
+    #[cfg(feature = "ssr")]
+    {
+        let value = with_db(api::nav::build_search_index);
+        async move { value }
+    }
+    #[cfg(not(feature = "ssr"))]
+    fetch("/api/v1/search".to_string())
+}
+
 #[cfg(feature = "ssr")]
-pub async fn fetch_json<T>(_url: &str) -> Option<T>
-where
-    T: DeserializeOwned,
-{
-    None
+fn with_db<T>(build: impl FnOnce(&model::ContentDatabase) -> T) -> Option<T> {
+    leptos::prelude::with_context::<std::sync::Arc<model::ContentDatabase>, _>(|db| build(db))
 }
 
-/// `fetch_json` wrapped so the future is `Send`, as `Resource` requires.
+/// GET `url` and decode its JSON body; `None` on any network, status or decoding error.
 #[cfg(not(feature = "ssr"))]
-async fn fetch_json_send_safe<T>(url: &'static str) -> Option<T>
+fn fetch<T>(url: String) -> impl Future<Output = Option<T>> + Send
 where
-    T: DeserializeOwned + 'static,
+    T: serde::de::DeserializeOwned + Send + 'static,
 {
+    // gloo futures are not Send, which `Resource` requires: run the request on the
+    // local executor and hand the result back through a Send channel.
     let (tx, rx) = futures::channel::oneshot::channel::<Option<T>>();
     wasm_bindgen_futures::spawn_local(async move {
-        let _ = tx.send(fetch_json(url).await);
-    });
-    rx.await.ok().flatten()
-}
-
-/// Server side: build what an API endpoint would return, straight from the
-/// in-memory content database, typed as the frontend's mirror struct.
-#[cfg(feature = "ssr")]
-pub fn from_content_db<S, T>(build: impl FnOnce(&content::ContentDatabase) -> S) -> Option<T>
-where
-    S: Serialize,
-    T: DeserializeOwned,
-{
-    // shortcut: JSON round-trip between the API type and its frontend mirror; costs one
-    // serialisation per SSR render, fine for a few dozen entries.
-    with_context::<std::sync::Arc<content::ContentDatabase>, _>(|db| {
-        serde_json::to_value(build(db)).ok()
-    })
-    .flatten()
-    .and_then(|value| serde_json::from_value(value).ok())
-}
-
-/// Resource rendered on the server from `initial` and serialised into the page,
-/// then fetched from `url` on client-side navigation. Read it inside `<Suspense>`.
-pub fn json_resource<T>(url: &'static str, initial: Option<T>) -> Resource<Option<T>>
-where
-    T: Serialize + DeserializeOwned + Clone + Send + Sync + 'static,
-{
-    Resource::new(
-        || (),
-        move |_| {
-            let initial = initial.clone();
-            async move {
-                #[cfg(feature = "ssr")]
-                {
-                    let _ = url;
-                    initial
-                }
-                #[cfg(not(feature = "ssr"))]
-                {
-                    let _ = initial;
-                    fetch_json_send_safe(url).await
-                }
+        let value = async {
+            let resp = gloo_net::http::Request::get(&url).send().await.ok()?;
+            if !resp.ok() {
+                return None;
             }
-        },
-    )
+            resp.json::<T>().await.ok()
+        }
+        .await;
+        let _ = tx.send(value);
+    });
+    async move { rx.await.ok().flatten() }
 }
