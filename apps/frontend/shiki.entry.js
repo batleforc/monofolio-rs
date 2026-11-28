@@ -105,3 +105,13 @@ window.__mfHighlightCode = async function __mfHighlightCode(preEl, language) {
   preEl.replaceWith(shikiPre);
   return true;
 };
+
+// Highlights every code block not yet processed; called by the WASM app after each render.
+window.__mfHighlightAll = async function __mfHighlightAll() {
+  const blocks = document.querySelectorAll('pre[data-language]:not([data-shiki-done="1"])');
+  for (const pre of blocks) {
+    pre.dataset.shikiDone = "1";
+    await window.__mfHighlightCode(pre, pre.dataset.language || "txt");
+  }
+};
+window.__mfHighlightAll();

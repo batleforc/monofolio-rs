@@ -306,7 +306,7 @@ fn TechnologyBranch(
                                     }
                                         .into_any()
                                 } else {
-                                    view! { <></> }.into_any()
+                                    ().into_any()
                                 }}
 
                                 {if !tags.is_empty() {
@@ -338,7 +338,7 @@ fn TechnologyBranch(
                                     }
                                         .into_any()
                                 } else {
-                                    view! { <></> }.into_any()
+                                    ().into_any()
                                 }}
                             </div>
                         </div>
@@ -371,7 +371,7 @@ fn TechnologyBranch(
                                     }
                                         .into_any()
                                 } else {
-                                    view! { <></> }.into_any()
+                                    ().into_any()
                                 }}
                             </div>
                         </div>
@@ -406,7 +406,7 @@ fn TechnologyBranch(
                 }
                     .into_any()
             } else {
-                view! { <></> }.into_any()
+                ().into_any()
             }}
         </div>
     }

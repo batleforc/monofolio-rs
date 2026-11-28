@@ -26,7 +26,7 @@ fn render_doc_tree(
     expanded_folders: RwSignal<HashSet<String>>,
 ) -> impl IntoView {
     let mut sorted = items;
-    sorted.sort_by(|a, b| a.order.cmp(&b.order));
+    sorted.sort_by_key(|a| a.order);
 
     view! {
         <ul class="flex flex-col gap-1.5">
@@ -150,7 +150,7 @@ fn render_doc_tree(
                                     }
                                         .into_any()
                                 } else {
-                                    view! { <></> }.into_any()
+                                    ().into_any()
                                 }
                             }}
                         </li>
@@ -178,7 +178,7 @@ fn collect_folder_with_index_sections(
         if item.kind == "folder_with_index" {
             let mut entries = Vec::new();
             collect_index_entries(&item.children, &mut entries);
-            entries.sort_by(|a, b| a.order.cmp(&b.order));
+            entries.sort_by_key(|a| a.order);
             out.push((item.clone(), entries));
         }
         collect_folder_with_index_sections(&item.children, out);

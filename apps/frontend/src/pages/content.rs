@@ -9,6 +9,8 @@ use leptos_meta::{Link, Meta, Title};
 use leptos_router::hooks::use_location;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+#[cfg(feature = "ssr")]
+use std::sync::Arc;
 use tw_merge::IntoTailwindClass;
 
 use crate::components::markdown::toc::{extract_headings, TableOfContents};
@@ -190,7 +192,7 @@ fn slugify_like_handle(value: &str) -> String {
 
 fn flatten_doc_index(items: &[DocSidebarItemData], out: &mut Vec<(String, String)>) {
     let mut sorted = items.to_vec();
-    sorted.sort_by(|a, b| a.order.cmp(&b.order));
+    sorted.sort_by_key(|a| a.order);
 
     for item in sorted {
         if item.kind != "folder" {
@@ -200,10 +202,13 @@ fn flatten_doc_index(items: &[DocSidebarItemData], out: &mut Vec<(String, String
     }
 }
 
+/// (title, handle) of a doc page.
+type DocLink = (String, String);
+
 fn find_doc_neighbors(
     active_handle: &str,
-    docs_index: &[(String, String)],
-) -> (Option<(String, String)>, Option<(String, String)>) {
+    docs_index: &[DocLink],
+) -> (Option<DocLink>, Option<DocLink>) {
     let Some(index) = docs_index
         .iter()
         .position(|(_, handle)| handle == active_handle)
@@ -254,7 +259,7 @@ fn edit_in_git_url(source_path: &str) -> String {
 fn current_year_utc() -> i32 {
     #[cfg(not(feature = "ssr"))]
     {
-        return js_sys::Date::new_0().get_utc_full_year() as i32;
+        js_sys::Date::new_0().get_utc_full_year() as i32
     }
 
     #[cfg(feature = "ssr")]
@@ -324,7 +329,7 @@ fn render_doc_sidebar_tree(
     expanded_folders: RwSignal<HashSet<String>>,
 ) -> impl IntoView {
     let mut sorted = items;
-    sorted.sort_by(|a, b| a.order.cmp(&b.order));
+    sorted.sort_by_key(|a| a.order);
 
     view! {
         <ul class="flex flex-col gap-1.5">
@@ -445,7 +450,7 @@ fn render_doc_sidebar_tree(
                                     }
                                         .into_any()
                                 } else {
-                                    view! { <></> }.into_any()
+                                    ().into_any()
                                 }
                             }}
                         </li>
@@ -480,7 +485,23 @@ pub fn ContentHandlePage() -> impl IntoView {
     let location = use_location();
     let lang = use_language();
     #[cfg(feature = "ssr")]
-    let content_db = use_context::<ContentDatabase>();
+    let content_db = use_context::<Arc<ContentDatabase>>();
+    // Set here, synchronously, because the headers are sent before any resource resolves.
+    #[cfg(feature = "ssr")]
+    {
+        let handle = location.pathname.get_untracked();
+        let handle = handle.trim_start_matches('/');
+        let found = content_db.as_ref().is_some_and(|db| {
+            db.entries
+                .iter()
+                .any(|entry| entry.handle == handle && entry.is_visible())
+        });
+        if !found {
+            if let Some(res) = use_context::<leptos_actix::ResponseOptions>() {
+                res.set_status(actix_web::http::StatusCode::NOT_FOUND);
+            }
+        }
+    }
 
     let page_data = Resource::new(move || location.pathname.get(), {
         #[cfg(feature = "ssr")]
@@ -509,15 +530,19 @@ pub fn ContentHandlePage() -> impl IntoView {
             }
         }
     });
-    let docs_nav: Resource<Vec<DocSidebarItemData>> =
-        Resource::new(move || location.pathname.get(), {
+    // Keyed on "is a docs page" so it loads once, and never on blog pages.
+    let docs_nav: Resource<Vec<DocSidebarItemData>> = Resource::new(
+        move || location.pathname.with(|p| p.starts_with("/docs")),
+        {
             #[cfg(feature = "ssr")]
             let content_db = content_db.clone();
-            move |pathname: String| {
+            move |is_docs: bool| {
                 #[cfg(feature = "ssr")]
                 let content_db = content_db.clone();
                 async move {
-                    let _ = pathname;
+                    if !is_docs {
+                        return Vec::new();
+                    }
                     #[cfg(not(feature = "ssr"))]
                     {
                         load_docs_nav_send_safe().await
@@ -543,7 +568,8 @@ pub fn ContentHandlePage() -> impl IntoView {
                     }
                 }
             }
-        });
+        },
+    );
     let expanded_folders: RwSignal<HashSet<String>> = RwSignal::new(HashSet::new());
     Effect::new(move |_| {
         let handle = location.pathname.get().trim_start_matches('/').to_string();
@@ -576,23 +602,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                     <Show when=move || {
                         page_data.get().is_some() && page_data.get().flatten().is_none()
                     }>
-                        <Card class="p-5">
-                            <p class="text-sm text-muted-foreground">
-                                {move || match lang.get() {
-                                    Language::Fr => "Impossible de charger cette page.",
-                                    Language::En => "Unable to load this page.",
-                                }}
-                            </p>
-                            <a
-                                href="/projects"
-                                class="inline-flex mt-3 text-sm text-primary hover:text-foreground underline-offset-2 hover:underline"
-                            >
-                                {move || match lang.get() {
-                                    Language::Fr => "Retour aux projets",
-                                    Language::En => "Back to projects",
-                                }}
-                            </a>
-                        </Card>
+                        <crate::pages::not_found::NotFoundPage />
                     </Show>
 
                     <Show when=move || {
@@ -682,9 +692,9 @@ pub fn ContentHandlePage() -> impl IntoView {
                                     } else if image.starts_with("http://") {
                                         format!("https://{}", image.trim_start_matches("http://"))
                                     } else if let Some(file_name) = image.strip_prefix("media#") {
-                                        canonical_url(&format!("{file_name}"))
+                                        canonical_url(file_name)
                                     } else {
-                                        canonical_url(&format!("{}", image.trim_start_matches('/')))
+                                        canonical_url(image.trim_start_matches('/'))
                                     };
 
                                     view! {
@@ -826,7 +836,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                                     }
                                                                         .into_any()
                                                                 } else {
-                                                                    view! { <></> }.into_any()
+                                                                    ().into_any()
                                                                 }
                                                             }}
                                                             {move || {
@@ -847,7 +857,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                                     }
                                                                         .into_any()
                                                                 } else {
-                                                                    view! { <></> }.into_any()
+                                                                    ().into_any()
                                                                 }
                                                             }}
                                                         </div>
@@ -1000,7 +1010,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                                 }
                                                                     .into_any()
                                                             } else {
-                                                                view! { <></> }.into_any()
+                                                                ().into_any()
                                                             }
                                                         }}
                                                         {move || {
@@ -1021,7 +1031,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                                 }
                                                                     .into_any()
                                                             } else {
-                                                                view! { <></> }.into_any()
+                                                                ().into_any()
                                                             }
                                                         }}
                                                     </div>
@@ -1081,7 +1091,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                         }
                                                             .into_any()
                                                     } else {
-                                                        view! { <></> }.into_any()
+                                                        ().into_any()
                                                     }} <div class="mt-4 flex flex-wrap gap-2">
                                                         <a href=back_href class=back_btn_class>
                                                             {move || {

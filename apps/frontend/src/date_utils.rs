@@ -26,17 +26,17 @@ pub fn format_display_date(raw: &str, lang: Language) -> String {
     let month_name = match lang {
         Language::Fr => [
             "janvier",
-            "fevrier",
+            "février",
             "mars",
             "avril",
             "mai",
             "juin",
             "juillet",
-            "aout",
+            "août",
             "septembre",
             "octobre",
             "novembre",
-            "decembre",
+            "décembre",
         ][month_index - 1],
         Language::En => [
             "January",

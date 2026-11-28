@@ -130,7 +130,7 @@ pub fn RenderMarkdownNode(node: MarkdownNode) -> impl IntoView {
         "hard_break" => render_hard_break().into_any(),
         "soft_break" => render_soft_break().into_any(),
         "footnote_reference" => render_footnote_reference(node).into_any(),
-        "footnote_definition" => view! { <></> }.into_any(),
+        "footnote_definition" => ().into_any(),
         _ => render_container(node).into_any(),
     }
 }
@@ -140,19 +140,31 @@ fn MarkdownHashScroll() -> impl IntoView {
     #[cfg(not(feature = "ssr"))]
     {
         Effect::new(|_| {
-            let _ = js_sys::eval(
-                r#"(function() {
-                    var hash = window.location.hash;
-                    if (!hash) return;
-                    var rawId = decodeURIComponent(hash.slice(1));
-                    var el = document.getElementById(rawId);
-                    if (!el) {
-                        el = document.getElementById('heading-' + rawId);
-                    }
-                    if (!el) return;
-                    el.scrollIntoView({ block: 'nearest', behavior: "smooth" });
-                })()"#,
-            );
+            let Some(window) = web_sys::window() else {
+                return;
+            };
+            let Ok(hash) = window.location().hash() else {
+                return;
+            };
+            let Some(raw) = hash.strip_prefix('#').filter(|h| !h.is_empty()) else {
+                return;
+            };
+            let id = js_sys::decode_uri_component(raw)
+                .map(String::from)
+                .unwrap_or_else(|_| raw.to_string());
+            let Some(document) = window.document() else {
+                return;
+            };
+            let Some(el) = document
+                .get_element_by_id(&id)
+                .or_else(|| document.get_element_by_id(&format!("heading-{id}")))
+            else {
+                return;
+            };
+            let options = web_sys::ScrollIntoViewOptions::new();
+            options.set_block(web_sys::ScrollLogicalPosition::Nearest);
+            options.set_behavior(web_sys::ScrollBehavior::Smooth);
+            el.scroll_into_view_with_scroll_into_view_options(&options);
         });
     }
 

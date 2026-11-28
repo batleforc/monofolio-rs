@@ -100,7 +100,6 @@ pub struct BlogSidebarEntry {
     pub minia: Option<String>,
     pub image: String,
     pub reading_time_minutes: usize,
-    pub draft: bool,
 }
 
 impl From<&BlogTimelineEntry> for BlogSidebarEntry {
@@ -114,7 +113,6 @@ impl From<&BlogTimelineEntry> for BlogSidebarEntry {
             minia: entry.minia.clone(),
             image: entry.image.clone(),
             reading_time_minutes: entry.reading_time_minutes,
-            draft: entry.draft,
         }
     }
 }
@@ -307,12 +305,6 @@ fn apply_technology_item(node: &mut TechnologyMindmapTreeNode, item: &Technology
     );
 }
 
-// ── Placeholder to satisfy the compiler (NavResponse kept for internal use) ──
-// (removed — replaced by 3 dedicated handlers below)
-
-// the `projects` arm of the old NavResponse::from was:
-//   projects: database.entries.iter().filter(|entry| entry.kind.project).map(...).collect(),
-// kept here as a comment so the compiler can locate the old deletion point
 // ── Endpoints ────────────────────────────────────────────────────────────────
 
 /// Return the blog sidebar (chronological list of blog posts).

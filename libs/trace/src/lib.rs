@@ -48,18 +48,23 @@ fn get_resource(ctx: &Context) -> Resource {
 }
 
 fn init_traces(ctx: &Context) -> SdkTracerProvider {
-    let exporter = SpanExporter::builder()
-        .with_tonic()
-        .build()
-        .expect("Failed to create span exporter");
-    SdkTracerProvider::builder()
+    let builder = SdkTracerProvider::builder()
         .with_resource(get_resource(ctx))
         .with_sampler(Sampler::AlwaysOn)
         .with_id_generator(RandomIdGenerator::default())
         .with_max_events_per_span(64)
-        .with_max_attributes_per_span(16)
-        .with_batch_exporter(exporter)
-        .build()
+        .with_max_attributes_per_span(16);
+    // OTEL_SDK_DISABLED=true (the standard OTel switch) runs without a collector.
+    if std::env::var("OTEL_SDK_DISABLED").is_ok_and(|v| v.eq_ignore_ascii_case("true")) {
+        return builder.build();
+    }
+    match SpanExporter::builder().with_tonic().build() {
+        Ok(exporter) => builder.with_batch_exporter(exporter).build(),
+        Err(e) => {
+            eprintln!("OTLP span exporter unavailable, traces are not exported: {e}");
+            builder.build()
+        }
+    }
 }
 
 #[cfg(feature = "metrics")]

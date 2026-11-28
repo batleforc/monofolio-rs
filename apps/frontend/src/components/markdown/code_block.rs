@@ -79,131 +79,27 @@ pub fn render_code_block(node: MarkdownNode) -> impl IntoView {
     let copy_text = code_text.clone();
 
     #[cfg(not(feature = "ssr"))]
-    let on_copy = {
-        let copied = copied;
-        move |_| {
-            let copy_text = copy_text.clone();
-            let copied = copied;
-            wasm_bindgen_futures::spawn_local(async move {
-                let escaped =
-                    serde_json::to_string(&copy_text).unwrap_or_else(|_| "\"\"".to_string());
-                let script = format!(
-                    "navigator.clipboard && navigator.clipboard.writeText({}).then(() => true).catch(() => false)",
-                    escaped
-                );
-                if js_sys::eval(&script).is_ok() {
-                    copied.set(true);
-                }
-            });
-        }
+    let on_copy = move |_| {
+        let copy_text = copy_text.clone();
+        wasm_bindgen_futures::spawn_local(async move {
+            let Some(window) = web_sys::window() else {
+                return;
+            };
+            let promise = window.navigator().clipboard().write_text(&copy_text);
+            if wasm_bindgen_futures::JsFuture::from(promise).await.is_ok() {
+                copied.set(true);
+                set_timeout(move || copied.set(false), std::time::Duration::from_secs(2));
+            }
+        });
     };
 
     #[cfg(feature = "ssr")]
     let on_copy = move |_| {};
 
+    // After hydration: highlight with the Shiki bundle, loaded on the first page that has code.
+    // A <script src> tag rather than eval, which the production CSP forbids.
     #[cfg(not(feature = "ssr"))]
-    {
-        let shiki_bundle_version = env!("CARGO_PKG_VERSION").to_string();
-        Effect::new(move |_| {
-            let version_json =
-                serde_json::to_string(&shiki_bundle_version).unwrap_or_else(|_| "\"\"".to_string());
-
-            let script = format!(
-                r#"
-                (async () => {{
-                  await new Promise((resolve) => requestAnimationFrame(() => resolve(true)));
-                  const blocks = Array.from(document.querySelectorAll('pre[data-language]:not([data-shiki-done="1"])'));
-                  if (!blocks.length) return;
-
-                  const ensureBundle = () => new Promise((resolve, reject) => {{
-                    if (window.__mfHighlightCode) return resolve(true);
-                                        if (window.__mfShikiBundlePromise) {{
-                                            window.__mfShikiBundlePromise.then(() => resolve(true)).catch(reject);
-                                            return;
-                                        }}
-
-                                        const version = window.__MF_SHIKI_BUNDLE_VERSION || {version_json};
-                                        const explicitUrl = window.__MF_SHIKI_BUNDLE_URL
-                                            || document.querySelector('meta[name="mf-shiki-bundle-url"]')?.content;
-
-                                        const withVersion = (url) => {{
-                                            if (!url || !version) return url;
-                                            return url.includes('?')
-                                                ? `${{url}}&v=${{encodeURIComponent(version)}}`
-                                                : `${{url}}?v=${{encodeURIComponent(version)}}`;
-                                        }};
-
-                                        const candidates = [
-                                            explicitUrl,
-                                            '/assets/js/shiki.bundle.js',
-                                            '/js/shiki.bundle.js',
-                                            'js/shiki.bundle.js',
-                                        ]
-                                            .filter(Boolean)
-                                            .map(withVersion)
-                                            .filter((src, idx, arr) => arr.indexOf(src) === idx);
-
-                                        const loadOne = (src) => new Promise((innerResolve, innerReject) => {{
-                                            const existing = document.querySelector(`script[data-mf-shiki-src="${{src}}"]`);
-                                            if (existing) {{
-                                                existing.addEventListener('load', () => innerResolve(true), {{ once: true }});
-                                                existing.addEventListener('error', () => innerReject(new Error(`load-failed:${{src}}`)), {{ once: true }});
-                                                return;
-                                            }}
-
-                                            const scriptTag = document.createElement('script');
-                                            scriptTag.src = src;
-                                            scriptTag.defer = true;
-                                            scriptTag.dataset.mfShiki = '1';
-                                            scriptTag.dataset.mfShikiSrc = src;
-                                            scriptTag.addEventListener('load', () => innerResolve(true), {{ once: true }});
-                                            scriptTag.addEventListener('error', () => {{
-                                                scriptTag.remove();
-                                                innerReject(new Error(`load-failed:${{src}}`));
-                                            }}, {{ once: true }});
-                                            document.head.appendChild(scriptTag);
-                                        }});
-
-                                        window.__mfShikiBundlePromise = (async () => {{
-                                            let lastError = null;
-                                            for (const src of candidates) {{
-                                                try {{
-                                                    await loadOne(src);
-                                                    if (typeof window.__mfHighlightCode === 'function') return true;
-                                                }} catch (err) {{
-                                                    lastError = err;
-                                                }}
-                                            }}
-                                            throw lastError || new Error('no-shiki-bundle-candidate-worked');
-                                        }})();
-
-                                        window.__mfShikiBundlePromise
-                                            .then(() => resolve(true))
-                                            .catch((err) => {{
-                                                window.__mfShikiBundlePromise = null;
-                                                reject(err);
-                                            }});
-                  }});
-
-                  try {{
-                    await ensureBundle();
-                                        if (typeof window.__mfHighlightCode === 'function') {{
-                                            for (const pre of blocks) {{
-                                                const language = pre.dataset.language || 'txt';
-                                                await window.__mfHighlightCode(pre, language);
-                                                pre.dataset.shikiDone = '1';
-                                            }}
-                    }}
-                  }} catch (_) {{
-                    // Keep raw fallback rendering.
-                  }}
-                }})();
-                "#
-            );
-
-            let _ = js_sys::eval(&script);
-        });
-    }
+    Effect::new(move |_| highlight_code_blocks());
 
     view! {
         <div class="mb-4 border border-border rounded-lg overflow-hidden">
@@ -242,4 +138,31 @@ pub fn render_code_block(node: MarkdownNode) -> impl IntoView {
             </pre>
         </div>
     }
+}
+
+#[cfg(not(feature = "ssr"))]
+fn highlight_code_blocks() {
+    use wasm_bindgen::JsCast;
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    // The bundle defines window.__mfHighlightAll and runs it once when it loads.
+    if let Ok(highlight) = js_sys::Reflect::get(&window, &"__mfHighlightAll".into()) {
+        if let Ok(highlight) = highlight.dyn_into::<js_sys::Function>() {
+            let _ = highlight.call0(&window);
+            return;
+        }
+    }
+    let Some(document) = window.document() else {
+        return;
+    };
+    if document.get_element_by_id("mf-shiki").is_some() {
+        return;
+    }
+    let (Ok(script), Some(head)) = (document.create_element("script"), document.head()) else {
+        return;
+    };
+    script.set_id("mf-shiki");
+    let _ = script.set_attribute("src", "/assets/js/shiki.bundle.js");
+    let _ = head.append_child(&script);
 }

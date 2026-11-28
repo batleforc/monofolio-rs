@@ -32,14 +32,14 @@ fn timeline_icon_type(ico: &str) -> IconType {
     }
 }
 
-fn entry_title<'a>(entry: &'a HistoryEntryData, lang: Language) -> &'a str {
+fn entry_title(entry: &HistoryEntryData, lang: Language) -> &str {
     match lang {
         Language::En => entry.title_en.as_deref().unwrap_or(entry.title.as_str()),
         Language::Fr => entry.title.as_str(),
     }
 }
 
-fn entry_description<'a>(entry: &'a HistoryEntryData, lang: Language) -> &'a str {
+fn entry_description(entry: &HistoryEntryData, lang: Language) -> &str {
     match lang {
         Language::En => entry
             .description_en
@@ -62,7 +62,7 @@ pub fn Timeline(
 
     // Sort by weight descending (latest first)
     let mut entries = data.history.clone();
-    entries.sort_by(|a, b| b.weight.cmp(&a.weight));
+    entries.sort_by_key(|e| std::cmp::Reverse(e.weight));
     if let Some(limit) = limit {
         entries.truncate(limit);
     }
@@ -260,7 +260,7 @@ pub fn Timeline(
                                             }
                                                 .into_any()
                                         } else {
-                                            view! { <></> }.into_any()
+                                            ().into_any()
                                         }}
                                     </Card>
                                 </li>

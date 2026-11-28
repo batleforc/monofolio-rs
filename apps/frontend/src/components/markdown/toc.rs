@@ -33,7 +33,7 @@ pub fn extract_headings(nodes: &[MarkdownNode]) -> Vec<TocEntry> {
 #[component]
 pub fn TableOfContents(entries: Vec<TocEntry>) -> impl IntoView {
     if entries.is_empty() {
-        return view! { <></> }.into_any();
+        return ().into_any();
     }
 
     let min_level = entries.iter().map(|e| e.level).min().unwrap_or(1);

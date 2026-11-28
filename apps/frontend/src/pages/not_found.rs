@@ -91,7 +91,7 @@ pub fn NotFoundPage() -> impl IntoView {
 
     Effect::new(move |_| {
         let count = increment_not_found_counter();
-        if count > 0 && count % 5 == 0 {
+        if count > 0 && count.is_multiple_of(5) {
             show_game.set(true);
         }
     });

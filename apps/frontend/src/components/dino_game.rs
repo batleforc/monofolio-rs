@@ -276,6 +276,10 @@ pub fn DinoGame() -> impl IntoView {
             let window = web_sys::window().unwrap();
 
             // We use a Rc<RefCell<Option<Closure>>> trick so the closure can schedule itself
+            #[expect(
+                clippy::type_complexity,
+                reason = "the usual self-referencing rAF closure"
+            )]
             let raf_closure: Rc<RefCell<Option<Closure<dyn FnMut(f64)>>>> =
                 Rc::new(RefCell::new(None));
             let raf_closure_clone = raf_closure.clone();
@@ -313,7 +317,7 @@ pub fn DinoGame() -> impl IntoView {
 
                     // Spawn obstacle: every ~70-120 frames, scaled by speed
                     let spawn_interval = ((120.0 - d.speed * 4.0).max(50.0)) as u64;
-                    if d.frame_count % spawn_interval == 0 {
+                    if d.frame_count.is_multiple_of(spawn_interval) {
                         use js_sys::Math;
                         let h = 24.0 + Math::random() * 32.0;
                         let w = 14.0 + Math::random() * 18.0;

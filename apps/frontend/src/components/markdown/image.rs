@@ -36,10 +36,10 @@ pub fn render_image(node: MarkdownNode) -> impl IntoView {
                 decoding="async"
             />
             {if !alt.is_empty() {
-                view! { <figcaption class="text-xs text-muted-foreground mt-1">{alt}</figcaption> }
+                view! { <figcaption aria-hidden="true" class="text-xs text-muted-foreground mt-1">{alt}</figcaption> }
                     .into_any()
             } else {
-                view! { <></> }.into_any()
+                ().into_any()
             }}
         </figure>
     }

@@ -121,8 +121,9 @@ async fn main() -> anyhow::Result<()> {
         .with_context(|| format!("Failed to parse content database at {content_db_path}"))?;
     let rss_path = format!("{content_base_path}/rss.xml");
     let rss_feed = RssFeed(
-        std::fs::read_to_string(&rss_path)
-            .with_context(|| format!("Failed to read RSS feed at {rss_path}"))?,
+        std::fs::read(&rss_path)
+            .with_context(|| format!("Failed to read RSS feed at {rss_path}"))?
+            .into(),
     );
     let public_root = PublicRoot(std::path::PathBuf::from(format!(
         "{content_base_path}/public"
@@ -134,6 +135,9 @@ async fn main() -> anyhow::Result<()> {
     let tracking_script_src = std::env::var("TRACKING_SCRIPT_SRC").ok();
     let tracking_site_id = std::env::var("TRACKING_SITE_ID").ok();
     let content_security_policy = build_content_security_policy(tracking_script_src.as_deref());
+
+    // One shared copy: `Data` is an Arc, cloned per worker and per render.
+    let content_database = Data::new(content_database);
 
     let mut api_doc = ApiDoc::openapi();
     api_doc.info.version = env!("CARGO_PKG_VERSION").to_string();
@@ -153,7 +157,6 @@ async fn main() -> anyhow::Result<()> {
             .map(|app| {
                 app.wrap_fn(move |mut req, srv| {
                     let request_id_asc = req.extract::<RequestId>();
-                    let is_https = req.connection_info().scheme() == "https";
                     // Scalar (/api/docs) loads its UI from a CDN, so it is left out of the CSP.
                     let csp = content_security_policy
                         .clone()
@@ -161,27 +164,32 @@ async fn main() -> anyhow::Result<()> {
                     let fut = srv.call(req);
                     async move {
                         let mut res = fut.await?;
-                        let request_id: RequestId = request_id_asc.await.unwrap();
-                        let request_id_str = format!("{}", request_id);
+                        let request_id = request_id_asc.await.ok().and_then(|id| {
+                            header::HeaderValue::from_str(&id.to_string()).ok()
+                        });
                         let headers = res.headers_mut();
-                        headers.insert(
-                            header::HeaderName::from_static("x-request-id"),
-                            header::HeaderValue::from_str(request_id_str.as_str()).unwrap(),
-                        );
+                        if let Some(request_id) = request_id {
+                            headers.insert(header::HeaderName::from_static("x-request-id"), request_id);
+                        }
                         headers.insert(
                             header::HeaderName::from_static("x-api-doc-version"),
-                            header::HeaderValue::from_str(env!("CARGO_PKG_VERSION")).unwrap(),
+                            header::HeaderValue::from_static(env!("CARGO_PKG_VERSION")),
                         );
                         headers.insert(header::X_FRAME_OPTIONS, header::HeaderValue::from_static("SAMEORIGIN"));
+                        headers.insert(header::X_CONTENT_TYPE_OPTIONS, header::HeaderValue::from_static("nosniff"));
+                        headers.insert(
+                            header::REFERRER_POLICY,
+                            header::HeaderValue::from_static("strict-origin-when-cross-origin"),
+                        );
                         if let Some(csp) = csp {
                             headers.insert(header::CONTENT_SECURITY_POLICY, csp);
                         }
-                        if is_https {
-                            headers.insert(
-                                header::STRICT_TRANSPORT_SECURITY,
-                                header::HeaderValue::from_static("max-age=31536000; includeSubDomains; preload")
-                            );
-                        }
+                        // Sent unconditionally: browsers ignore HSTS received over plain HTTP, and
+                        // the scheme seen here depends on what the proxy forwards.
+                        headers.insert(
+                            header::STRICT_TRANSPORT_SECURITY,
+                            header::HeaderValue::from_static("max-age=31536000"),
+                        );
                         Ok(res)
                     }
                 })
@@ -189,7 +197,7 @@ async fn main() -> anyhow::Result<()> {
             .map(|app| app.wrap(TracingLogger::default()))
             .map(|app| app.wrap(Compress::default()))
             .app_data(Data::new(home_config.clone()))
-            .app_data(Data::new(content_database.clone()))
+            .app_data(content_database.clone())
             .app_data(Data::new(rss_feed.clone()))
             .app_data(Data::new(public_root.clone()))
             .app_data(Data::new(leptos_options.clone()))
@@ -206,7 +214,7 @@ async fn main() -> anyhow::Result<()> {
             .leptos_routes(routes.clone(), {
                 let leptos_options = leptos_options.clone();
                 let home_config = home_config.clone();
-                let content_database = content_database.clone();
+                let content_database = content_database.clone().into_inner();
                 move || {
                     use frontend::App;
                     provide_context(home_config.clone());

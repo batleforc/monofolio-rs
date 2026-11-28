@@ -160,8 +160,9 @@ pub fn NavBar() -> impl IntoView {
 
     #[cfg(not(feature = "ssr"))]
     {
+        // Fetched on the first keystroke, not on every page load.
         Effect::new(move |_| {
-            if did_init.get() {
+            if search_query.with(|q| q.trim().is_empty()) || did_init.get_untracked() {
                 return;
             }
             did_init.set(true);
@@ -267,7 +268,7 @@ pub fn NavBar() -> impl IntoView {
                         type="search"
                         prop:value=move || search_query.get()
                         on:input=move |ev| search_query.set(event_target_value(&ev))
-                        placeholder=move || search_placeholder()
+                        placeholder=search_placeholder
                         aria-label=search_placeholder
                         class="w-full rounded border border-border bg-background/70 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary"
                     />
@@ -275,7 +276,7 @@ pub fn NavBar() -> impl IntoView {
                     {move || {
                         let query = search_query.get();
                         if query.trim().is_empty() {
-                            return view! { <></> }.into_any();
+                            return ().into_any();
                         }
                         let mut all_items = search_index.get();
                         all_items.extend(static_search_entries(lang.get(), t.get()));
@@ -410,7 +411,7 @@ pub fn NavBar() -> impl IntoView {
                                 type="search"
                                 prop:value=move || search_query.get()
                                 on:input=move |ev| search_query.set(event_target_value(&ev))
-                                placeholder=move || search_placeholder()
+                                placeholder=search_placeholder
                                 aria-label=search_placeholder
                                 class="w-full rounded border border-border bg-background/70 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary"
                             />
@@ -418,7 +419,7 @@ pub fn NavBar() -> impl IntoView {
                             {move || {
                                 let query = search_query.get();
                                 if query.trim().is_empty() {
-                                    return view! { <></> }.into_any();
+                                    return ().into_any();
                                 }
                                 let mut all_items = search_index.get();
                                 all_items.extend(static_search_entries(lang.get(), t.get()));

@@ -82,7 +82,7 @@ pub fn FootnoteSection(nodes: Vec<MarkdownNode>) -> impl IntoView {
         .collect();
 
     if defs.is_empty() {
-        return view! { <></> }.into_any();
+        return ().into_any();
     }
 
     view! {
@@ -91,7 +91,7 @@ pub fn FootnoteSection(nodes: Vec<MarkdownNode>) -> impl IntoView {
                 "Notes"
             </p>
             <ol class="list-decimal list-inside space-y-1">
-                {defs.into_iter().map(|node| render_footnote_definition(node)).collect_view()}
+                {defs.into_iter().map(render_footnote_definition).collect_view()}
             </ol>
         </footer>
     }

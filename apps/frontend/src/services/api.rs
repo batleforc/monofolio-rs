@@ -47,9 +47,11 @@ where
 {
     // shortcut: JSON round-trip between the API type and its frontend mirror; costs one
     // serialisation per SSR render, fine for a few dozen entries.
-    with_context::<content::ContentDatabase, _>(|db| serde_json::to_value(build(db)).ok())
-        .flatten()
-        .and_then(|value| serde_json::from_value(value).ok())
+    with_context::<std::sync::Arc<content::ContentDatabase>, _>(|db| {
+        serde_json::to_value(build(db)).ok()
+    })
+    .flatten()
+    .and_then(|value| serde_json::from_value(value).ok())
 }
 
 /// Resource rendered on the server from `initial` and serialised into the page,

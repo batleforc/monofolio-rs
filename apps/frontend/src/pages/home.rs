@@ -349,7 +349,7 @@ pub fn HomePage() -> impl IntoView {
     #[cfg(feature = "ssr")]
     let home_config = use_context::<HomeConfig>();
     #[cfg(feature = "ssr")]
-    let content_database = use_context::<content::ContentDatabase>();
+    let content_database = use_context::<std::sync::Arc<content::ContentDatabase>>();
     let home_data = Resource::new(move || location.pathname.get(), {
         #[cfg(feature = "ssr")]
         let home_config = home_config.clone();
@@ -395,8 +395,8 @@ pub fn HomePage() -> impl IntoView {
         }
     });
 
-    let home_data_for_retry = home_data.clone();
-    let projects_data_for_retry = projects_data.clone();
+    let home_data_for_retry = home_data;
+    let projects_data_for_retry = projects_data;
     let retry = Callback::new(move |_: ()| {
         home_data_for_retry.refetch();
         projects_data_for_retry.refetch();
@@ -424,7 +424,7 @@ pub fn HomePage() -> impl IntoView {
                                 .into_any()
                         }
                         Some(None) => view! { <ErrorScreen on_retry=retry /> }.into_any(),
-                        None => view! { <></> }.into_any(),
+                        None => ().into_any(),
                     }
                 }}
             </Suspense>

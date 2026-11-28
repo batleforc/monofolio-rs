@@ -2,13 +2,9 @@ use leptos::prelude::*;
 
 use super::MarkdownNode;
 
-/// Renders raw HTML nodes.
-/// Currently shown as a warning to prevent XSS.
-/// TODO: Integrate `ammonia` crate for safe HTML sanitization.
+/// Raw HTML from markdown is never injected (XSS): comments are dropped, anything
+/// else is shown as escaped text so the author sees it was not rendered.
 pub fn render_html(node: MarkdownNode) -> impl IntoView {
-    view! {
-        <div class="mb-4 p-3 bg-accent/10 border border-accent/40 rounded text-xs text-accent">
-            {format!("[HTML content - requires sanitization]: {}", node.text)}
-        </div>
-    }
+    let text = node.text.trim();
+    (!text.is_empty() && !text.starts_with("<!--")).then(|| node.text.clone())
 }
