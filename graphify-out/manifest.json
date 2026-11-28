@@ -90,8 +90,8 @@
     "semantic_hash": ""
   },
   "apps/frontend/public/js/shiki.bundle.js": {
-    "mtime": 1795887411.5184224,
-    "seen": 1795887412.9804418,
+    "mtime": 1795888887.2260194,
+    "seen": 1795888902.6197493,
     "ast_hash": "61eab91c69afa2d31c350d9c121dfe1b",
     "semantic_hash": ""
   },
@@ -102,8 +102,8 @@
     "semantic_hash": ""
   },
   "apps/frontend/shiki.entry.js": {
-    "mtime": 1795887380.3603692,
-    "seen": 1795887412.9804883,
+    "mtime": 1795888805.7978723,
+    "seen": 1795888902.6198013,
     "ast_hash": "d632ff614b1a99b5ff5c7741aaf71716",
     "semantic_hash": ""
   },
@@ -120,9 +120,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/components/hero.rs": {
-    "mtime": 1795870493.982464,
-    "seen": 1795870718.2359037,
-    "ast_hash": "def7935eeeb21e5374b604cbd4fa28b2",
+    "mtime": 1795888585.258892,
+    "seen": 1795888722.4356601,
+    "ast_hash": "6028cc52737cedecff1c532cf0683bae",
     "semantic_hash": ""
   },
   "apps/frontend/src/components/markdown/blockquote.rs": {
@@ -198,9 +198,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/components/markdown/mod.rs": {
-    "mtime": 1795876339.2630231,
-    "seen": 1795876434.2572942,
-    "ast_hash": "8f8d294dc459a59e54b97130d0d85402",
+    "mtime": 1795888585.2599227,
+    "seen": 1795888722.4362216,
+    "ast_hash": "915c37a8123ce89341982c7bd19ae18b",
     "semantic_hash": ""
   },
   "apps/frontend/src/components/markdown/paragraph.rs": {
@@ -234,9 +234,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/components/markdown/toc.rs": {
-    "mtime": 1795857287.3369823,
-    "seen": 1795857699.622611,
-    "ast_hash": "5a2df7974e6416231362ad29cd9a4813",
+    "mtime": 1795888286.7349687,
+    "seen": 1795888346.1023376,
+    "ast_hash": "cfd8bb337f194beb2e7fea9bf41a1df8",
     "semantic_hash": ""
   },
   "apps/frontend/src/components/mod.rs": {
@@ -246,9 +246,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/components/navbar.rs": {
-    "mtime": 1795870493.9828694,
-    "seen": 1795870718.2367308,
-    "ast_hash": "e0b1da08ccfeacb0fb09e36fb4509faf",
+    "mtime": 1795888585.2583702,
+    "seen": 1795888722.4365187,
+    "ast_hash": "54782b839939d26657c50819a3ec8ce4",
     "semantic_hash": ""
   },
   "apps/frontend/src/components/state.rs": {
@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/components/ui.rs": {
-    "mtime": 1795882692.2082913,
-    "seen": 1795883154.9948983,
-    "ast_hash": "583075710ec108b91895eaf2661c85a8",
+    "mtime": 1795888885.6335304,
+    "seen": 1795888902.6217518,
+    "ast_hash": "da70666679c1b4d9cd498ee4f946d8fd",
     "semantic_hash": ""
   },
   "apps/frontend/src/date_utils.rs": {
@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/i18n/translations.rs": {
-    "mtime": 1795883303.751733,
-    "seen": 1795883383.4973423,
-    "ast_hash": "ff746eec413fed60edbf9401c316dd87",
+    "mtime": 1795888286.7355316,
+    "seen": 1795888346.102681,
+    "ast_hash": "8a2dd6da6ac823cd9eebcb0dd6ff9a2c",
     "semantic_hash": ""
   },
   "apps/frontend/src/lib.rs": {
@@ -294,33 +294,33 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/main.rs": {
-    "mtime": 1795882561.6563163,
-    "seen": 1795883154.9950151,
-    "ast_hash": "1c195e9ea8369cca235ea7a5f02b7452",
+    "mtime": 1795887738.7674696,
+    "seen": 1795887872.1732616,
+    "ast_hash": "b299b172bad4504b5bcddedfb43042f4",
     "semantic_hash": ""
   },
   "apps/frontend/src/pages/about.rs": {
-    "mtime": 1795870493.9825947,
-    "seen": 1795870718.2370286,
-    "ast_hash": "1a64a525b6cd2fe11d835de45113936e",
+    "mtime": 1795888595.9337232,
+    "seen": 1795888722.4369175,
+    "ast_hash": "76d161f7fbdb620065cdb46e1b5532d7",
     "semantic_hash": ""
   },
   "apps/frontend/src/pages/blog.rs": {
-    "mtime": 1795868860.1360185,
-    "seen": 1795869291.9197116,
-    "ast_hash": "2e1485ec37dd792260786360dc0f37f0",
+    "mtime": 1795888590.0102875,
+    "seen": 1795888722.4369204,
+    "ast_hash": "d0d48a11fd0eaae13383aaf2207d6060",
     "semantic_hash": ""
   },
   "apps/frontend/src/pages/contact.rs": {
-    "mtime": 1795870287.982391,
-    "seen": 1795870718.2370682,
-    "ast_hash": "700645ac25a0d5f74aa85736c9810ef7",
+    "mtime": 1795888585.2598467,
+    "seen": 1795888722.4369223,
+    "ast_hash": "22dbafd5947838dd6308f7a1e2be91dc",
     "semantic_hash": ""
   },
   "apps/frontend/src/pages/content.rs": {
-    "mtime": 1795882915.362438,
-    "seen": 1795883154.9951656,
-    "ast_hash": "00a9673236a2f12ad302263101982475",
+    "mtime": 1795888885.6357722,
+    "seen": 1795888902.622143,
+    "ast_hash": "d9ae76452e6ee44776cae47a02680f4d",
     "semantic_hash": ""
   },
   "apps/frontend/src/pages/docs.rs": {
@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/pages/home.rs": {
-    "mtime": 1795883051.5028448,
-    "seen": 1795883154.9952114,
-    "ast_hash": "c77d4b3a77b50d81ca6e968d190d94ff",
+    "mtime": 1795888590.0104442,
+    "seen": 1795888722.4369702,
+    "ast_hash": "7c90d36c03cb49cd807c27adf074bd15",
     "semantic_hash": ""
   },
   "apps/frontend/src/pages/mod.rs": {
@@ -348,9 +348,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/pages/projects.rs": {
-    "mtime": 1795885696.0953388,
-    "seen": 1795885839.637013,
-    "ast_hash": "ea01ba892cc20a1c6e08109cc28e65a8",
+    "mtime": 1795888677.1763754,
+    "seen": 1795888722.4370558,
+    "ast_hash": "f811bbbd8e7134eb0f6c930b20d0fb52",
     "semantic_hash": ""
   },
   "apps/frontend/src/pages/teapot.rs": {
@@ -360,9 +360,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/pages/technologies.rs": {
-    "mtime": 1795870085.7605357,
-    "seen": 1795870718.2373207,
-    "ast_hash": "7cbe5a594d48e6914eb7f794aa62f48f",
+    "mtime": 1795888590.0106437,
+    "seen": 1795888722.4370966,
+    "ast_hash": "e28b50eceab65700c34a27bd1bd56682",
     "semantic_hash": ""
   },
   "apps/frontend/src/seo.rs": {
@@ -444,15 +444,15 @@
     "semantic_hash": ""
   },
   "libs/api/src/nav.rs": {
-    "mtime": 1795882561.6535861,
-    "seen": 1795883154.996067,
-    "ast_hash": "af44b023e98517bd9616d17ced771509",
+    "mtime": 1795887738.7656553,
+    "seen": 1795887872.1749363,
+    "ast_hash": "7acb9af55c21f7548216240533152e5f",
     "semantic_hash": ""
   },
   "libs/api/src/page.rs": {
-    "mtime": 1795882561.6508079,
-    "seen": 1795883154.9960682,
-    "ast_hash": "b61a0f3ced04d02d8d8c46b7e138273c",
+    "mtime": 1795887738.761154,
+    "seen": 1795887872.174938,
+    "ast_hash": "cf2de790b8541181f5711addc000ff66",
     "semantic_hash": ""
   },
   "libs/api/src/public.rs": {
@@ -504,9 +504,9 @@
     "semantic_hash": ""
   },
   "libs/content/src/database/build.rs": {
-    "mtime": 1795882556.6242115,
-    "seen": 1795883154.9963934,
-    "ast_hash": "283ef8a7082089a1c49b170ff7757b83",
+    "mtime": 1795887738.7429757,
+    "seen": 1795887872.1753252,
+    "ast_hash": "e14299ba133c89fbd2a810e435682e30",
     "semantic_hash": ""
   },
   "libs/content/src/database/bundle.rs": {
@@ -534,9 +534,9 @@
     "semantic_hash": ""
   },
   "libs/content/src/database/tests.rs": {
-    "mtime": 1795882575.5536222,
-    "seen": 1795883154.9965432,
-    "ast_hash": "f31728f61642e82e497aa0f4cb7f8268",
+    "mtime": 1795887753.1451285,
+    "seen": 1795887872.1754882,
+    "ast_hash": "b5fee39596e68eb6e133e40f3133aa20",
     "semantic_hash": ""
   },
   "libs/content/src/database/types.rs": {
@@ -552,9 +552,9 @@
     "semantic_hash": ""
   },
   "libs/content/src/markdown.rs": {
-    "mtime": 1795882556.624113,
-    "seen": 1795883154.9966116,
-    "ast_hash": "241bf9f64ca83d9d423965cfe5a14906",
+    "mtime": 1795887738.7428222,
+    "seen": 1795887872.1755722,
+    "ast_hash": "d6c120232bbe2b6c9e769fb83e6a603d",
     "semantic_hash": ""
   },
   "libs/content/src/post.rs": {
@@ -684,9 +684,9 @@
     "semantic_hash": ""
   },
   "contents/docs/Project/WeeboGitops/index.md": {
-    "mtime": 1795882890.5191286,
-    "seen": 1795883154.9972434,
-    "ast_hash": "007ec558ba9d25ac8507f207f86c8cb3",
+    "mtime": 1795888021.4919448,
+    "seen": 1795888064.4450877,
+    "ast_hash": "d87023cc742b8f61e0e0544b9e758ee2",
     "semantic_hash": ""
   },
   "contents/docs/Project/WeeboGitops/vpn/dns.md": {
@@ -1236,9 +1236,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/components/footer.rs": {
-    "mtime": 1795806310.5530548,
-    "seen": 1795806573.4751396,
-    "ast_hash": "2edee3df2c97028ff7b7ce63028fd393",
+    "mtime": 1795888585.2587113,
+    "seen": 1795888722.435659,
+    "ast_hash": "0dc393714dc78c23556b1f43e9b6281d",
     "semantic_hash": ""
   },
   ".tasks/deps.yaml": {
@@ -1338,9 +1338,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/components/doc_tree.rs": {
-    "mtime": 1795878173.9354415,
-    "seen": 1795878269.7279754,
-    "ast_hash": "9af86c8d9d509e507a3a03107bdb9c59",
+    "mtime": 1795888585.2590556,
+    "seen": 1795888722.435658,
+    "ast_hash": "efc1e12001247ab8fa276a6bba3ff5ac",
     "semantic_hash": ""
   },
   "apps/frontend/src/media.rs": {
@@ -1362,15 +1362,15 @@
     "semantic_hash": ""
   },
   "libs/model/src/api.rs": {
-    "mtime": 1795883303.7518692,
-    "seen": 1795883383.4996943,
-    "ast_hash": "93cb0a208d617214c38f0fdbfb18f855",
+    "mtime": 1795887738.755068,
+    "seen": 1795887872.1756492,
+    "ast_hash": "907cd4648a12ca555e1a22eee64fca3e",
     "semantic_hash": ""
   },
   "libs/model/src/database.rs": {
-    "mtime": 1795882556.6237776,
-    "seen": 1795883154.9966803,
-    "ast_hash": "151d87beac0cc0da11d15d7e15d7942d",
+    "mtime": 1795887738.7425652,
+    "seen": 1795887872.1756513,
+    "ast_hash": "89f521c80032f267471ea9125de99e38",
     "semantic_hash": ""
   },
   "libs/model/src/home.rs": {
@@ -1380,9 +1380,9 @@
     "semantic_hash": ""
   },
   "libs/model/src/lib.rs": {
-    "mtime": 1795882556.6007483,
-    "seen": 1795883154.9967148,
-    "ast_hash": "a6d32f86283314bf381c3b4e29371d32",
+    "mtime": 1795887738.7426863,
+    "seen": 1795887872.175695,
+    "ast_hash": "479c96a7be9726c21e9b99e3e6c6190a",
     "semantic_hash": ""
   },
   "libs/model/src/markdown.rs": {
@@ -1434,9 +1434,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/components/quest.rs": {
-    "mtime": 1795885696.094087,
-    "seen": 1795885839.6362004,
-    "ast_hash": "c9663b1cc7c92b3da05d3d0c2a2c6aab",
+    "mtime": 1795888677.1767516,
+    "seen": 1795888722.436523,
+    "ast_hash": "9149ce8acd496f57240101895edd6166",
     "semantic_hash": ""
   },
   "contents/docs/Project/WeeboGitops/git/index.md": {
