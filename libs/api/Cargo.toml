@@ -15,3 +15,6 @@ thiserror = { workspace = true }
 tracing = { workspace = true }
 yaml_serde = { workspace = true }
 model = { path = "../model", features = ["openapi"] }
+
+[lints]
+workspace = true

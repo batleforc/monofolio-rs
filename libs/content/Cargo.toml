@@ -28,3 +28,6 @@ tracing = { workspace = true }
 [features]
 default = []
 dev-tools = ["dep:notify"]
+
+[lints]
+workspace = true

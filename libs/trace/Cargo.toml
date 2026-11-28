@@ -16,3 +16,6 @@ tracing-opentelemetry = { workspace = true, optional = true }
 default = []
 metrics = []
 otel = ["dep:tracing-opentelemetry"]
+
+[lints]
+workspace = true
