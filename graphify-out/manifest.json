@@ -504,9 +504,9 @@
     "semantic_hash": ""
   },
   "libs/content/src/database/build.rs": {
-    "mtime": 1795857041.0478215,
-    "seen": 1795857699.6234837,
-    "ast_hash": "21d4d2baa405d170fa34890c49410930",
+    "mtime": 1795871887.9249706,
+    "seen": 1795872194.6036499,
+    "ast_hash": "2612034c06bd2514e98fb2ef89a3a030",
     "semantic_hash": ""
   },
   "libs/content/src/database/bundle.rs": {
@@ -1374,15 +1374,15 @@
     "semantic_hash": ""
   },
   "libs/model/src/api.rs": {
-    "mtime": 1795867933.6738899,
-    "seen": 1795869291.9202373,
-    "ast_hash": "9d7b8e80e13be7f7fc71bbf2fc606523",
+    "mtime": 1795871887.915014,
+    "seen": 1795872194.6040392,
+    "ast_hash": "cb2d8b19de165060e86a0d30863fbf4d",
     "semantic_hash": ""
   },
   "libs/model/src/database.rs": {
-    "mtime": 1795867790.6752145,
-    "seen": 1795869291.920238,
-    "ast_hash": "c73868b90c82affbac5935180f44f362",
+    "mtime": 1795871887.914748,
+    "seen": 1795872194.6040428,
+    "ast_hash": "8e0e93d17b5060cce1f3c6269b94f51e",
     "semantic_hash": ""
   },
   "libs/model/src/home.rs": {
