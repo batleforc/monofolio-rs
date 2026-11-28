@@ -86,6 +86,29 @@ mod tests {
     }
 
     #[actix_web::test]
+    async fn file_inside_root_is_served() {
+        let root = unique_temp_dir();
+        std::fs::create_dir_all(root.join("minia")).unwrap();
+        std::fs::write(root.join("minia/a.txt"), "hello").unwrap();
+
+        let app = test::init_service(
+            App::new()
+                .app_data(Data::new(PublicRoot(root.clone())))
+                .service(public_scope()),
+        )
+        .await;
+
+        let req = test::TestRequest::get()
+            .uri("/public/./minia/a.txt")
+            .to_request();
+        let resp = test::call_service(&app, req).await;
+        assert_eq!(resp.status(), StatusCode::OK);
+        assert_eq!(test::read_body(resp).await, "hello");
+
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[actix_web::test]
     async fn directory_target_returns_404() {
         let root = unique_temp_dir();
         std::fs::create_dir_all(root.join("docs")).unwrap();

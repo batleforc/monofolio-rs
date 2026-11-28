@@ -7,6 +7,15 @@ includes:
   security:
     taskfile: .tasks/security.yaml
     flatten: true
+  coverage:
+    taskfile: .tasks/coverage.yaml
+    flatten: true
+  e2e:
+    taskfile: .tasks/e2e.yaml
+    flatten: true
+  perf:
+    taskfile: .tasks/perf.yaml
+    flatten: true
 
 tasks:
   init:

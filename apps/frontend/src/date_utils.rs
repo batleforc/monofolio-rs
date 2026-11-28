@@ -62,3 +62,34 @@ pub fn format_display_date(raw: &str, lang: Language) -> String {
         Language::En => format!("{} {}, {}", month_name, day_num, year),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn formats_per_language() {
+        assert_eq!(
+            format_display_date("2024-03-07T10:00:00Z", Language::Fr),
+            "7 mars 2024"
+        );
+        assert_eq!(
+            format_display_date("2024-03-07", Language::En),
+            "March 7, 2024"
+        );
+    }
+
+    #[test]
+    fn returns_input_when_not_a_date() {
+        assert_eq!(format_display_date("  ", Language::Fr), "");
+        assert_eq!(format_display_date("2024-03", Language::Fr), "2024-03");
+        assert_eq!(
+            format_display_date("2024-13-01", Language::En),
+            "2024-13-01"
+        );
+        assert_eq!(
+            format_display_date("2024-01-xx", Language::En),
+            "2024-01-xx"
+        );
+    }
+}

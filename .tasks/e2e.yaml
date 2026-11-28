@@ -1,0 +1,12 @@
+version: "3"
+
+tasks:
+  e2e:install:
+    desc: "Download the Chromium build Playwright drives (once per Playwright version)"
+    cmds:
+      - pnpm exec playwright install chromium
+
+  e2e:
+    desc: "Browser tests against a running server (E2E_URL, default http://localhost:3000): pages, SEO tags, axe WCAG 2.1 AA, 404, language, headers"
+    cmds:
+      - pnpm exec playwright test {{.CLI_ARGS}}

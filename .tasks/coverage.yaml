@@ -1,0 +1,34 @@
+# Shape from weebo-testing (batlehub .tasks/coverage.yaml).
+version: "3"
+
+vars:
+  # Outside the gate, each for a reason:
+  #   src/main.rs, src/bin/            process wiring (server start, CLI argument parsing)
+  #   frontend components/, pages/,
+  #   lib.rs                           Leptos views: covered in a real browser by `task e2e`
+  #   frontend services/               HTTP client calls, only meaningful against a live server
+  #   libs/trace/                      tracing/OTLP exporter setup
+  COVERAGE_EXCLUDE: 'src/main\.rs|src/bin/|apps/frontend/src/(components|pages|services)/|apps/frontend/src/lib\.rs|libs/trace/'
+
+tasks:
+  # Collection lives here once, so `coverage` and `coverage-check` cannot drift.
+  # Same two runs as `task test`: the frontend is built with its SSR features only.
+  cov:collect:
+    internal: true
+    cmds:
+      - cargo llvm-cov clean --workspace
+      - cargo llvm-cov --no-report --workspace --exclude frontend
+      - cargo llvm-cov --no-report --package frontend --no-default-features --features ssr
+
+  coverage:
+    desc: "HTML (coverage/html) and lcov (lcov.info) coverage reports"
+    cmds:
+      - task: cov:collect
+      - cargo llvm-cov report --html --output-dir coverage/html --ignore-filename-regex '{{.COVERAGE_EXCLUDE}}'
+      - cargo llvm-cov report --lcov --output-path lcov.info --ignore-filename-regex '{{.COVERAGE_EXCLUDE}}'
+
+  coverage-check:
+    desc: "Fail if line coverage is below 80 %"
+    cmds:
+      - task: cov:collect
+      - cargo llvm-cov report --fail-under-lines 80 --ignore-filename-regex '{{.COVERAGE_EXCLUDE}}'

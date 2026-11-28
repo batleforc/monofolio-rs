@@ -210,3 +210,7 @@ graphify-out/cache/
 
 # Impeccable design artifacts (mocks, review captures, surface briefs)
 .impeccable/
+lcov.info
+perf/results
+playwright-report
+test-results
