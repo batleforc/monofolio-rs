@@ -2,6 +2,17 @@
 
 lockfile_version = 2
 
+[[tools.cargo-binstall]]
+version = "1.28.0"
+backend = "aqua:cargo-bins/cargo-binstall"
+specifiers = ["latest"]
+
+[tools.cargo-binstall."platforms.linux-x64"]
+checksum = "sha256:6de9f8fef45a831a7a31e8829e8d73479a67cb6007964ac0b2aa651eebb1eefd"
+url = "https://github.com/cargo-bins/cargo-binstall/releases/download/v1.28.0/cargo-binstall-x86_64-unknown-linux-gnu.tgz"
+url_api = "https://api.github.com/repos/cargo-bins/cargo-binstall/releases/assets/776036306"
+provenance = "github-attestations"
+
 [[tools."cargo:cargo-audit"]]
 version = "0.23.0"
 backend = "cargo:cargo-audit"

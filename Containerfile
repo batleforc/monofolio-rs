@@ -145,7 +145,9 @@ RUN ./target/release/content-build \
 # =============================================================================
 # Stage 5 - runtime: minimal image with only what the server needs at runtime
 # =============================================================================
-FROM gcr.io/distroless/cc-debian12:nonroot@sha256:bd2899c12b335c827750ccf2359879eab09c09b206023dcebea408947d54127c
+# Debian 13 runtime: the Debian 12 image still ships a libssl3 with a fixable HIGH
+# CVE. The binary links against bookworm's older glibc, which a newer one runs.
+FROM gcr.io/distroless/cc-debian13:nonroot@sha256:29ee70762214fe8190cea04ef1c0a84a8365879e047ce8f911ae5a5ab2355fa2
 WORKDIR /app
 
 # SSR server binary
