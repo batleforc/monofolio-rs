@@ -207,3 +207,6 @@ graphify-out/cache/
 
 # Task cache and deps snapshots
 .task/
+
+# Impeccable design artifacts (mocks, review captures, surface briefs)
+.impeccable/
