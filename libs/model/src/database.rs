@@ -45,6 +45,14 @@ pub struct BlogTimelineEntry {
     pub draft: bool,
 }
 
+/// Named link declared in front matter (`links:`), e.g. a technology's official site.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ContentLink {
+    pub name: String,
+    pub url: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ContentEntry {
     pub title: String,
@@ -65,6 +73,8 @@ pub struct ContentEntry {
     pub stack: Option<StackMeta>,
     #[serde(default)]
     pub quest: Option<QuestMeta>,
+    #[serde(default)]
+    pub links: Vec<ContentLink>,
 }
 
 impl ContentEntry {

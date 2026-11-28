@@ -379,6 +379,7 @@ mod tests {
                 ContentEntry {
                     stack: None,
                     quest: None,
+                    links: vec![],
                     title: "My Project".to_string(),
                     description: "A cool project".to_string(),
                     handle: "project/my-project".to_string(),
@@ -409,6 +410,7 @@ mod tests {
                 ContentEntry {
                     stack: None,
                     quest: None,
+                    links: vec![],
                     title: "My Blog Post".to_string(),
                     description: "".to_string(),
                     handle: "blogs/first".to_string(),
@@ -440,6 +442,7 @@ mod tests {
                 ContentEntry {
                     stack: None,
                     quest: None,
+                    links: vec![],
                     title: "Docs Index".to_string(),
                     description: "".to_string(),
                     handle: "docs".to_string(),
@@ -470,6 +473,7 @@ mod tests {
                 ContentEntry {
                     stack: None,
                     quest: None,
+                    links: vec![],
                     title: "A Page".to_string(),
                     description: "".to_string(),
                     handle: "docs/a-page".to_string(),
@@ -500,6 +504,7 @@ mod tests {
                 ContentEntry {
                     stack: None,
                     quest: None,
+                    links: vec![],
                     title: "Sub Page".to_string(),
                     description: "".to_string(),
                     handle: "docs/sub-folder/sub-page".to_string(),

@@ -215,6 +215,32 @@ fn current_year_utc() -> i32 {
     }
 }
 
+/// Front matter `links:` (official site, repository…), shown under the page description.
+#[component]
+fn PageLinks(links: Vec<model::ContentLink>) -> impl IntoView {
+    let t = use_translations();
+    view! {
+        <nav aria-label=move || t.get().links_label class="mt-5">
+            <ul class="flex flex-wrap gap-2">
+                {links
+                    .into_iter()
+                    // Only web links: a front matter value never becomes a `javascript:` href.
+                    .filter(|l| l.url.starts_with("https://") || l.url.starts_with("http://"))
+                    .map(|l| view! {
+                        <li>
+                            <a href=l.url class="inline-flex items-center gap-1.5 min-h-11 px-3 rounded border border-primary/70 font-mono text-sm text-primary hover:bg-primary/10">
+                                {l.name}
+                                <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2h7v7M12 2L3 11" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+                                <span class="sr-only">{move || t.get().projects_external}</span>
+                            </a>
+                        </li>
+                    })
+                    .collect_view()}
+            </ul>
+        </nav>
+    }
+}
+
 /// `quest.redirect` is an absolute URL or a site path.
 fn quest_redirect_url(target: &str) -> String {
     if target.starts_with("http://") || target.starts_with("https://") {
@@ -281,7 +307,7 @@ pub fn ContentHandlePage() -> impl IntoView {
 
     view! {
         <section class=move || if on_docs() { "min-h-[calc(100svh-3.5rem)]" } else { "min-h-[calc(100svh-3.5rem)] cyber-grid-bg" }>
-            <div class=move || if on_docs() { "" } else { "max-w-[96rem] mx-auto px-5 py-16" }>
+            <div class=move || if on_docs() { "" } else { "w-full mx-auto px-5 sm:px-8 2xl:px-16 py-16" }>
                 <Suspense fallback=move || {
                     view! {
                         <Card class="p-5">
@@ -322,6 +348,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                         content,
                                         minia,
                                         quest,
+                                        links,
                                     } = page;
                                     // Client-side navigation skips the server redirect.
                                     #[cfg(not(feature = "ssr"))]
@@ -499,7 +526,8 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                             </div>
                                                         </div>
                                                         {(!description.trim().is_empty())
-                                                            .then(|| view! { <p class="mt-5 max-w-[68ch] text-lg text-foreground/90">{description.clone()}</p> })}
+                                                            .then(|| view! { <p class="mt-5 max-w-[120ch] text-lg text-foreground/90">{description.clone()}</p> })}
+                                                        {(!links.is_empty()).then(|| view! { <PageLinks links=links.clone() /> })}
                                                         {stack_node.map(|node| view! { <StackStrip node=node titles=titles_signal /> })}
                                                         {quest.clone().filter(|q| q.kind.is_some()).map(|q| view! {
                                                             <QuestPanel handle=handle.clone() quest=q />

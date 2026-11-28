@@ -60,6 +60,7 @@ mod tests {
             entries: vec![ContentEntry {
                 stack: None,
                 quest: None,
+                links: vec![],
                 title: "Doc page".to_string(),
                 description: "A page".to_string(),
                 handle: "docs/guide/getting-started".to_string(),

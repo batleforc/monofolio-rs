@@ -192,7 +192,7 @@ fn quest_parent_is_normalized_to_a_handle() {
     fs::create_dir_all(root.join("docs/Project/WeeboGitops/git")).expect("create dirs");
     fs::write(
         root.join("docs/Project/WeeboGitops/git/index.md"),
-        "---\ntitle: Git\ndate: 2025-01-01T00:00:00Z\nspec:\n  project: true\nquest:\n  kind: side\n  parent: docs/Project/WeeboGitops\n  status: done\n---\nBody",
+        "---\ntitle: Git\ndate: 2025-01-01T00:00:00Z\nspec:\n  project: true\nlinks:\n  - name: Forgejo\n    url: https://forgejo.org\nquest:\n  kind: side\n  parent: docs/Project/WeeboGitops\n  status: done\n---\nBody",
     )
     .expect("write");
 
@@ -201,6 +201,7 @@ fn quest_parent_is_normalized_to_a_handle() {
     assert_eq!(quest.kind, Some(model::QuestKind::Side));
     assert_eq!(quest.status, Some(model::QuestStatus::Done));
     assert_eq!(quest.parent.as_deref(), Some("docs/project/weebogitops"));
+    assert_eq!(database.entries[0].links[0].url, "https://forgejo.org");
     fs::remove_dir_all(root).expect("cleanup");
 }
 
@@ -611,6 +612,7 @@ fn rewrites_mermaid_codeblocks_to_svg_images() {
         entries: vec![ContentEntry {
             stack: None,
             quest: None,
+            links: vec![],
             title: "Docs".to_string(),
             description: String::new(),
             handle: "docs/test".to_string(),

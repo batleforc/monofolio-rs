@@ -41,12 +41,8 @@ fn default_release_true() -> bool {
     true
 }
 
-/// Generic named link declared in front-matter.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
-pub struct MarkdownLink {
-    pub name: String,
-    pub url: String,
-}
+/// Generic named link declared in front-matter (shared with the database entry).
+pub use model::ContentLink as MarkdownLink;
 
 /// Front-matter extracted from a markdown file.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]

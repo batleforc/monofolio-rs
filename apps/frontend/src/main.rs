@@ -307,6 +307,7 @@ mod tests {
             entries: vec![ContentEntry {
                 stack: None,
                 quest: None,
+                links: vec![],
                 title: "Post".to_string(),
                 description: String::new(),
                 handle: "blogs/test".to_string(),

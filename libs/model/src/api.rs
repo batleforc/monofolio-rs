@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    BlogTimelineEntry, ContentDatabase, ContentEntry, HistoryEntry, HomeConfig, MarkdownContent,
+    BlogTimelineEntry, ContentDatabase, ContentEntry, ContentLink, HistoryEntry, HomeConfig, MarkdownContent,
     QuestMeta, SocialLink, StackLayer,
 };
 
@@ -293,6 +293,8 @@ pub struct PageResponse {
     pub content: MarkdownContent,
     #[serde(default)]
     pub quest: Option<QuestMeta>,
+    #[serde(default)]
+    pub links: Vec<ContentLink>,
 }
 
 impl From<&ContentEntry> for PageResponse {
@@ -314,6 +316,7 @@ impl From<&ContentEntry> for PageResponse {
             minia: entry.minia.clone(),
             content: entry.content.clone(),
             quest: entry.quest.clone(),
+            links: entry.links.clone(),
         }
     }
 }
