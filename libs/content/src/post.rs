@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::markdown::{parse_markdown_document, FrontmatterError, MarkdownContent, MarkdownMeta};
+use crate::markdown::{FrontmatterError, MarkdownContent, MarkdownMeta, parse_markdown_document};
 
 /// Metadata for a blog post or project page.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

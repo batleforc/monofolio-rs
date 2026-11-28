@@ -1,4 +1,4 @@
-use super::{write_file_atomically, ContentDatabase, ContentDatabaseError, ContentOutputBundle};
+use super::{ContentDatabase, ContentDatabaseError, ContentOutputBundle, write_file_atomically};
 use crate::SITE_URL;
 pub use model::escape_xml;
 

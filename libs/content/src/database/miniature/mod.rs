@@ -16,8 +16,8 @@ use takumi::{
 };
 
 use crate::{
-    database::{media_reference_to_relative_path, public_minia_url},
     ContentDatabase, ContentDatabaseError, ContentEntry, ContentOutputBundle, HomeConfig,
+    database::{media_reference_to_relative_path, public_minia_url},
 };
 
 const INTER_FONT: &[u8] = include_bytes!("../../../assets/fonts/Inter-Variable.ttf");

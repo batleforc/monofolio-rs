@@ -5,7 +5,7 @@ use tw_merge::IntoTailwindClass;
 
 use crate::components::ui::{ButtonClass, ButtonSize, ButtonVariant};
 use crate::components::ui::{Card, PageTitle, SectionInner};
-use crate::i18n::{use_language, use_translations, Language};
+use crate::i18n::{Language, use_language, use_translations};
 use crate::seo::StaticPageSeo;
 use crate::services::api;
 

@@ -4,7 +4,7 @@ use leptos::prelude::*;
 use web_sys::js_sys;
 
 use crate::components::ui::{Card, PageTitle, SectionInner, TagBadge};
-use crate::i18n::{use_translations, Translations};
+use crate::i18n::{Translations, use_translations};
 use crate::seo::StaticPageSeo;
 use crate::services::api;
 use model::api::TechnologyMindmapNode;

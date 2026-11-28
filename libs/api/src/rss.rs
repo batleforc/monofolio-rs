@@ -1,4 +1,4 @@
-use actix_web::{get, web::Data, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, web::Data};
 use tracing::{info, instrument};
 
 use crate::store::ContentStore;
@@ -23,7 +23,7 @@ pub async fn get_rss(store: Data<ContentStore>) -> impl Responder {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use actix_web::{test, App};
+    use actix_web::{App, test};
 
     #[actix_web::test]
     async fn get_rss_returns_xml_content_type() {

@@ -1,5 +1,5 @@
 use crate::store::ContentStore;
-use actix_web::{get, web::Data, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, web::Data};
 pub use model::api::{ApiErrorResponse, PageResponse};
 use model::{ContentDatabase, ContentEntry};
 use tracing::{info, instrument};
@@ -51,7 +51,7 @@ pub async fn get_page(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use actix_web::{test as actix_test, App};
+    use actix_web::{App, test as actix_test};
     use model::{ContentDatabase, ContentDates, ContentEntry, ContentKind, MarkdownContent};
 
     fn sample_database() -> ContentDatabase {

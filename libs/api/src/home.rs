@@ -1,5 +1,5 @@
 use crate::store::ContentStore;
-use actix_web::{get, web::Data, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, web::Data};
 pub use model::api::{HistoryEntryResponse, HomeResponse, SocialLinkResponse};
 use tracing::{info, instrument};
 
@@ -22,7 +22,7 @@ pub async fn get_home(store: Data<ContentStore>) -> impl Responder {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use actix_web::{test, App};
+    use actix_web::{App, test};
 
     fn sample_config() -> model::HomeConfig {
         model::HomeConfig {

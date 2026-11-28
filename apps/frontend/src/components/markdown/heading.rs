@@ -1,6 +1,6 @@
 use leptos::prelude::*;
 
-use super::{extract_text, heading_anchor_id, render_children, slugify, MarkdownNode};
+use super::{MarkdownNode, extract_text, heading_anchor_id, render_children, slugify};
 
 pub fn render_heading(node: MarkdownNode) -> impl IntoView {
     let level = node

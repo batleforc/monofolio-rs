@@ -238,8 +238,7 @@ pub static FR: Translations = Translations {
     nav_technologies: "Carte techno",
     hero_greeting: "Bonjour 👋",
     hero_cta: "Voir mes projets",
-    hero_pitch:
-        "Dev et Ops : je conçois, code et déploie, du back au front jusqu'à Kubernetes en GitOps.",
+    hero_pitch: "Dev et Ops : je conçois, code et déploie, du back au front jusqu'à Kubernetes en GitOps.",
     about_title: "À propos de moi",
     timeline_title: "Mon Parcours",
     timeline_see_all: "Tout le parcours",
@@ -376,8 +375,7 @@ pub static FR: Translations = Translations {
     tech_empty_label: "Aucune technologie ne correspond à la recherche.",
     tech_loading_label: "Chargement de la carte techno...",
     tech_count_label: "technologies visibles",
-    tech_subtitle:
-        "Vue d'ensemble des technologies documentees, avec niveau de maturite et acces direct vers leur doc.",
+    tech_subtitle: "Vue d'ensemble des technologies documentees, avec niveau de maturite et acces direct vers leur doc.",
     tech_filter_by: "Filtrer par",
     tech_maturity_expert: "Expert",
     tech_maturity_advanced: "Avance",
@@ -569,8 +567,7 @@ pub static EN: Translations = Translations {
     tech_empty_label: "No technology matches the current search.",
     tech_loading_label: "Loading tech map...",
     tech_count_label: "visible technologies",
-    tech_subtitle:
-        "Overview of documented technologies, with maturity level and direct links to their docs.",
+    tech_subtitle: "Overview of documented technologies, with maturity level and direct links to their docs.",
     tech_filter_by: "Filter by",
     tech_maturity_expert: "Expert",
     tech_maturity_advanced: "Advanced",

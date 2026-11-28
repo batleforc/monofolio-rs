@@ -28,7 +28,7 @@ use code::render_inline_code;
 use code_block::render_code_block;
 use container::render_container;
 use emphasis::render_emphasis;
-use footnote::{render_footnote_reference, FootnoteSection};
+use footnote::{FootnoteSection, render_footnote_reference};
 use heading::render_heading;
 use html::render_html;
 use image::render_image;
@@ -39,7 +39,7 @@ use rule::render_rule;
 use strong::render_strong;
 use table::render_table;
 use text::render_text;
-use toc::{extract_headings, TableOfContents};
+use toc::{TableOfContents, extract_headings};
 
 use crate::components::ui::ProseContent;
 

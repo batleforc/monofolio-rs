@@ -1,5 +1,5 @@
-use icons::common::icon_registry_getter::get_icon_elements;
 use icons::common::IconType;
+use icons::common::icon_registry_getter::get_icon_elements;
 use icons::leptos::SvgIcon;
 use leptos::prelude::*;
 

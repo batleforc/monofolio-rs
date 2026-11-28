@@ -8,7 +8,7 @@ use crate::components::timeline::Timeline;
 use crate::components::ui::{
     ButtonClass, ButtonSize, ButtonVariant, Card, PageTitle, SectionInner, SectionTitle,
 };
-use crate::i18n::{use_language, use_translations, Language};
+use crate::i18n::{Language, use_language, use_translations};
 use crate::pages::home::{HomeResponse, SocialLinkResponse};
 use crate::seo::StaticPageSeo;
 use crate::services::api;

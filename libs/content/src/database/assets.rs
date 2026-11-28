@@ -2,19 +2,19 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-use image::codecs::jpeg::JpegEncoder;
 use image::ImageReader;
+use image::codecs::jpeg::JpegEncoder;
 use mermaid_rs_renderer::{
-    render_with_options as render_mermaid_svg, LayoutConfig, RenderOptions, Theme,
+    LayoutConfig, RenderOptions, Theme, render_with_options as render_mermaid_svg,
 };
 use sha2::{Digest, Sha256};
 
-use crate::markdown::{node_text, MarkdownNode};
+use crate::markdown::{MarkdownNode, node_text};
 
 use super::{
-    copy_file_to_bundle, media_reference_to_relative_path, public_media_url, public_mermaid_url,
-    safe_relative_path, write_file_atomically, ContentDatabase, ContentDatabaseError,
-    ContentOutputBundle,
+    ContentDatabase, ContentDatabaseError, ContentOutputBundle, copy_file_to_bundle,
+    media_reference_to_relative_path, public_media_url, public_mermaid_url, safe_relative_path,
+    write_file_atomically,
 };
 
 /// First 16 hex chars of the SHA-256 of `parts`, for stable generated file names.
@@ -37,16 +37,16 @@ fn rewrite_media_urls_in_nodes(
     bundle_media_root: &Path,
 ) -> Result<(), ContentDatabaseError> {
     for node in nodes {
-        if (node.kind == "image" || node.kind == "link") && node.attrs.contains_key("url") {
-            if let Some(current) = node.attrs.get("url").cloned() {
-                if let Some(relative_path) = media_reference_to_relative_path(&current) {
-                    let src = content_media_root.join(&relative_path);
-                    let dst = bundle_media_root.join(&relative_path);
-                    copy_media_file(&src, &dst)?;
-                    node.attrs
-                        .insert("url".to_string(), public_media_url(&relative_path));
-                }
-            }
+        if (node.kind == "image" || node.kind == "link")
+            && node.attrs.contains_key("url")
+            && let Some(current) = node.attrs.get("url").cloned()
+            && let Some(relative_path) = media_reference_to_relative_path(&current)
+        {
+            let src = content_media_root.join(&relative_path);
+            let dst = bundle_media_root.join(&relative_path);
+            copy_media_file(&src, &dst)?;
+            node.attrs
+                .insert("url".to_string(), public_media_url(&relative_path));
         }
 
         rewrite_media_urls_in_nodes(&mut node.children, content_media_root, bundle_media_root)?;
@@ -106,12 +106,11 @@ fn collect_non_history_media_refs_in_home_yaml(
 fn collect_cv_refs_in_yaml(value: &yaml_serde::Value, refs: &mut BTreeSet<String>) {
     if let yaml_serde::Value::Mapping(map) = value {
         for (key, value) in map {
-            if let yaml_serde::Value::String(key_str) = key {
-                if key_str == "cvUrl" {
-                    if let Some(path) = value.as_str().and_then(safe_relative_path) {
-                        refs.insert(path);
-                    }
-                }
+            if let yaml_serde::Value::String(key_str) = key
+                && key_str == "cvUrl"
+                && let Some(path) = value.as_str().and_then(safe_relative_path)
+            {
+                refs.insert(path);
             }
         }
     }

@@ -12,21 +12,21 @@ use crate::i18n::use_translations;
 fn increment_not_found_counter() -> u64 {
     #[cfg(feature = "hydrate")]
     {
-        if let Some(window) = web_sys::window() {
-            if let Ok(Some(storage)) = window.local_storage() {
-                let count = storage
-                    .get_item("not_found_visit_count")
-                    .ok()
-                    .flatten()
-                    .and_then(|v| v.parse::<u64>().ok())
-                    .unwrap_or(0)
-                    .saturating_add(1);
-                // An easter-egg counter: failing to save it only restarts the count.
-                if let Err(err) = storage.set_item("not_found_visit_count", &count.to_string()) {
-                    leptos::logging::warn!("could not save the 404 counter: {err:?}");
-                }
-                return count;
+        if let Some(window) = web_sys::window()
+            && let Ok(Some(storage)) = window.local_storage()
+        {
+            let count = storage
+                .get_item("not_found_visit_count")
+                .ok()
+                .flatten()
+                .and_then(|v| v.parse::<u64>().ok())
+                .unwrap_or(0)
+                .saturating_add(1);
+            // An easter-egg counter: failing to save it only restarts the count.
+            if let Err(err) = storage.set_item("not_found_visit_count", &count.to_string()) {
+                leptos::logging::warn!("could not save the 404 counter: {err:?}");
             }
+            return count;
         }
     }
     0

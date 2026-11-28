@@ -19,8 +19,8 @@ pub fn DinoGame() -> impl IntoView {
     {
         use std::cell::RefCell;
         use std::rc::Rc;
-        use wasm_bindgen::prelude::*;
         use wasm_bindgen::JsCast;
+        use wasm_bindgen::prelude::*;
 
         #[derive(Clone, Copy, PartialEq)]
         enum GameState {
@@ -65,10 +65,10 @@ pub fn DinoGame() -> impl IntoView {
             let Some(window) = web_sys::window() else {
                 return 0.0;
             };
-            if let Ok(Some(storage)) = window.local_storage() {
-                if let Ok(Some(val)) = storage.get_item("not_found_high_score") {
-                    return val.parse::<f64>().unwrap_or(0.0);
-                }
+            if let Ok(Some(storage)) = window.local_storage()
+                && let Ok(Some(val)) = storage.get_item("not_found_high_score")
+            {
+                return val.parse::<f64>().unwrap_or(0.0);
             }
             0.0
         }
@@ -174,11 +174,7 @@ pub fn DinoGame() -> impl IntoView {
                 (0.0_f64, 0.0_f64)
             } else {
                 let phase = (data.frame_count / 12) % 2;
-                if phase == 0 {
-                    (8.0, 0.0)
-                } else {
-                    (0.0, 8.0)
-                }
+                if phase == 0 { (8.0, 0.0) } else { (0.0, 8.0) }
             };
             ctx.fill_rect(px + 4.0, py + 36.0, 8.0, leg_anim.0 + 2.0);
             ctx.fill_rect(px + 16.0, py + 36.0, 8.0, leg_anim.1 + 2.0);
@@ -431,15 +427,12 @@ pub fn DinoGame() -> impl IntoView {
                         }
                     }
                     // Restart the rAF loop if it went to rest.
-                    if raf_handle.get_untracked().is_none() {
-                        if let (Some(win), Some(cb)) =
+                    if raf_handle.get_untracked().is_none()
+                        && let (Some(win), Some(cb)) =
                             (web_sys::window(), raf_restart.borrow().as_ref())
-                        {
-                            if let Ok(id) = win.request_animation_frame(cb.as_ref().unchecked_ref())
-                            {
-                                raf_handle.set(Some(id));
-                            }
-                        }
+                        && let Ok(id) = win.request_animation_frame(cb.as_ref().unchecked_ref())
+                    {
+                        raf_handle.set(Some(id));
                     }
                 }
             };
@@ -505,11 +498,10 @@ pub fn DinoGame() -> impl IntoView {
             // Cleanup: cancel rAF when component unmounts (via on_cleanup).
             // raf_handle is RwSignal (Copy + Send + Sync) so on_cleanup accepts it.
             on_cleanup(move || {
-                if let Some(id) = raf_handle.get_untracked() {
-                    if let Some(Err(err)) = web_sys::window().map(|w| w.cancel_animation_frame(id))
-                    {
-                        leptos::logging::warn!("dino: cancelAnimationFrame failed: {err:?}");
-                    }
+                if let Some(id) = raf_handle.get_untracked()
+                    && let Some(Err(err)) = web_sys::window().map(|w| w.cancel_animation_frame(id))
+                {
+                    leptos::logging::warn!("dino: cancelAnimationFrame failed: {err:?}");
                 }
             });
         });

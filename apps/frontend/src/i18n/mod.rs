@@ -2,7 +2,7 @@ pub mod translations;
 
 use leptos::prelude::*;
 
-pub use translations::{Language, Translations, EN, FR};
+pub use translations::{EN, FR, Language, Translations};
 
 /// Install the i18n context.  Must be called once near the root of the app.
 pub fn provide_i18n() {
@@ -24,10 +24,9 @@ pub fn provide_i18n() {
         if let Some(root) = web_sys::window()
             .and_then(|w| w.document())
             .and_then(|d| d.document_element())
+            && let Err(err) = root.set_attribute("lang", code)
         {
-            if let Err(err) = root.set_attribute("lang", code) {
-                leptos::logging::warn!("could not set <html lang>: {err:?}");
-            }
+            leptos::logging::warn!("could not set <html lang>: {err:?}");
         }
     });
 }

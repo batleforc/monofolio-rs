@@ -1,9 +1,9 @@
 #![recursion_limit = "512"]
+#[cfg(feature = "ssr")]
+use actix_web::{HttpResponse, Responder, get, web::Data};
 use actix_web::{dev::Service, http::header};
 #[cfg(feature = "ssr")]
-use actix_web::{get, web::Data, HttpResponse, Responder};
-#[cfg(feature = "ssr")]
-use model::{escape_xml, ContentDatabase, SITE_URL};
+use model::{ContentDatabase, SITE_URL, escape_xml};
 use tracing_actix_web::RequestId;
 
 #[cfg(feature = "ssr")]
@@ -104,19 +104,18 @@ async fn reload_content_on_change(store: std::sync::Arc<api::store::ContentStore
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     use actix_files::Files;
-    use actix_web::{middleware::Compress, web::Data, App, HttpServer};
+    use actix_web::{App, HttpServer, middleware::Compress, web::Data};
     use anyhow::Context as _;
     use api::{
-        api_v1_scope,
-        public::{public_scope, PublicRoot},
+        ApiDoc, api_v1_scope,
+        public::{PublicRoot, public_scope},
         store::ContentStore,
-        ApiDoc,
     };
     use leptos::prelude::*;
-    use leptos_actix::{generate_route_list, LeptosRoutes};
+    use leptos_actix::{LeptosRoutes, generate_route_list};
     use leptos_meta::{Link, Meta};
     use std::net::Ipv4Addr;
-    use trace::{shutdown_tracing, start_tracing, Context};
+    use trace::{Context, shutdown_tracing, start_tracing};
     use tracing_actix_web::TracingLogger;
     use utoipa::OpenApi;
     use utoipa_actix_web::AppExt;

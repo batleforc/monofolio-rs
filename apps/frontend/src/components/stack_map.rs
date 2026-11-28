@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 
 use leptos::prelude::*;
-use model::api::DocStackNode;
 use model::StackLayer;
+use model::api::DocStackNode;
 
-use crate::i18n::{use_translations, Translations};
+use crate::i18n::{Translations, use_translations};
 
 pub fn layer_label(t: &Translations, layer: StackLayer) -> &'static str {
     match layer {

@@ -1,6 +1,6 @@
 use leptos::prelude::*;
 
-use super::{render_children, MarkdownNode};
+use super::{MarkdownNode, render_children};
 
 pub fn render_list(node: MarkdownNode) -> impl IntoView {
     let ordered = node

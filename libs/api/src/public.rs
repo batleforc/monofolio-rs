@@ -1,5 +1,5 @@
 use actix_files::NamedFile;
-use actix_web::{error::ErrorNotFound, web, HttpResponse, Result};
+use actix_web::{HttpResponse, Result, error::ErrorNotFound, web};
 use std::path::{Component, Path, PathBuf};
 
 #[derive(Debug, Clone)]
@@ -55,7 +55,7 @@ pub fn public_scope() -> impl actix_web::dev::HttpServiceFactory {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use actix_web::{http::StatusCode, test, web::Data, App};
+    use actix_web::{App, http::StatusCode, test, web::Data};
     use std::time::{SystemTime, UNIX_EPOCH};
 
     fn unique_temp_dir() -> PathBuf {

@@ -94,14 +94,18 @@ fn builds_database_sidebar_and_timeline() {
 
     let database = build_content_database(&root).expect("database build should work");
     assert_eq!(database.entries.len(), 4);
-    assert!(database
-        .entries
-        .iter()
-        .any(|entry| entry.handle == "docs" && entry.kind.doc));
-    assert!(database
-        .entries
-        .iter()
-        .any(|entry| entry.handle == "blogs/first" && entry.kind.blog));
+    assert!(
+        database
+            .entries
+            .iter()
+            .any(|entry| entry.handle == "docs" && entry.kind.doc)
+    );
+    assert!(
+        database
+            .entries
+            .iter()
+            .any(|entry| entry.handle == "blogs/first" && entry.kind.blog)
+    );
     assert!(!database.sidebar.is_empty());
 
     assert_eq!(database.blog_timeline.len(), 2);

@@ -5,7 +5,7 @@ use std::sync::OnceLock;
 
 #[cfg(feature = "otel")]
 use opentelemetry::trace::TracerProvider;
-use opentelemetry::{global, KeyValue};
+use opentelemetry::{KeyValue, global};
 #[cfg(feature = "metrics")]
 use opentelemetry_otlp::MetricExporter;
 use opentelemetry_otlp::SpanExporter;
@@ -13,9 +13,9 @@ use opentelemetry_otlp::SpanExporter;
 use opentelemetry_sdk::metrics::SdkMeterProvider;
 use opentelemetry_sdk::propagation::TraceContextPropagator;
 use opentelemetry_sdk::trace::{RandomIdGenerator, Sampler};
-use opentelemetry_sdk::{trace::SdkTracerProvider, Resource};
+use opentelemetry_sdk::{Resource, trace::SdkTracerProvider};
 use tracing_subscriber::Registry;
-use tracing_subscriber::{layer::SubscriberExt, EnvFilter, Layer};
+use tracing_subscriber::{EnvFilter, Layer, layer::SubscriberExt};
 
 /// Context describing the running service for tracing purposes.
 #[derive(Clone, Debug)]

@@ -9,13 +9,13 @@ use model::api::{DocSidebarItem, DocSidebarItemKind, PageResponse};
 use tw_merge::IntoTailwindClass;
 
 use crate::components::doc_tree::DocsLayout;
-use crate::components::markdown::{without_title_heading, MarkdownWithToc};
+use crate::components::markdown::{MarkdownWithToc, without_title_heading};
 use crate::components::quest::QuestPanel;
 use crate::components::stack_map::StackStrip;
 use crate::components::ui::{ButtonClass, ButtonSize, ButtonVariant, Card, PageTitle, TagBadge};
 use crate::date_utils::format_display_date;
 use crate::i18n::{use_language, use_translations};
-use crate::seo::{canonical_url, DEFAULT_OG_IMAGE};
+use crate::seo::{DEFAULT_OG_IMAGE, canonical_url};
 use crate::services::api;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -273,10 +273,10 @@ pub fn ContentHandlePage() -> impl IntoView {
         let found = with_context::<std::sync::Arc<::api::store::Content>, _>(|content| {
             ::api::page::find_page(&content.db, &handle).is_some()
         });
-        if found != Some(true) {
-            if let Some(res) = use_context::<leptos_actix::ResponseOptions>() {
-                res.set_status(actix_web::http::StatusCode::NOT_FOUND);
-            }
+        if found != Some(true)
+            && let Some(res) = use_context::<leptos_actix::ResponseOptions>()
+        {
+            res.set_status(actix_web::http::StatusCode::NOT_FOUND);
         }
         // `quest.redirect`: the page stands for another doc, send the visitor there.
         let redirect = with_context::<std::sync::Arc<::api::store::Content>, _>(|content| {
@@ -363,13 +363,11 @@ pub fn ContentHandlePage() -> impl IntoView {
                                     } = page;
                                     // Client-side navigation skips the server redirect.
                                     #[cfg(not(feature = "ssr"))]
-                                    if let Some(target) = quest.as_ref().and_then(|q| q.redirect.as_deref()) {
-                                        if let Some(window) = web_sys::window() {
-                                            if let Err(err) = window.location().replace(&quest_redirect_url(target)) {
+                                    if let Some(target) = quest.as_ref().and_then(|q| q.redirect.as_deref())
+                                        && let Some(window) = web_sys::window()
+                                            && let Err(err) = window.location().replace(&quest_redirect_url(target)) {
                                                 leptos::logging::warn!("quest redirect to {target} failed: {err:?}");
                                             }
-                                        }
-                                    }
                                     let kind_label = if blog {
                                         "blog"
                                     } else if project {

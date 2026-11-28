@@ -1,6 +1,6 @@
 #![recursion_limit = "512"]
 use leptos::prelude::*;
-use leptos_meta::{provide_meta_context, Link, Meta, Title};
+use leptos_meta::{Link, Meta, Title, provide_meta_context};
 use leptos_router::{
     components::{Route, Router, Routes},
     path,

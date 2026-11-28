@@ -145,14 +145,14 @@ fn highlight_code_blocks() {
         return;
     };
     // The bundle defines window.__mfHighlightAll and runs it once when it loads.
-    if let Ok(highlight) = js_sys::Reflect::get(&window, &"__mfHighlightAll".into()) {
-        if let Ok(highlight) = highlight.dyn_into::<js_sys::Function>() {
-            if let Err(err) = highlight.call0(&window) {
-                // Highlighting is cosmetic: the code stays readable unstyled.
-                leptos::logging::warn!("code highlight failed: {err:?}");
-            }
-            return;
+    if let Ok(highlight) = js_sys::Reflect::get(&window, &"__mfHighlightAll".into())
+        && let Ok(highlight) = highlight.dyn_into::<js_sys::Function>()
+    {
+        if let Err(err) = highlight.call0(&window) {
+            // Highlighting is cosmetic: the code stays readable unstyled.
+            leptos::logging::warn!("code highlight failed: {err:?}");
         }
+        return;
     }
     let Some(document) = window.document() else {
         return;

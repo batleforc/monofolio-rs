@@ -4,12 +4,12 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use crate::markdown::{parse_markdown_document, slugify, MarkdownMeta};
+use crate::markdown::{MarkdownMeta, parse_markdown_document, slugify};
 
 use super::types::SidebarNode;
 use super::{
-    load_dir_meta, write_file_atomically, BlogTimelineEntry, ContentDatabase, ContentDatabaseError,
-    ContentDates, ContentEntry, ContentKind, SidebarItem, TechnologyMindmapEntry,
+    BlogTimelineEntry, ContentDatabase, ContentDatabaseError, ContentDates, ContentEntry,
+    ContentKind, SidebarItem, TechnologyMindmapEntry, load_dir_meta, write_file_atomically,
 };
 
 fn now_unix() -> u64 {
@@ -25,10 +25,10 @@ pub(crate) fn handle_from_relative_path(relative_path: &Path, content_root: &Pat
         .map(|s| s.to_string_lossy().to_string())
         .collect();
 
-    if let Some(last) = segments.last_mut() {
-        if let Some(stripped) = last.strip_suffix(".md") {
-            *last = stripped.to_string();
-        }
+    if let Some(last) = segments.last_mut()
+        && let Some(stripped) = last.strip_suffix(".md")
+    {
+        *last = stripped.to_string();
     }
 
     let is_index_file = segments.last().map(|s| s.eq_ignore_ascii_case("index")) == Some(true);
@@ -361,19 +361,18 @@ pub fn build_content_database(
             && is_technology_doc_handle(&handle)
             && mindmap_meta.include
             && entry.is_visible()
+            && let Some(maturity) = mindmap_meta.maturity
         {
-            if let Some(maturity) = mindmap_meta.maturity {
-                technology_map.push(TechnologyMindmapEntry {
-                    title: entry.title.clone(),
-                    description: entry.description.clone(),
-                    handle: entry.handle.clone(),
-                    source_path: entry.source_path.clone(),
-                    tags: entry.tags.clone(),
-                    techno: entry.techno.clone(),
-                    image: entry.image.clone(),
-                    maturity,
-                });
-            }
+            technology_map.push(TechnologyMindmapEntry {
+                title: entry.title.clone(),
+                description: entry.description.clone(),
+                handle: entry.handle.clone(),
+                source_path: entry.source_path.clone(),
+                tags: entry.tags.clone(),
+                techno: entry.techno.clone(),
+                image: entry.image.clone(),
+                maturity,
+            });
         }
 
         entries.push(entry);
@@ -419,14 +418,14 @@ pub fn build_content_database(
 /// Two files slugifying to the same handle would silently shadow each other.
 fn reject_duplicate_handles(sorted_entries: &[ContentEntry]) -> Result<(), ContentDatabaseError> {
     for pair in sorted_entries.windows(2) {
-        if let [first, second] = pair {
-            if first.handle == second.handle {
-                return Err(ContentDatabaseError::DuplicateHandle {
-                    handle: first.handle.clone(),
-                    first: first.source_path.clone(),
-                    second: second.source_path.clone(),
-                });
-            }
+        if let [first, second] = pair
+            && first.handle == second.handle
+        {
+            return Err(ContentDatabaseError::DuplicateHandle {
+                handle: first.handle.clone(),
+                first: first.source_path.clone(),
+                second: second.source_path.clone(),
+            });
         }
     }
     Ok(())

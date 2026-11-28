@@ -1,8 +1,8 @@
 use leptos::prelude::*;
-use tw_merge::{tw_merge, IntoTailwindClass};
+use tw_merge::{IntoTailwindClass, tw_merge};
 
 use crate::components::ui::{ButtonClass, ButtonSize, ButtonVariant};
-use crate::i18n::{toggle_language, use_language, use_translations, Translations};
+use crate::i18n::{Translations, toggle_language, use_language, use_translations};
 use model::api::SearchEntry;
 
 fn filter_search_results(items: &[SearchEntry], query: &str) -> Vec<SearchEntry> {

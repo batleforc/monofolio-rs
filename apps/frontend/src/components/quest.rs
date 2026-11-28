@@ -6,7 +6,7 @@ use model::api::ProjectSummary;
 use model::{QuestKind, QuestMeta, QuestStatus};
 
 use crate::components::ui::Card;
-use crate::i18n::{use_translations, Translations};
+use crate::i18n::{Translations, use_translations};
 use crate::services::api;
 
 /// Riveted copper plate: main quests and forged tools.

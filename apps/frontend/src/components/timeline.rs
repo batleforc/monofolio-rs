@@ -4,7 +4,7 @@ use leptos::prelude::*;
 
 use crate::components::ui::{Card, SectionInner, SectionTitle};
 use crate::date_utils::format_display_date;
-use crate::i18n::{use_language, use_translations, Language};
+use crate::i18n::{Language, use_language, use_translations};
 use crate::pages::home::{HistoryEntryResponse, HomeResponse};
 
 /// Convert a `media#filename.ext` value to a served URL.

@@ -1,6 +1,6 @@
 use leptos::prelude::*;
 
-use super::{render_children, MarkdownNode};
+use super::{MarkdownNode, render_children};
 
 pub fn render_strong(node: MarkdownNode) -> impl IntoView {
     view! { <strong class="font-bold">{render_children(node.children)}</strong> }

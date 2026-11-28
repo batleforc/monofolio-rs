@@ -2,11 +2,16 @@
 resolver = "2"
 members = ["apps/frontend", "libs/api", "libs/content", "libs/model", "libs/trace"]
 
+# One version for every crate, written by `task version:set` (cog's pre-bump hook).
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
 # weebo-good-practice lints (ANSSI Rust guide). A deny is lifted only by
 # `#[expect(<lint>, reason = "...")]` on the smallest item; tests may panic (clippy.toml).
 [workspace.lints.rust]
 unsafe_code = "deny"                      # LANG-UNSAFE; "deny", not "forbid": #[expect(unsafe_code, reason)] must stay possible for FFI
-unsafe_op_in_unsafe_fn = "deny"           # default in edition 2024, explicit for 2021 crates
+unsafe_op_in_unsafe_fn = "deny"           # warn by default in edition 2024; deny here
 let_underscore_drop = "warn"
 
 [workspace.lints.clippy]

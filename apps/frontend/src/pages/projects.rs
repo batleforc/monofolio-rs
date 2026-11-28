@@ -5,17 +5,17 @@ use tw_merge::IntoTailwindClass;
 use web_sys::js_sys;
 
 use crate::components::quest::{
-    build_journal, filter_status, is_planned, quest_target, ArticleItem, Branch, Journal,
-    MainQuest, Plate, Stamp,
+    ArticleItem, Branch, Journal, MainQuest, Plate, Stamp, build_journal, filter_status,
+    is_planned, quest_target,
 };
 use crate::components::ui::{
     ButtonClass, ButtonSize, ButtonVariant, Card, LinkCard, PageTitle, SectionInner, TagBadge,
 };
-use crate::i18n::{use_language, use_translations, Language};
+use crate::i18n::{Language, use_language, use_translations};
 use crate::seo::StaticPageSeo;
 use crate::services::api;
-use model::api::ProjectSummary;
 use model::QuestStatus;
+use model::api::ProjectSummary;
 
 /// Side quests per page.
 const PROJECTS_PER_PAGE: usize = 6;
@@ -604,12 +604,11 @@ fn focus_side_heading() {
                 .and_then(|w| w.document())
                 .and_then(|d| d.get_element_by_id("quests-side"))
                 .and_then(|el| el.dyn_into::<web_sys::HtmlElement>().ok())
+                && let Err(err) = heading.focus()
             {
-                if let Err(err) = heading.focus() {
-                    leptos::logging::warn!(
-                        "pagination: could not focus the side quests heading: {err:?}"
-                    );
-                }
+                leptos::logging::warn!(
+                    "pagination: could not focus the side quests heading: {err:?}"
+                );
             }
         },
         std::time::Duration::ZERO,

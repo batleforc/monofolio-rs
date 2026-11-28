@@ -1,6 +1,6 @@
 use leptos::prelude::*;
 
-use super::{render_children, MarkdownNode};
+use super::{MarkdownNode, render_children};
 
 /// Inline footnote reference: renders a superscript link [^name] → <sup><a href="#fn-name">[n]</a></sup>
 pub fn render_footnote_reference(node: MarkdownNode) -> impl IntoView {

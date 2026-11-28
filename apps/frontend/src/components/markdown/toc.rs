@@ -1,6 +1,6 @@
 use leptos::prelude::*;
 
-use super::{extract_text, heading_anchor_id, slugify, MarkdownNode};
+use super::{MarkdownNode, extract_text, heading_anchor_id, slugify};
 
 /// A single entry in the table of contents.
 #[derive(Debug, Clone, PartialEq, Eq)]

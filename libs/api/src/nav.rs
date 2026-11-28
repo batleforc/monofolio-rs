@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use crate::store::ContentStore;
-use actix_web::{get, web::Data, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, web::Data};
 pub use model::api::{
     BlogSidebarEntry, DocSidebarItem, DocSidebarItemKind, DocStackNode, ProjectSummary,
     SearchEntry, TechnologyMindmapNode,
@@ -369,7 +369,7 @@ pub fn build_search_index(database: &ContentDatabase) -> Vec<SearchEntry> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use actix_web::{test as actix_test, App};
+    use actix_web::{App, test as actix_test};
     use model::{
         BlogTimelineEntry, ContentDatabase, ContentDates, ContentEntry, ContentKind,
         MarkdownContent, SidebarItem, TechnologyMaturity, TechnologyMindmapEntry,

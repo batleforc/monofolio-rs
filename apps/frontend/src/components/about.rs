@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 
 use crate::components::ui::{SectionInner, SectionTitle};
-use crate::i18n::{use_language, use_translations, Language};
+use crate::i18n::{Language, use_language, use_translations};
 use crate::pages::home::HomeResponse;
 
 /// About / presentation section.
