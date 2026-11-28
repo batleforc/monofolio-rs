@@ -26,8 +26,6 @@ jobs:
         with:
           install_args: task rust
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
-      - run: cargo fmt --all -- --check
+      - run: task lint
       - run: task check
       - run: task test
-      # Not gated yet: `task lint` (clippy -D warnings) fails on 35 existing
-      # warnings in apps/frontend and libs/content. Gate it once they are fixed.

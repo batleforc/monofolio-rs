@@ -64,7 +64,7 @@ jobs:
       image_backend: ${{ env.REGISTRY }}/${{ github.repository_owner
         }}/monofolio-rs:${{ github.sha }}
     steps:
-      - uses: https://git.batleforc.fr/action/checkout@v6
+      - uses: https://git.batleforc.fr/action/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0 # full history: content-build reads page dates from git log
       - name: Setup ArgoCD CLI
@@ -84,7 +84,7 @@ jobs:
         run: echo "VAULT_CA_CERTIFICATE=$(cat "$VAULT_CA_CERT" | base64 -w 0)">>
           "$GITHUB_OUTPUT"
       - name: Get env variables from vault
-        uses: https://git.batleforc.fr/action/hashicorp_vault-action@v3
+        uses: https://git.batleforc.fr/action/hashicorp_vault-action@4c06c5ccf5c0761b6029f56cfb1dcf5565918a3b # v3.4.0
         id: vault
         with:
           url: https://vault.vault:8200
@@ -98,9 +98,12 @@ jobs:
             git-vault/data/batleforc/monofolio-rs/registry password | REGISTRY_PAT ;
             git-vault/data/batleforc/monofolio-rs/registry url | REGISTRY ;
 
-      - run: buildah login --username ${{ steps.vault.outputs.REGISTRY_USER }}
-          --password ${{ steps.vault.outputs.REGISTRY_PAT }} ${{
-          steps.vault.outputs.REGISTRY }}
+      - name: Registry login
+        env:
+          REGISTRY_USER: ${{ steps.vault.outputs.REGISTRY_USER }}
+          REGISTRY_PAT: ${{ steps.vault.outputs.REGISTRY_PAT }}
+          REGISTRY_URL: ${{ steps.vault.outputs.REGISTRY }}
+        run: printf '%s' "$REGISTRY_PAT" | buildah login --username "$REGISTRY_USER" --password-stdin "$REGISTRY_URL"
       - name: Build Image
         run: |
           IMAGE_TAG="${{ env.REGISTRY }}/${{ matrix.image_name }}:${GITHUB_SHA}"
@@ -142,7 +145,7 @@ jobs:
               --data-urlencode "requested_token_type=urn:ietf:params:oauth:token-type:access_token" \
               --data-urlencode "subject_token=$FORGEJO_ID_TOKEN" \
               --data-urlencode "subject_token_type=urn:ietf:params:oauth:token-type:id_token")
-          DEX_TOKEN=$(jq -r .access_token <<< $DEX_TOKEN_RESPONSE)
+          DEX_TOKEN=$(jq -er '.access_token // empty' <<< "$DEX_TOKEN_RESPONSE" || true)
 
           if [[ -z "$DEX_TOKEN" ]]; then
             echo "::error::No token found in dex response"

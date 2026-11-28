@@ -15,8 +15,7 @@ tasks:
     cmds:
       - echo "Initializing the project"
       - mise install
-      - cargo install trunk ui-cli leptosfmt --force
-      - cargo install cargo-leptos --locked --force
+      - cargo install ui-cli leptosfmt --force
       - cog install-hook -a -o
 
   lint:
@@ -24,12 +23,15 @@ tasks:
     cmds:
       - echo "Running linters and formatters"
       - cargo fmt --all -- --check
-      - cargo clippy --all-targets -- -D warnings
+      - cargo clippy --workspace --all-targets -- -D warnings
+      - cargo clippy --package frontend --lib --no-default-features --features hydrate --target
+        wasm32-unknown-unknown -- -D warnings
 
   test:
-    desc: "Run all unit tests (excluding frontend WASM)"
+    desc: "Run all unit tests (frontend on the SSR target, not WASM)"
     cmds:
       - cargo test --workspace --exclude frontend
+      - cargo test --package frontend --no-default-features --features ssr
 
   check:
     desc: "Check compilation for all targets"

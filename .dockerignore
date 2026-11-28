@@ -1,4 +1,10 @@
 .github
+.forgejo
+.claude
+.impeccable
+.updatecli
+.venv
+graphify-out
 .vscode
 target
 node_modules

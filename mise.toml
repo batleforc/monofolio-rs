@@ -2,22 +2,20 @@
 "cargo:cargo-audit" = "latest"    # audit:rust, deps:cve:snapshot (RustSec advisories)
 "cargo:cargo-deny" = "latest"     # deny: advisories, bans, licenses, sources (deny.toml)
 "cargo:cargo-machete" = "latest"  # deps:unused (unused Rust dependencies)
+"cargo:cargo-leptos" = "0.3.11"     # same as CARGO_LEPTOS_VERSION in Containerfile; 0.3.12 needs a newer rustc
 "cargo:wasm-bindgen-cli" = "0.2.130"  # cargo leptos picks this from PATH: must equal wasm-bindgen in Cargo.lock
-cocogitto = "latest"
-copilot = "latest"
+cocogitto = "7.0.0"
 "github:batleforc/weebo-skillsagent" = "0.19.0"
 gitleaks = "8.30.1"                # same version as .github/workflows/secret-scan.yaml
 jq = "latest"                     # parses the audit JSON in deps:cve:snapshot
-node = "lts"
-opengrep = "latest"
-perl = "latest"
-pnpm = "latest"
+node = "26"                       # major of the node:lts-bookworm-slim digest in Containerfile
+perl = "latest"                   # scripts/process-html.sh
+pnpm = "12.23.0"                  # = packageManager in package.json and PNPM_VERSION in Containerfile
 semgrep = "latest"                # static analysis, same rulesets as semgrep.yaml
-rust = { version = "latest", profile = "default", components = "rust-src,llvm-tools", targets = "wasm32-unknown-unknown,x86_64-unknown-linux-gnu" }
-task = "latest"
+rust = { version = "1.100", profile = "default", components = "rust-src,llvm-tools", targets = "wasm32-unknown-unknown,x86_64-unknown-linux-gnu" }
+task = "3.54.0"
 trivy = "latest"                  # image CVE scanner (audit:image, image-scan.yaml)
-uv = "latest"
-yarn = "latest"
+uv = "latest"                     # scripts/process-html.sh, pyproject.toml
 yq = "latest"
 
 [env]
@@ -31,3 +29,4 @@ postinstall = 'npx corepack enable'
 [settings]
 # This must be enabled to make the hooks work
 experimental = true
+lockfile = true                   # mise.lock pins exact versions + checksums; refresh with `mise lock`
