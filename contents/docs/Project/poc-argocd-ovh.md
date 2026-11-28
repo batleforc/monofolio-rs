@@ -26,6 +26,9 @@ links:
     url: "https://argoproj.github.io/argo-cd/"
   - name: "OVH Kubernetes Engine"
     url: "https://www.ovhcloud.com/fr/public-cloud/kubernetes/"
+quest:
+  kind: side
+  status: done
 ---
 
 ## Poc ArgoCD OVH

@@ -19,4 +19,6 @@ techno:
   - Netbird
   - Blocky
   - Authentik
+quest:
+  parent: docs/Project/WeeboGitops/vpn
 ---

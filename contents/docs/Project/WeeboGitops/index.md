@@ -1,8 +1,8 @@
 ---
 date: 2026-05-01T22:51:00Z
-title: "Weebo GitOps"
+title: "Weebo SI"
 description: |
-    Weebo GitOps est un homelab iteratif orienté GitOps. C'est mon homelab qui évolue au fil du temps et qui me sert à apprendre de nouvelles technologies et à tester de nouvelles choses.
+    Un SI de développement complet, monté seul, de façon itérative et GitOps. Né de Weebo GitOps, le homelab qui évolue au fil du temps et me sert à apprendre et tester de nouvelles technologies.
 spec:
   blog: true
   project: true
@@ -20,6 +20,35 @@ techno:
   - Terraform
   - Forgejo
   - Kustomize
+quest:
+  kind: main
+  status: active
+  docs: "https://batleforc.github.io/weebo-si/"
+  objectives:
+    - label: "Migration de Weebo 3 vers Weebo 5"
+      done: true
+    - label: "Mettre en place Monofolio-rs comme base de connaissance maillée entre mes projets et ma documentation"
+    - label: "Renouveler l'overlay Twitch"
+    - label: "Rédiger les deux premiers articles de la série Weebo GitOps : introduction, et CI avec délégation d'identités"
+  timeline:
+    - date: "2018"
+      label: "Weebo 1.0"
+      text: "Premier serveur baremetal OVH : LAMP, Minecraft, TP d'IUT. Aucune automatisation."
+    - label: "Weebo 2.0"
+      text: "Premiers conteneurs Docker, proxy Nginx, configurations poussées sur Git."
+    - date: "Fév. 2021"
+      label: "Weebo 3.0"
+      text: "MicroK8s puis K3s, Concourse CI, Ansible pour les nœuds."
+    - date: "2022"
+      label: "Weebo 3.1"
+      text: "Premier vrai GitOps avec FluxCD, Tekton, Gitea, découverte d'Eclipse Che."
+    - date: "Avr. 2025"
+      label: "Weebo 4 → Weebo SI"
+      text: "Premier cluster décorrélé du homelab central : le laboratoire de cette quête."
+      current: true
+    - date: "Avr. 2026"
+      label: "Weebo 5"
+      text: "Le homelab de production passe sous Talos, en service depuis le 1er mai 2026."
 ---
 
 ## Weebo GitOps

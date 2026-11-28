@@ -18,6 +18,9 @@ techno:
 links:
   - name: "Portfolio"
     url: "https://maxleriche.net"
+quest:
+  kind: side
+  status: active
 ---
 
 Monofolio-rs est le digne successeur d'un ensemble de projets dont deux ont finis par arrivé sur un projet git (les précédents, je ne connaissais pas encore git).
