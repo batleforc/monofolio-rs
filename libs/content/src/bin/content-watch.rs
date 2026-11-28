@@ -136,19 +136,30 @@ fn write_reload_sentinel(path: &Path) -> Result<u64, String> {
     Ok(now_unix)
 }
 
-/// db.json without its build timestamp, to tell whether the content really changed.
-fn content_fingerprint(output_dir: &Path) -> Option<serde_json::Value> {
+/// db.json without its build timestamp plus home.yaml (both read by the server), to tell
+/// whether the content really changed.
+fn content_fingerprint(output_dir: &Path) -> Option<(serde_json::Value, String)> {
     let raw = fs::read_to_string(output_dir.join("db.json")).ok()?;
     let mut value: serde_json::Value = serde_json::from_str(&raw).ok()?;
     value.as_object_mut()?.remove("generated_at_unix");
-    Some(value)
+    let home = fs::read_to_string(output_dir.join("home.yaml")).ok()?;
+    Some((value, home))
 }
 
-fn run_rebuild(config: &WatchConfig) -> Result<(), String> {
+/// The shiki bundle only depends on the code-block languages used in markdown.
+fn is_shiki_input(path: &str) -> bool {
+    path.ends_with(".md")
+        || path.ends_with("scripts/list-codeblock-langs.mjs")
+        || path.ends_with("package.json")
+}
+
+fn run_rebuild(config: &WatchConfig, run_shiki: bool) -> Result<(), String> {
     let before = content_fingerprint(&config.output_dir);
 
-    println!("[content-watch] Running shiki generation...");
-    run_shiki_pipeline()?;
+    if run_shiki {
+        println!("[content-watch] Running shiki generation...");
+        run_shiki_pipeline()?;
+    }
 
     println!("[content-watch] Rebuilding content database...");
     let (database, bundle) =
@@ -241,7 +252,7 @@ fn main() {
         .watch(Path::new("package.json"), RecursiveMode::NonRecursive)
         .expect("Failed to watch package.json");
 
-    if let Err(error) = run_rebuild(&config) {
+    if let Err(error) = run_rebuild(&config, true) {
         eprintln!("[content-watch] Initial rebuild failed: {error}");
     }
 
@@ -284,7 +295,8 @@ fn main() {
             changed_paths.join(", ")
         );
 
-        if let Err(error) = run_rebuild(&config) {
+        let run_shiki = changed_paths.iter().any(|path| is_shiki_input(path));
+        if let Err(error) = run_rebuild(&config, run_shiki) {
             eprintln!("[content-watch] Rebuild failed: {error}");
         }
     }

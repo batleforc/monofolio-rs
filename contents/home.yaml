@@ -51,10 +51,10 @@ url:
 usefulLinks:
   - name: AltPunk
     url: https://altpunk.org/
-    imgUrl: https://altpunk.org/assets/fav.png
+    imgUrl: media#altpunkLogo.png
   - name: Mlab.sh
     url: https://mlab.sh/
-    imgUrl: https://mlab.sh/assets/logo.png
+    imgUrl: media#mlabLogo.png
   - name: RSS
     url: /rss.xml
     imgUrl: ico#rss

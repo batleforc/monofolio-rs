@@ -16,8 +16,9 @@ use takumi::{
 };
 
 use crate::{
-    database::public_minia_url, home::HomeConfig, ContentDatabase, ContentDatabaseError,
-    ContentEntry, ContentOutputBundle,
+    database::{media_reference_to_relative_path, public_minia_url},
+    home::HomeConfig,
+    ContentDatabase, ContentDatabaseError, ContentEntry, ContentOutputBundle,
 };
 
 const INTER_FONT: &[u8] = include_bytes!("../../../assets/fonts/Inter-Variable.ttf");
@@ -28,12 +29,12 @@ pub enum MiniatureImageKind {
     Relative(PathBuf),
 }
 
-impl MiniatureImageKind {
-    pub fn to_string(&self) -> String {
+impl std::fmt::Display for MiniatureImageKind {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            MiniatureImageKind::Relative(path) => path.to_string_lossy().to_string(),
+            MiniatureImageKind::Relative(path) => write!(f, "{}", path.display()),
             MiniatureImageKind::IcomoonSymbol(symbol, path) => {
-                format!("{}#{}", path.display(), symbol)
+                write!(f, "{}#{}", path.display(), symbol)
             }
         }
     }
@@ -97,12 +98,7 @@ fn resolve_entry_image_path(entry: &ContentEntry, public_dir: &Path) -> Option<M
         }
     }
 
-    let relative = raw
-        .strip_prefix("/public/media/")
-        .or_else(|| raw.strip_prefix("media#"))
-        .or_else(|| raw.strip_prefix("media/"));
-
-    let relative = relative?;
+    let relative = media_reference_to_relative_path(raw)?;
     let candidate = public_dir.join("media").join(relative);
     if candidate.exists() {
         if is_svg_path(&candidate) {
@@ -143,7 +139,11 @@ pub fn process_takumi_page_miniature(
         source,
     })?;
 
-    for entry in &mut database.entries {
+    for entry in database
+        .entries
+        .iter_mut()
+        .filter(|entry| entry.is_visible())
+    {
         let miniature_name = miniature_file_name(&entry.handle);
         let miniature_path = minia_dir.join(&miniature_name);
         generate_miniature_for_entry(entry, &miniature_path, &bundle.public_dir, global_context)?;
@@ -167,6 +167,10 @@ fn doc_section_label(entry: &ContentEntry) -> String {
 }
 
 /// Core miniature renderer shared between entry-based and static-page minias.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one call per miniature field; a struct would only rename them"
+)]
 fn render_miniature_core(
     portfolio_name: &str,
     section: &str,
@@ -188,7 +192,7 @@ fn render_miniature_core(
     // ── Top branding ─────────────────────────────────────────────────────
     let portfolio_name_node = Node::text(portfolio_name.to_string()).with_style(
         Style::default()
-            .with(StyleDeclaration::color(muted.clone()))
+            .with(StyleDeclaration::color(muted))
             .with(StyleDeclaration::font_size(Px(22.0).into())),
     );
 
@@ -205,7 +209,7 @@ fn render_miniature_core(
 
     let title_node = Node::text(title.to_string()).with_style(
         Style::default()
-            .with(StyleDeclaration::color(text.clone()))
+            .with(StyleDeclaration::color(text))
             .with(StyleDeclaration::font_size(Px(56.0).into())),
     );
     middle_children.push(title_node);
@@ -213,7 +217,7 @@ fn render_miniature_core(
     if !description.trim().is_empty() {
         let desc_node = Node::text(description.to_string()).with_style(
             Style::default()
-                .with(StyleDeclaration::color(muted.clone()))
+                .with(StyleDeclaration::color(muted))
                 .with(StyleDeclaration::font_size(Px(30.0).into())),
         );
         middle_children.push(desc_node);
@@ -351,7 +355,7 @@ fn encode_webp(image: &takumi::prelude::Bitmap, file: &mut File) -> Result<(), S
             image,
             file,
             OutputFormat::WebP {
-                quality: Quality::new(100),
+                quality: Quality::new(85),
             },
         )
         .map_err(|error| error.to_string())

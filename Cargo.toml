@@ -87,7 +87,6 @@ leptos_ui = "0.3.22"
 # Error handling
 thiserror = "2"
 tw_merge = { version = "0.1.21", features = ["variant"] }
-ureq = { version = "3" }
 
 [[workspace.metadata.leptos]]
 # Name of the Leptos package inside the workspace

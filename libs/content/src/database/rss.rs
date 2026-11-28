@@ -1,6 +1,4 @@
-use std::fs;
-
-use super::{ContentDatabase, ContentDatabaseError, ContentOutputBundle};
+use super::{write_file_atomically, ContentDatabase, ContentDatabaseError, ContentOutputBundle};
 use crate::SITE_URL;
 
 pub(super) fn write_blog_rss_feed(
@@ -23,8 +21,15 @@ pub(super) fn write_blog_rss_feed(
         payload.push_str(&format!("      <link>{link}</link>\n"));
         payload.push_str(&format!("      <guid>{link}</guid>\n"));
         payload.push_str(&format!("      <description>{description}</description>\n"));
-        if let Some(pub_date) = rfc822_date(&entry.date) {
-            payload.push_str(&format!("      <pubDate>{pub_date}</pubDate>\n"));
+        match rfc822_date(&entry.date) {
+            Some(pub_date) => {
+                payload.push_str(&format!("      <pubDate>{pub_date}</pubDate>\n"));
+            }
+            None => tracing::warn!(
+                handle = %entry.handle,
+                date = %entry.date,
+                "unparseable blog date, RSS item has no pubDate"
+            ),
         }
 
         for tag in &entry.tags {
@@ -37,48 +42,60 @@ pub(super) fn write_blog_rss_feed(
 
     payload.push_str("  </channel>\n</rss>\n");
 
-    fs::write(&rss_path, payload).map_err(|source| ContentDatabaseError::WriteFile {
-        path: rss_path.display().to_string(),
-        source,
-    })
+    write_file_atomically(&rss_path, payload)
 }
 
 fn blog_link_from_handle(handle: &str) -> String {
     format!("{SITE_URL}/{}", handle.trim_start_matches('/'))
 }
 
-/// Convert an ISO 8601 date (`2026-04-18`, `2026-04-18T02:18:00Z`, `...+02:00`)
-/// to the RFC 822 form RSS 2.0 requires. `None` when the input is not parseable.
+/// Convert an ISO 8601 date (`2026-04-18`, `2026-04-18T02:18:00Z`, `2026-04-18 02:18`,
+/// `...+02:00`) to the RFC 822 form RSS 2.0 requires. `None` when the input is not a real date.
 fn rfc822_date(iso: &str) -> Option<String> {
     const DAYS: [&str; 7] = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"];
     const MONTHS: [&str; 12] = [
         "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
     ];
     let iso = iso.trim();
+    if iso.get(4..5)? != "-" || iso.get(7..8)? != "-" {
+        return None;
+    }
     let year: i64 = iso.get(0..4)?.parse().ok()?;
     let month: usize = iso.get(5..7)?.parse().ok()?;
     let day: i64 = iso.get(8..10)?.parse().ok()?;
-    if !(1..=12).contains(&month) || !(1..=31).contains(&day) {
+    let is_leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let days_in_month = match month {
+        2 if is_leap => 29,
+        2 => 28,
+        4 | 6 | 9 | 11 => 30,
+        1..=12 => 31,
+        _ => return None,
+    };
+    if !(1..=days_in_month).contains(&day) {
         return None;
     }
     let rest = iso.get(10..).unwrap_or("");
-    let (time, zone) = match rest.strip_prefix('T') {
+    let (time, zone) = match rest.strip_prefix(['T', ' ']) {
         Some(t) => {
-            let time = t.get(0..8).filter(|s| s.len() == 8)?;
-            let zone = match t
-                .get(8..)
-                .unwrap_or("")
-                .trim_start_matches(|c: char| c == '.' || c.is_ascii_digit())
-            {
+            let hour: u8 = t.get(0..2)?.parse().ok()?;
+            let minute: u8 = t.get(3..5)?.parse().ok()?;
+            let (second, tail) = match t.get(5..6) {
+                Some(":") => (t.get(6..8)?.parse::<u8>().ok()?, t.get(8..).unwrap_or("")),
+                _ => (0, t.get(5..).unwrap_or("")),
+            };
+            if t.get(2..3)? != ":" || hour > 23 || minute > 59 || second > 60 {
+                return None;
+            }
+            let zone = match tail.trim_start_matches(|c: char| c == '.' || c.is_ascii_digit()) {
                 "" | "Z" => "+0000".to_string(),
                 z if z.len() == 6 && (z.starts_with('+') || z.starts_with('-')) => {
                     z.replace(':', "")
                 }
                 _ => return None,
             };
-            (time, zone)
+            (format!("{hour:02}:{minute:02}:{second:02}"), zone)
         }
-        None if rest.is_empty() => ("00:00:00", "+0000".to_string()),
+        None if rest.is_empty() => ("00:00:00".to_string(), "+0000".to_string()),
         None => return None,
     };
     // Days since 1970-01-01 (Howard Hinnant's days_from_civil); 1970-01-01 was a Thursday.
@@ -106,6 +123,9 @@ pub fn escape_xml(value: &str) -> String {
             '>' => escaped.push_str("&gt;"),
             '"' => escaped.push_str("&quot;"),
             '\'' => escaped.push_str("&apos;"),
+            // Not allowed anywhere in XML 1.0, even escaped.
+            '\u{FFFE}' | '\u{FFFF}' => {}
+            c if c < '\u{20}' && !matches!(c, '\t' | '\n' | '\r') => {}
             _ => escaped.push(ch),
         }
     }
@@ -253,5 +273,21 @@ mod tests {
         assert_eq!(rfc822_date(""), None);
         assert_eq!(rfc822_date("not a date"), None);
         assert_eq!(rfc822_date("2026-13-01"), None);
+        assert_eq!(
+            rfc822_date("2026-04-18 02:18").as_deref(),
+            Some("Sat, 18 Apr 2026 02:18:00 +0000")
+        );
+        assert_eq!(
+            rfc822_date("2026-04-18T02:18Z").as_deref(),
+            Some("Sat, 18 Apr 2026 02:18:00 +0000")
+        );
+        assert_eq!(rfc822_date("2026-02-31"), None);
+        assert_eq!(rfc822_date("2023-02-29"), None);
+        assert_eq!(rfc822_date("2026-04-18T25:00:00Z"), None);
+    }
+
+    #[test]
+    fn escape_xml_strips_invalid_control_chars() {
+        assert_eq!(escape_xml("a\u{0}b\u{1b}c\td\n"), "abc\td\n");
     }
 }

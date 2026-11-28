@@ -97,7 +97,7 @@ fn render_signature(
             .with(StyleDeclaration::display(Display::Flex))
             .with(StyleDeclaration::width(Px(8.0)))
             .with(StyleDeclaration::height(Percentage(100.0)))
-            .with(StyleDeclaration::background_color(primary_bg.clone())),
+            .with(StyleDeclaration::background_color(primary_bg)),
     );
     // The content wrapper is 800 - 8 = 792 px so accent_bar + wrapper = 800px.
     const CONTENT_WIDTH: f32 = 792.0;
@@ -105,7 +105,7 @@ fn render_signature(
     // ── Branding: site url (top of text panel, like portfolio_name in miniature) ─
     let portfolio_name_node = Node::text("maxleriche.net".to_string()).with_style(
         Style::default()
-            .with(StyleDeclaration::color(muted.clone()))
+            .with(StyleDeclaration::color(muted))
             .with(StyleDeclaration::font_size(Px(14.0).into())),
     );
 
@@ -124,7 +124,7 @@ fn render_signature(
 
     let desc_node = Node::text(home.short_description.clone()).with_style(
         Style::default()
-            .with(StyleDeclaration::color(muted.clone()))
+            .with(StyleDeclaration::color(muted))
             .with(StyleDeclaration::font_size(Px(16.0).into())),
     );
 
@@ -148,7 +148,7 @@ fn render_signature(
 
     let contact_node = Node::text(contact_str).with_style(
         Style::default()
-            .with(StyleDeclaration::color(muted.clone()))
+            .with(StyleDeclaration::color(muted))
             .with(StyleDeclaration::font_size(Px(13.0).into())),
     );
 
@@ -156,7 +156,7 @@ fn render_signature(
     let job_str = home.current_work.clone().unwrap_or_default();
     let job_node = Node::text(job_str).with_style(
         Style::default()
-            .with(StyleDeclaration::color(muted.clone()))
+            .with(StyleDeclaration::color(muted))
             .with(StyleDeclaration::font_size(Px(12.0).into())),
     );
 

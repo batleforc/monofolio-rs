@@ -4,12 +4,12 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use crate::markdown::{parse_markdown_document, MarkdownMeta};
+use crate::markdown::{parse_markdown_document, slugify, MarkdownMeta};
 
 use super::types::SidebarNode;
 use super::{
-    load_dir_meta, BlogTimelineEntry, ContentDatabase, ContentDatabaseError, ContentDates,
-    ContentEntry, ContentKind, SidebarItem, TechnologyMindmapEntry,
+    load_dir_meta, write_file_atomically, BlogTimelineEntry, ContentDatabase, ContentDatabaseError,
+    ContentDates, ContentEntry, ContentKind, SidebarItem, TechnologyMindmapEntry,
 };
 
 fn now_unix() -> u64 {
@@ -17,23 +17,6 @@ fn now_unix() -> u64 {
         .duration_since(UNIX_EPOCH)
         .map(|duration| duration.as_secs())
         .unwrap_or(0)
-}
-
-fn slugify_segment(segment: &str) -> String {
-    let mut out = String::with_capacity(segment.len());
-    let mut previous_dash = false;
-
-    for ch in segment.chars().flat_map(|c| c.to_lowercase()) {
-        if ch.is_ascii_alphanumeric() {
-            out.push(ch);
-            previous_dash = false;
-        } else if !previous_dash {
-            out.push('-');
-            previous_dash = true;
-        }
-    }
-
-    out.trim_matches('-').to_string()
 }
 
 pub(crate) fn handle_from_relative_path(relative_path: &Path, content_root: &Path) -> String {
@@ -60,7 +43,7 @@ pub(crate) fn handle_from_relative_path(relative_path: &Path, content_root: &Pat
 
     segments
         .into_iter()
-        .map(|segment| slugify_segment(&segment))
+        .map(|segment| slugify(&segment))
         .filter(|segment| !segment.is_empty())
         .collect::<Vec<_>>()
         .join("/")
@@ -235,9 +218,7 @@ fn sidebar_to_items(
                 fs::read_dir(dir).ok().and_then(|mut entries| {
                     entries.find_map(|result| {
                         let path = result.ok()?.path();
-                        if path.is_dir()
-                            && slugify_segment(&path.file_name()?.to_string_lossy()) == key
-                        {
+                        if path.is_dir() && slugify(&path.file_name()?.to_string_lossy()) == key {
                             Some(path)
                         } else {
                             None
@@ -280,7 +261,11 @@ pub fn build_content_database(
                 source,
             })?;
 
-        let doc = parse_markdown_document(&raw);
+        let doc =
+            parse_markdown_document(&raw).map_err(|source| ContentDatabaseError::Frontmatter {
+                path: file_path.display().to_string(),
+                source,
+            })?;
 
         let relative_path = file_path.strip_prefix(content_root).map_err(|_| {
             ContentDatabaseError::InvalidContentPath {
@@ -378,6 +363,7 @@ pub fn build_content_database(
     }
 
     entries.sort_by(|left, right| left.handle.cmp(&right.handle));
+    reject_duplicate_handles(&entries)?;
     technology_map.sort_by(|left, right| left.handle.cmp(&right.handle));
 
     let mut sidebar_root = SidebarNode::default();
@@ -413,14 +399,27 @@ pub fn build_content_database(
     })
 }
 
+/// Two files slugifying to the same handle would silently shadow each other.
+fn reject_duplicate_handles(sorted_entries: &[ContentEntry]) -> Result<(), ContentDatabaseError> {
+    for pair in sorted_entries.windows(2) {
+        if let [first, second] = pair {
+            if first.handle == second.handle {
+                return Err(ContentDatabaseError::DuplicateHandle {
+                    handle: first.handle.clone(),
+                    first: first.source_path.clone(),
+                    second: second.source_path.clone(),
+                });
+            }
+        }
+    }
+    Ok(())
+}
+
 pub fn write_content_database_json(
     database: &ContentDatabase,
     output_path: impl AsRef<Path>,
 ) -> Result<(), ContentDatabaseError> {
     let output_path = output_path.as_ref();
     let payload = serde_json::to_vec_pretty(database)?;
-    fs::write(output_path, payload).map_err(|source| ContentDatabaseError::WriteFile {
-        path: output_path.display().to_string(),
-        source,
-    })
+    write_file_atomically(output_path, payload)
 }

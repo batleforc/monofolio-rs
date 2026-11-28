@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-use crate::markdown::{MarkdownContent, MarkdownHeading, TechnologyMaturity};
+use crate::markdown::{FrontmatterError, MarkdownContent, MarkdownHeading, TechnologyMaturity};
 
 fn default_index_is_main_item() -> bool {
     true
@@ -66,8 +66,18 @@ pub enum ContentDatabaseError {
     MiniatureRender { path: String, message: String },
     #[error("failed to parse yaml file {path}: {message}")]
     ParseYaml { path: String, message: String },
-    #[error("failed to fetch favicon for {url}: {message}")]
-    FetchFavicon { url: String, message: String },
+    #[error("invalid front-matter in {path}: {source}")]
+    Frontmatter {
+        path: String,
+        #[source]
+        source: FrontmatterError,
+    },
+    #[error("duplicate handle {handle}: {first} and {second}")]
+    DuplicateHandle {
+        handle: String,
+        first: String,
+        second: String,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]

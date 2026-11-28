@@ -1,7 +1,17 @@
 use std::collections::BTreeMap;
 
-use pulldown_cmark::{html, Event, HeadingLevel, Options, Parser, Tag};
+use pulldown_cmark::{Event, HeadingLevel, Options, Parser, Tag};
 use serde::{Deserialize, Serialize};
+use thiserror::Error;
+
+/// Why a markdown file's front-matter was rejected.
+#[derive(Debug, Error)]
+pub enum FrontmatterError {
+    #[error("missing front-matter")]
+    Missing,
+    #[error("{0}")]
+    Invalid(String),
+}
 
 /// Routing flags declared in markdown front-matter.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
@@ -112,24 +122,17 @@ pub fn resolve_handle(raw: &str) -> String {
         return format!("/media/{rest}");
     }
     if let Some(rest) = raw.strip_prefix("blog#") {
-        return format!("/blog/{rest}");
+        return format!("/blogs/{rest}");
     }
     if let Some(rest) = raw.strip_prefix("doc#") {
         return format!("/docs/{rest}");
     }
     if let Some(rest) = raw.strip_prefix("project#") {
-        return format!("/projects/{rest}");
+        // Projects have no route of their own: they are doc pages under docs/project.
+        return format!("/docs/project/{rest}");
     }
 
     raw.to_string()
-}
-
-fn normalize_handles(input: &str) -> String {
-    input
-        .replace("media#", "/media/")
-        .replace("blog#", "/blog/")
-        .replace("doc#", "/docs/")
-        .replace("project#", "/projects/")
 }
 
 fn heading_level_to_u8(level: HeadingLevel) -> u8 {
@@ -143,7 +146,7 @@ fn heading_level_to_u8(level: HeadingLevel) -> u8 {
     }
 }
 
-fn slugify(value: &str) -> String {
+pub(crate) fn slugify(value: &str) -> String {
     let mut out = String::with_capacity(value.len());
     let mut previous_dash = false;
 
@@ -169,14 +172,12 @@ fn reading_time_minutes(markdown: &str) -> usize {
     words.div_ceil(200)
 }
 
-fn parse_frontmatter_and_content(input: &str) -> (MarkdownMeta, String) {
+fn parse_frontmatter_and_content(input: &str) -> Result<(MarkdownMeta, String), FrontmatterError> {
     let matter = gray_matter::Matter::<gray_matter::engine::YAML>::new();
-    let (raw_meta, content) = match matter.parse::<MarkdownMeta>(input) {
-        Ok(parsed) => (parsed.data, parsed.content),
-        Err(_) => (None, input.to_string()),
-    };
-
-    let mut meta: MarkdownMeta = raw_meta.unwrap_or_default();
+    let parsed = matter
+        .parse::<MarkdownMeta>(input)
+        .map_err(|error| FrontmatterError::Invalid(error.to_string()))?;
+    let mut meta = parsed.data.ok_or(FrontmatterError::Missing)?;
 
     meta.image = resolve_handle(&meta.image);
     meta.links = meta
@@ -188,7 +189,7 @@ fn parse_frontmatter_and_content(input: &str) -> (MarkdownMeta, String) {
         })
         .collect();
 
-    (meta, normalize_handles(&content))
+    Ok((meta, parsed.content))
 }
 
 fn parser_options() -> Options {
@@ -198,13 +199,6 @@ fn parser_options() -> Options {
     options.insert(Options::ENABLE_STRIKETHROUGH);
     options.insert(Options::ENABLE_TASKLISTS);
     options
-}
-
-fn render_markdown_to_html(markdown: &str) -> String {
-    let parser = Parser::new_ext(markdown, parser_options());
-    let mut html_output = String::new();
-    html::push_html(&mut html_output, parser);
-    html_output
 }
 
 fn text_node(kind: &str, text: impl Into<String>) -> MarkdownNode {
@@ -236,7 +230,7 @@ fn append_ast_node(stack: &mut [AstFrame], root: &mut Vec<MarkdownNode>, node: M
     }
 }
 
-fn node_text(node: &MarkdownNode) -> String {
+pub(crate) fn node_text(node: &MarkdownNode) -> String {
     let mut text = node.text.clone();
     for child in &node.children {
         text.push_str(&node_text(child));
@@ -317,7 +311,8 @@ fn ast_node_from_tag(tag: Tag<'_>) -> MarkdownNode {
             dest_url, title, ..
         } => {
             let mut node = container_node("link");
-            node.attrs.insert("url".to_string(), dest_url.to_string());
+            node.attrs
+                .insert("url".to_string(), resolve_handle(&dest_url));
             if !title.is_empty() {
                 node.attrs.insert("title".to_string(), title.to_string());
             }
@@ -327,7 +322,8 @@ fn ast_node_from_tag(tag: Tag<'_>) -> MarkdownNode {
             dest_url, title, ..
         } => {
             let mut node = container_node("image");
-            node.attrs.insert("url".to_string(), dest_url.to_string());
+            node.attrs
+                .insert("url".to_string(), resolve_handle(&dest_url));
             if !title.is_empty() {
                 node.attrs.insert("title".to_string(), title.to_string());
             }
@@ -429,81 +425,110 @@ fn collect_headings(nodes: &[MarkdownNode], headings: &mut Vec<MarkdownHeading>)
     }
 }
 
-/// Parse a markdown string (optionally with YAML front-matter) into a full document.
-pub fn parse_markdown_document(input: &str) -> MarkdownDocument {
-    let (meta, normalized_content) = parse_frontmatter_and_content(input);
-    let nodes = parse_markdown_ast(&normalized_content);
+/// Parse a markdown string with its required YAML front-matter into a full document.
+pub fn parse_markdown_document(input: &str) -> Result<MarkdownDocument, FrontmatterError> {
+    let (meta, content) = parse_frontmatter_and_content(input)?;
+    let nodes = parse_markdown_ast(&content);
     let mut headings = Vec::new();
     collect_headings(&nodes, &mut headings);
 
-    MarkdownDocument {
+    Ok(MarkdownDocument {
         meta,
         content: MarkdownContent {
             format: "markdown_ast".to_string(),
             nodes,
         },
         headings,
-        reading_time_minutes: reading_time_minutes(&normalized_content),
-    }
-}
-
-/// Parse a markdown string (optionally with YAML front-matter) into HTML.
-///
-/// Returns both the parsed [`MarkdownMeta`] and the rendered HTML body.
-pub fn parse_markdown_to_html(input: &str) -> (MarkdownMeta, String) {
-    let (meta, normalized_content) = parse_frontmatter_and_content(input);
-    (meta, render_markdown_to_html(&normalized_content))
+        reading_time_minutes: reading_time_minutes(&content),
+    })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    fn parse(body: &str) -> MarkdownDocument {
+        parse_markdown_document(&format!("---\ntitle: T\n---\n{body}")).expect("parse")
+    }
+
+    fn find_attr(nodes: &[MarkdownNode], kind: &str, attr: &str) -> Option<String> {
+        nodes.iter().find_map(|node| {
+            if node.kind == kind {
+                return node.attrs.get(attr).cloned();
+            }
+            find_attr(&node.children, kind, attr)
+        })
+    }
+
     #[test]
-    fn parses_plain_markdown_without_frontmatter() {
-        let input = "# Hello\n\nThis is **bold**.";
-        let (meta, html) = parse_markdown_to_html(input);
-        assert_eq!(meta.title, "");
-        assert!(html.contains("<h1>Hello</h1>"));
-        assert!(html.contains("<strong>bold</strong>"));
+    fn rejects_markdown_without_frontmatter() {
+        assert!(matches!(
+            parse_markdown_document("# Hello\n\nThis is **bold**."),
+            Err(FrontmatterError::Missing)
+        ));
+    }
+
+    #[test]
+    fn rejects_invalid_frontmatter() {
+        let input = "---\ntitle: [unclosed\n---\nBody.";
+        assert!(matches!(
+            parse_markdown_document(input),
+            Err(FrontmatterError::Invalid(_))
+        ));
     }
 
     #[test]
     fn parses_frontmatter_and_body() {
         let input = "---\ntitle: My Post\ntags:\n  - rust\nmindmap:\n  include: true\n  maturity: advanced\n---\n\nContent here.";
-        let (meta, html) = parse_markdown_to_html(input);
-        assert_eq!(meta.title, "My Post");
-        assert_eq!(meta.tags, vec!["rust"]);
-        assert!(meta.mindmap.include);
-        assert_eq!(meta.mindmap.maturity, Some(TechnologyMaturity::Advanced));
-        assert!(html.contains("Content here."));
+        let doc = parse_markdown_document(input).expect("parse");
+        assert_eq!(doc.meta.title, "My Post");
+        assert_eq!(doc.meta.tags, vec!["rust"]);
+        assert!(doc.meta.mindmap.include);
+        assert_eq!(
+            doc.meta.mindmap.maturity,
+            Some(TechnologyMaturity::Advanced)
+        );
+        assert_eq!(doc.content.nodes[0].kind, "paragraph");
     }
 
     #[test]
     fn renders_tables() {
-        let input = "| A | B |\n|---|---|\n| 1 | 2 |\n";
-        let (_, html) = parse_markdown_to_html(input);
-        assert!(html.contains("<table>"));
+        let doc = parse("| A | B |\n|---|---|\n| 1 | 2 |\n");
+        assert_eq!(doc.content.nodes[0].kind, "table");
     }
 
     #[test]
     fn draft_defaults_to_false() {
-        let input = "---\ntitle: Draft Test\n---\nBody.";
-        let (meta, _) = parse_markdown_to_html(input);
-        assert!(!meta.draft);
+        assert!(!parse("Body.").meta.draft);
     }
 
     #[test]
     fn converts_media_handle_in_markdown_body() {
-        let input = "![Alt](media#sample.png)";
-        let (_, html) = parse_markdown_to_html(input);
-        assert!(html.contains("/media/sample.png"));
+        let doc = parse("![Alt](media#sample.png)");
+        assert_eq!(
+            find_attr(&doc.content.nodes, "image", "url").as_deref(),
+            Some("/media/sample.png")
+        );
+    }
+
+    #[test]
+    fn rewrites_handles_only_in_link_urls() {
+        let doc =
+            parse("[post](blog#x) [ext](https://x.io/mydoc#a) `doc#inline`\n\n```\ndoc#x\n```\n");
+        let serialized = serde_json::to_string(&doc.content).expect("serialize");
+        assert_eq!(
+            find_attr(&doc.content.nodes, "link", "url").as_deref(),
+            Some("/blogs/x")
+        );
+        assert!(serialized.contains("https://x.io/mydoc#a"));
+        assert!(serialized.contains("doc#inline"));
+        assert!(serialized.contains("doc#x\\n"));
+        assert_eq!(resolve_handle("project#kube"), "/docs/project/kube");
     }
 
     #[test]
     fn extracts_markdown_headings_for_sidebar() {
-        let input = "# Intro\n\n## Details";
-        let doc = parse_markdown_document(input);
+        let doc = parse("# Intro\n\n## Details");
         assert_eq!(doc.headings.len(), 2);
         assert_eq!(doc.headings[0].id, "intro");
         assert_eq!(doc.headings[1].level, 2);
@@ -511,8 +536,7 @@ mod tests {
 
     #[test]
     fn stores_markdown_as_json_ast_instead_of_source() {
-        let input = "# Hello\n\nBody with ![Alt](media#sample.png)";
-        let doc = parse_markdown_document(input);
+        let doc = parse("# Hello\n\nBody with ![Alt](media#sample.png)");
         assert_eq!(doc.content.format, "markdown_ast");
         assert!(!doc.content.nodes.is_empty());
         assert_eq!(doc.content.nodes[0].kind, "heading");

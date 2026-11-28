@@ -253,13 +253,21 @@ fn creates_output_bundle_with_required_files() {
     )
     .expect("doc");
 
+    fs::create_dir_all(output.join("public/mermaid")).expect("create stale dir");
+    fs::write(output.join("public/mermaid/stale.svg"), "<svg></svg>").expect("stale file");
+
     let db = build_content_database(&root).expect("db build");
-    create_content_output_bundle(&root, &output, &db).expect("bundle");
+    let bundle = prepare_content_output_bundle(&root, &output).expect("bundle");
+    finalize_content_output_bundle(&bundle, &db).expect("finalize");
 
     assert!(output.join("db.json").exists());
+    assert!(!output.join("db.json.tmp").exists());
     assert!(output.join("config.yaml").exists());
-    assert!(output.join("home.yaml").exists());
     assert!(output.join("public").is_dir());
+    assert!(
+        !output.join("public/mermaid/stale.svg").exists(),
+        "a new build should start from an empty public dir"
+    );
 
     fs::remove_dir_all(root).expect("cleanup root");
     fs::remove_dir_all(output).expect("cleanup output");
@@ -283,10 +291,10 @@ fn supports_two_stage_bundle_workflow() {
     )
     .expect("doc");
 
-    let (db, bundle) = build_content_database_and_prepare_bundle(&root, &output).expect("stage1");
+    let db = build_content_database(&root).expect("db build");
+    let bundle = prepare_content_output_bundle(&root, &output).expect("stage1");
 
     assert!(bundle.config_path.exists());
-    assert!(bundle.home_path.exists());
     assert!(bundle.public_dir.is_dir());
     assert!(!bundle.db_path.exists());
 
@@ -313,12 +321,12 @@ fn processes_media_references_and_writes_public_media() {
     fs::write(root.join("media/test.svg"), "<svg></svg>").expect("media file");
     fs::write(
         root.join("docs/index.md"),
-        "---\ntitle: Docs\nspec:\n  doc: true\nimage: media#test.svg\n---\n![Alt](media#test.svg)",
+        "---\ntitle: Docs\ndate: 2025-01-01\nspec:\n  doc: true\nimage: media#test.svg\n---\n![Alt](media#test.svg)",
     )
     .expect("doc");
 
-    let (mut db, bundle) =
-        build_content_database_and_prepare_bundle(&root, &output).expect("stage1");
+    let mut db = build_content_database(&root).expect("db build");
+    let bundle = prepare_content_output_bundle(&root, &output).expect("stage1");
     process_markdown_media_for_bundle(&root, &bundle, &mut db).expect("process media");
 
     let first_entry = db.entries.first().expect("entry");
@@ -355,7 +363,8 @@ fn processes_media_references_in_home_yaml_and_writes_public_media() {
     )
     .expect("doc");
 
-    let (_db, bundle) = build_content_database_and_prepare_bundle(&root, &output).expect("stage1");
+    let _db = build_content_database(&root).expect("db build");
+    let bundle = prepare_content_output_bundle(&root, &output).expect("stage1");
     process_home_yaml_media_for_bundle(&root, &bundle).expect("process home media");
 
     assert!(bundle.public_dir.join("media/timeline.svg").exists());
@@ -386,7 +395,8 @@ fn rewrites_history_img_url_to_40x40_thumbnail_in_bundle() {
     )
     .expect("doc");
 
-    let (_db, bundle) = build_content_database_and_prepare_bundle(&root, &output).expect("stage1");
+    let _db = build_content_database(&root).expect("db build");
+    let bundle = prepare_content_output_bundle(&root, &output).expect("stage1");
     process_home_yaml_media_for_bundle(&root, &bundle).expect("process home media");
 
     let rewritten_home = fs::read_to_string(&bundle.home_path).expect("read rewritten home");
@@ -423,49 +433,6 @@ fn rewrites_history_img_url_to_40x40_thumbnail_in_bundle() {
 }
 
 #[test]
-fn reuses_already_bundled_remote_home_img_url_assets() {
-    let root = temporary_directory();
-    let output = temporary_directory();
-
-    fs::create_dir_all(root.join("docs")).expect("create docs");
-    fs::create_dir_all(root.join("media")).expect("create media");
-    fs::write(root.join("config.yaml"), "port: 3000\nenv: test\n").expect("config");
-    fs::write(
-        root.join("home.yaml"),
-        "name: Test\npresentation: Hi\nshortDescription: SD\nusefulLinks:\n  - name: Remote\n    url: https://example.test\n    imgUrl: https://example.test/logo.png\n",
-    )
-    .expect("home");
-    fs::write(
-        root.join("docs/index.md"),
-        "---\ntitle: Docs\nspec:\n  doc: true\n---\nHome",
-    )
-    .expect("doc");
-
-    let (_db, bundle) = build_content_database_and_prepare_bundle(&root, &output).expect("stage1");
-
-    fs::create_dir_all(bundle.public_dir.join("media")).expect("create bundle media");
-    let remote_path = bundle.public_dir.join("media/remote-4feef726406519c3.png");
-    ImageBuffer::<Rgba<u8>, Vec<u8>>::from_pixel(32, 32, Rgba([0, 255, 0, 255]))
-        .save(&remote_path)
-        .expect("write cached remote png");
-    fs::write(
-        &bundle.home_path,
-        "name: Test\npresentation: Hi\nshortDescription: SD\nusefulLinks:\n  - name: Remote\n    url: https://example.test\n    imgUrl: /public/media/remote-4feef726406519c3.png\n",
-    )
-    .expect("rewrite staged home");
-
-    process_home_yaml_media_for_bundle(&root, &bundle).expect("process home media");
-
-    assert!(
-        remote_path.exists(),
-        "cached remote image should remain available in bundle"
-    );
-
-    fs::remove_dir_all(root).expect("cleanup root");
-    fs::remove_dir_all(output).expect("cleanup output");
-}
-
-#[test]
 fn rewrites_useful_links_img_url_to_40x40_thumbnail_in_bundle() {
     let root = temporary_directory();
     let output = temporary_directory();
@@ -475,27 +442,20 @@ fn rewrites_useful_links_img_url_to_40x40_thumbnail_in_bundle() {
     fs::write(root.join("config.yaml"), "port: 3000\nenv: test\n").expect("config");
     fs::write(
         root.join("home.yaml"),
-        "name: Test\npresentation: Hi\nshortDescription: SD\nusefulLinks:\n  - name: Remote\n    url: https://example.test\n    imgUrl: https://example.test/logo.png\n",
+        "name: Test\npresentation: Hi\nshortDescription: SD\nusefulLinks:\n  - name: Remote\n    url: https://example.test\n    imgUrl: media#logo.png\n",
     )
     .expect("home");
+    ImageBuffer::<Rgba<u8>, Vec<u8>>::from_pixel(160, 80, Rgba([0, 255, 0, 255]))
+        .save(root.join("media/logo.png"))
+        .expect("write png");
     fs::write(
         root.join("docs/index.md"),
         "---\ntitle: Docs\nspec:\n  doc: true\n---\nHome",
     )
     .expect("doc");
 
-    let (_db, bundle) = build_content_database_and_prepare_bundle(&root, &output).expect("stage1");
-
-    fs::create_dir_all(bundle.public_dir.join("media")).expect("create bundle media");
-    let remote_path = bundle.public_dir.join("media/remote-4feef726406519c3.png");
-    ImageBuffer::<Rgba<u8>, Vec<u8>>::from_pixel(160, 80, Rgba([0, 255, 0, 255]))
-        .save(&remote_path)
-        .expect("write cached remote png");
-    fs::write(
-        &bundle.home_path,
-        "name: Test\npresentation: Hi\nshortDescription: SD\nusefulLinks:\n  - name: Remote\n    url: https://example.test\n    imgUrl: /public/media/remote-4feef726406519c3.png\n",
-    )
-    .expect("rewrite staged home");
+    let _db = build_content_database(&root).expect("db build");
+    let bundle = prepare_content_output_bundle(&root, &output).expect("stage1");
 
     process_home_yaml_media_for_bundle(&root, &bundle).expect("process home media");
 
@@ -550,7 +510,7 @@ fn full_workflow_helper_builds_and_finalizes_bundle() {
     fs::write(root.join("media/home-icon.svg"), "<svg></svg>").expect("home media file");
     fs::write(
         root.join("docs/index.md"),
-        "---\ntitle: Docs\nspec:\n  doc: true\nimage: media#icon.svg\n---\n![Alt](media#icon.svg)",
+        "---\ntitle: Docs\ndate: 2025-01-01\nspec:\n  doc: true\nimage: media#icon.svg\n---\n![Alt](media#icon.svg)",
     )
     .expect("doc");
     fs::write(
@@ -559,7 +519,21 @@ fn full_workflow_helper_builds_and_finalizes_bundle() {
     )
     .expect("blog");
 
+    fs::write(root.join("media/secret.svg"), "<svg></svg>").expect("draft media file");
+    fs::write(
+        root.join("blogs/secret.md"),
+        "---\ntitle: Secret\ndate: 2025-01-02\ndraft: true\nimage: media#secret.svg\n---\n![s](media#secret.svg)",
+    )
+    .expect("draft blog");
+    fs::create_dir_all(output.join("public/media")).expect("create stale dir");
+    fs::write(output.join("public/media/stale.svg"), "<svg></svg>").expect("stale file");
+
     let (db, bundle) = build_content_database_and_bundle(&root, &output).expect("full workflow");
+
+    assert!(!bundle.public_dir.join("media/stale.svg").exists());
+    assert!(!bundle.public_dir.join("media/secret.svg").exists());
+    assert!(!bundle.public_dir.join("minia/blogs_secret.webp").exists());
+    assert!(bundle.public_dir.join("minia/blogs_first.webp").exists());
 
     assert!(bundle.db_path.exists());
     assert!(bundle.config_path.exists());
@@ -607,7 +581,10 @@ fn rewrites_mermaid_codeblocks_to_svg_images() {
                 project: false,
                 doc: true,
             },
-            dates: ContentDates::default(),
+            dates: ContentDates {
+                released_at: "2024-01-01".to_string(),
+                ..ContentDates::default()
+            },
             draft: false,
             tags: vec![],
             techno: vec![],
@@ -654,4 +631,46 @@ fn rewrites_mermaid_codeblocks_to_svg_images() {
     assert!(bundle.public_dir.join("mermaid").is_dir());
 
     fs::remove_dir_all(output).expect("cleanup");
+}
+
+#[test]
+fn media_references_reject_path_traversal() {
+    assert_eq!(
+        media_reference_to_relative_path("media#techno/rust.png").as_deref(),
+        Some("techno/rust.png")
+    );
+    assert_eq!(
+        media_reference_to_relative_path("media#../secret.png"),
+        None
+    );
+    assert_eq!(media_reference_to_relative_path("/media//etc/passwd"), None);
+    assert_eq!(media_reference_to_relative_path("media#"), None);
+    assert_eq!(safe_relative_path("cv/../../x.pdf"), None);
+}
+
+#[test]
+fn duplicate_handles_fail_the_build() {
+    let root = temporary_directory();
+    fs::create_dir_all(root.join("blogs")).expect("create blogs");
+    fs::write(root.join("blogs/My Post.md"), "---\ntitle: A\n---\nA").expect("first");
+    fs::write(root.join("blogs/my-post.md"), "---\ntitle: B\n---\nB").expect("second");
+
+    let error = build_content_database(&root).expect_err("duplicate handle");
+    assert!(
+        matches!(error, ContentDatabaseError::DuplicateHandle { ref handle, .. } if handle == "blogs/my-post")
+    );
+
+    fs::remove_dir_all(root).expect("cleanup");
+}
+
+#[test]
+fn invalid_frontmatter_fails_the_build_naming_the_file() {
+    let root = temporary_directory();
+    fs::create_dir_all(root.join("blogs")).expect("create blogs");
+    fs::write(root.join("blogs/broken.md"), "---\ntitle: [oops\n---\nBody").expect("write");
+
+    let error = build_content_database(&root).expect_err("bad front-matter");
+    assert!(error.to_string().contains("broken.md"));
+
+    fs::remove_dir_all(root).expect("cleanup");
 }
