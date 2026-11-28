@@ -190,6 +190,7 @@ pub fn without_title_heading(mut content: MarkdownContent, title: &str) -> Markd
 /// Renders markdown with an optional sticky table of contents on the right.
 #[component]
 pub fn MarkdownWithToc(content: MarkdownContent) -> impl IntoView {
+    let t = crate::i18n::use_translations();
     let entries = extract_headings(&content.nodes);
     // A single heading is not a table of contents.
     let has_toc = entries.len() > 1;
@@ -198,11 +199,24 @@ pub fn MarkdownWithToc(content: MarkdownContent) -> impl IntoView {
         view! {
             <div class="flex min-w-0 gap-4">
                 <div class="flex-1 min-w-0">
+                    // Below lg there is no room for the side column: a collapsed summary instead.
+                    <details class="group lg:hidden mb-6 rounded border border-foreground/15">
+                        <summary class="flex cursor-pointer select-none list-none items-center gap-2 px-4 min-h-11 text-sm text-foreground [&::-webkit-details-marker]:hidden">
+                            <svg viewBox="0 0 16 16" class="h-3.5 w-3.5 transition-transform group-open:rotate-90 motion-reduce:transition-none" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                                <path d="M6 4l4 4-4 4" />
+                            </svg>
+                            {move || t.get().toc_label}
+                        </summary>
+                        <div class="border-t border-foreground/15 p-4">
+                            <TableOfContents entries=entries.clone() show_title=false />
+                        </div>
+                    </details>
                     <MarkdownRenderer content=content />
                 </div>
-                <aside class="hidden lg:block w-48 shrink-0">
-                    <div class="sticky top-6 border border-foreground/15 rounded-lg p-4 bg-background/70 backdrop-blur-sm">
-                        <TableOfContents entries=entries />
+                <aside class="hidden lg:block w-48 2xl:w-64 shrink-0">
+                    // Below the sticky navbar (3.5rem), and scrollable when the page has many headings.
+                    <div class="sticky top-20 max-h-[calc(100svh-6rem)] overflow-auto border border-foreground/15 rounded-lg p-4 bg-background/70 backdrop-blur-sm">
+                        <TableOfContents entries=entries show_title=true />
                     </div>
                 </aside>
             </div>

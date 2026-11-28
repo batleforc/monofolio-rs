@@ -31,7 +31,8 @@ pub fn extract_headings(nodes: &[MarkdownNode]) -> Vec<TocEntry> {
 
 /// Renders a sticky table of contents from a list of `TocEntry`.
 #[component]
-pub fn TableOfContents(entries: Vec<TocEntry>) -> impl IntoView {
+pub fn TableOfContents(entries: Vec<TocEntry>, show_title: bool) -> impl IntoView {
+    let t = crate::i18n::use_translations();
     if entries.is_empty() {
         return ().into_any();
     }
@@ -39,8 +40,8 @@ pub fn TableOfContents(entries: Vec<TocEntry>) -> impl IntoView {
     let min_level = entries.iter().map(|e| e.level).min().unwrap_or(1);
 
     view! {
-        <nav class="text-sm">
-            <p class="font-semibold mb-2 text-foreground">"Table des matières"</p>
+        <nav aria-label=move || t.get().toc_label class="text-sm">
+            {show_title.then(|| view! { <p class="font-semibold mb-2 text-foreground">{move || t.get().toc_label}</p> })}
             <ul class="space-y-1">
                 {entries
                     .into_iter()
