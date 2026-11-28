@@ -56,7 +56,7 @@ pub fn BlogReferencePage() -> impl IntoView {
                     }
 
                     view! {
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 min-[1920px]:grid-cols-4 gap-4">
                             {blog_entries
                                 .get()
                                 .into_iter()

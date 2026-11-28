@@ -38,7 +38,7 @@ fn LatestProjectsSection(projects: Vec<ProjectSummary>) -> impl IntoView {
         <section>
             <SectionInner>
                 <SectionTitle>{title}</SectionTitle>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 min-[1920px]:grid-cols-4 gap-4">
                     {if latest_projects.is_empty() {
                         view! {
                             <Card class="p-4 md:col-span-2">

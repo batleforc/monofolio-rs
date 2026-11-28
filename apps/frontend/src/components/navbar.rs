@@ -173,7 +173,7 @@ pub fn NavBar() -> impl IntoView {
                 }
             }
             class="sticky top-0 z-50 border-b border-border bg-background/95 cyber-grid-bg">
-            <div class="max-w-5xl mx-auto px-5 h-14 flex items-center gap-4">
+            <div class="w-full mx-auto px-5 sm:px-8 2xl:px-16 h-14 flex items-center gap-4">
                 <a
                     href="/"
                     class="font-mono font-bold text-xl text-primary tracking-tight cyber-text-glow"
@@ -324,7 +324,7 @@ pub fn NavBar() -> impl IntoView {
 
             <Show when=move || mobile_menu_open.get()>
                 <div id="mobile-menu" class="md:hidden border-t border-border bg-background">
-                    <div class="max-w-5xl mx-auto px-5 py-4 flex flex-col gap-4">
+                    <div class="w-full mx-auto px-5 sm:px-8 2xl:px-16 py-4 flex flex-col gap-4">
                         <nav class="flex min-w-0 flex-col" aria-label=main_nav_label>
                             {NAV_ITEMS
                                 .iter()

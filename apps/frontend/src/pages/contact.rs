@@ -96,7 +96,7 @@ pub fn ContactPage() -> impl IntoView {
                                 let links = data.url.clone();
 
                                 view! {
-                                    <Card class="p-6 max-w-2xl">
+                                    <Card class="p-6">
                                         {email
                                             .map(|email| {
                                                 let mailto = format!("mailto:{email}");

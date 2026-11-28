@@ -436,9 +436,9 @@ fn QuestJournal(projects: Vec<ProjectSummary>) -> impl IntoView {
                     />
                 </label>
                 <details class="group">
-                    <summary class="inline-flex items-center gap-2 min-h-11 cursor-pointer list-none font-mono text-sm text-primary [&::-webkit-details-marker]:hidden">
-                        {move || t.get().projects_more_filters}
-                        <span class="text-muted-foreground">
+                    <summary class="inline-flex flex-wrap items-center gap-x-2 min-h-11 cursor-pointer list-none font-mono text-sm text-primary [&::-webkit-details-marker]:hidden">
+                        <span class="whitespace-nowrap">{move || t.get().projects_more_filters}</span>
+                        <span class="whitespace-nowrap text-muted-foreground">
                             {move || format!("· {}", active_filters_label(filters.with(Filters::active_selects), lang.get()))}
                         </span>
                         <svg class="transition-transform group-open:rotate-180 motion-reduce:transition-none" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
@@ -514,13 +514,15 @@ fn QuestJournal(projects: Vec<ProjectSummary>) -> impl IntoView {
                         <section aria-labelledby="quests-main" class="flex flex-col gap-5">
                             <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
                                 <h2 id="quests-main" class="font-mono text-2xl sm:text-3xl font-bold">{move || t.get().projects_main_heading}</h2>
-                                {j.upcoming.iter().cloned().map(|next| view! {
-                                    <p class="flex items-center gap-2.5 text-sm text-muted-foreground">
-                                        {move || t.get().projects_next_main}
-                                        <QuestLink project=next class="text-foreground underline decoration-muted-foreground underline-offset-4 hover:decoration-primary" />
-                                        <Stamp status=QuestStatus::Planned upcoming=true />
-                                    </p>
-                                }).collect_view()}
+                                <div class="flex flex-wrap gap-x-8 gap-y-2">
+                                    {j.upcoming.iter().cloned().map(|next| view! {
+                                        <p class="flex items-center gap-2.5 text-sm text-muted-foreground">
+                                            {move || t.get().projects_next_main}
+                                            <QuestLink project=next class="text-foreground underline decoration-muted-foreground underline-offset-4 hover:decoration-primary" />
+                                            <Stamp status=QuestStatus::Planned upcoming=true />
+                                        </p>
+                                    }).collect_view()}
+                                </div>
                             </div>
                             {j.mains.into_iter().map(|main| view! { <MainQuestBlock main=main /> }).collect_view()}
                         </section>
@@ -626,7 +628,7 @@ fn MainQuestBlock(main: MainQuest) -> impl IntoView {
         <div>
             <Plate class="p-6 sm:p-10">
                 <article aria-labelledby=labelled_by class="flex flex-wrap gap-8">
-                    <div class="flex-[1_1_28rem] min-w-0 flex flex-col gap-3.5">
+                    <div class="flex-[1_1_28rem] max-w-[72ch] min-w-0 flex flex-col gap-3.5">
                         <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
                             <h3 id=heading_id class="font-mono text-3xl sm:text-4xl font-bold leading-tight">{node.title.clone()}</h3>
                             <Stamp status=status />
@@ -636,7 +638,7 @@ fn MainQuestBlock(main: MainQuest) -> impl IntoView {
                             {node.techno.iter().cloned().map(|item| view! { <TagBadge>{item}</TagBadge> }).collect_view()}
                         </div>
                     </div>
-                    <div class="flex-[0_1_15rem] flex flex-col justify-end gap-3">
+                    <div class="flex-[0_1_auto] flex flex-col justify-end gap-3">
                         <p class="font-mono text-sm text-muted-foreground">{stats}</p>
                         <a href=follow class=format!("{primary} self-start")>
                             {move || t.get().projects_follow}

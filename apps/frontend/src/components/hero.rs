@@ -121,7 +121,7 @@ pub fn Hero(data: HomeResponse) -> impl IntoView {
 
     view! {
         <section class="relative overflow-hidden min-h-[calc(100svh-3.5rem)] flex items-center cyber-grid-bg before:absolute before:inset-0 before:bg-[radial-gradient(ellipse_70%_60%_at_70%_30%,oklch(from_var(--primary)_l_c_h_/_0.14),transparent_70%)] before:pointer-events-none">
-            <div class="relative max-w-5xl mx-auto px-5 py-20 w-full">
+            <div class="relative w-full mx-auto px-5 sm:px-8 2xl:px-16 py-20">
                 <p class="text-muted-foreground mb-2 font-mono text-sm tracking-widest uppercase">
                     {move || t.get().hero_greeting}
                 </p>

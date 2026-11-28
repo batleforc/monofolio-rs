@@ -16,7 +16,7 @@ pub fn SiteFooter() -> impl IntoView {
 
     view! {
         <footer class="border-t border-border/70">
-            <div class="max-w-5xl mx-auto px-5 py-10 flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
+            <div class="w-full mx-auto px-5 sm:px-8 2xl:px-16 py-10 flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
                 <div class="flex flex-col gap-1">
                     <p class="text-sm text-muted-foreground">
                         {move || t.get().home_footer_tagline}

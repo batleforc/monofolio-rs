@@ -185,7 +185,7 @@ pub fn DocsLayout(nav: Vec<DocSidebarItem>, children: Children) -> impl IntoView
     };
 
     view! {
-        <div class="mx-auto w-full max-w-[90rem] px-5 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-10">
+        <div class="w-full mx-auto px-5 sm:px-8 2xl:px-16 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] 2xl:grid-cols-[18rem_minmax(0,1fr)] lg:gap-10">
             <details class="group lg:hidden mt-6 rounded border border-foreground/15">
                 <summary class="flex cursor-pointer select-none list-none items-center gap-2 px-4 py-2.5 text-sm text-foreground [&::-webkit-details-marker]:hidden">
                     <svg viewBox="0 0 16 16" class="h-3.5 w-3.5 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">

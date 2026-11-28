@@ -176,7 +176,7 @@ fn MoreAboutContent(data: HomeResponse) -> impl IntoView {
         <section class="border-b border-border/70 cyber-grid-bg">
             <SectionInner>
                 <PageTitle>{title}</PageTitle>
-                <Card class="p-6 max-w-4xl">
+                <Card class="p-6">
                     <div class="flex flex-col gap-3">
                         {move || {
                             let text = match lang.get() {
@@ -197,7 +197,7 @@ fn MoreAboutContent(data: HomeResponse) -> impl IntoView {
                     </div>
                 </Card>
 
-                <Card class="p-4 mt-4 max-w-4xl">
+                <Card class="p-4 mt-4">
                     <p class="text-foreground font-medium mb-2">{links_label}</p>
                     <div class="flex flex-wrap gap-3">
                         {social_links_intro

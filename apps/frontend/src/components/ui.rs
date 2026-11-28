@@ -18,19 +18,19 @@ clx! { PageTitle, h1, "text-3xl sm:text-4xl leading-tight text-balance font-mono
 clx! { SectionTitle, h2, "text-2xl font-mono font-bold tracking-tight mb-8 relative inline-block after:block after:h-[2px] after:w-10 after:bg-primary after:rounded-sm after:mt-1 cyber-text-glow" }
 
 // Inner wrapper that centres content and adds responsive horizontal padding.
-clx! { SectionInner, div, "max-w-5xl mx-auto px-5 py-16" }
+clx! { SectionInner, div, "w-full mx-auto px-5 sm:px-8 2xl:px-16 py-16" }
 
 // Section wrapper with consistent page spacing.
 clx! { PageSection, section, "py-16" }
 
 // Content wrapper for fixed max width inside sections.
-clx! { SectionContent, div, "max-w-5xl mx-auto px-5" }
+clx! { SectionContent, div, "w-full mx-auto px-5 sm:px-8 2xl:px-16" }
 
 // Alternate card style for content panels.
 clx! { PanelCard, div, "rounded border border-primary/70 bg-card text-card-foreground shadow-sm transition-colors" }
 
 // Markdown article: reading measure capped at ~72 characters per line.
-clx! { ProseContent, article, "max-w-[72ch] text-base leading-relaxed text-pretty [&>:first-child]:mt-0" }
+clx! { ProseContent, article, "max-w-none text-base leading-relaxed text-pretty [&>:first-child]:mt-0 [&_:is(p,ul,ol,blockquote,h1,h2,h3,h4)]:max-w-[120ch]" }
 
 // Reusable tag badge for metadata chips.
 clx! { TagBadge, span, "inline-flex items-center px-2 py-0.5 rounded border border-border text-[0.7rem] text-muted-foreground transition-colors" }

@@ -92,7 +92,7 @@ pub fn ArticleItem(article: ProjectSummary, #[prop(into)] class: String) -> impl
         view! {
             <span class="flex items-center gap-2 min-h-11 text-muted-foreground">
                 {article.title}
-                <span class="font-mono text-xs">{move || format!("({})", t.get().status_planned.to_lowercase())}</span>
+                <span class="shrink-0 whitespace-nowrap font-mono text-xs">{move || format!("({})", t.get().status_planned.to_lowercase())}</span>
             </span>
         }
         .into_any()

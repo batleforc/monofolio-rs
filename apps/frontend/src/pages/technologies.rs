@@ -360,7 +360,7 @@ fn TechnologyBranch(
                     <div class=if is_technology {
                         "ml-4 border-l border-border/50 pl-4 space-y-3"
                     } else if direct_leaf_grid {
-                        "grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3"
+                        "grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 min-[1920px]:grid-cols-4"
                     } else if depth == 0 {
                         "space-y-5"
                     } else {
