@@ -43,7 +43,7 @@ dbg_macro = "deny"
 [workspace.dependencies]
 actix-files = { version = "0.7" }
 # Actix
-actix-web = { version = "4", features = ["macros"] }
+actix-web = { version = "4", default-features = false, features = ["macros", "compress-brotli", "compress-gzip", "compress-zstd"] }
 
 anyhow = "1"
 # Async
@@ -51,7 +51,7 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 # Leptos
 leptos = { version = "0.8" }
-leptos_actix = { version = "0.8" }
+leptos_actix = { version = "0.8", default-features = false }
 leptos_meta = { version = "0.8" }
 leptos_router = { version = "0.8" }
 

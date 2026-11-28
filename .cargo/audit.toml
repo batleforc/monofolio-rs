@@ -1,3 +1,11 @@
 # source: batlehub@20879e5 (.cargo/audit.toml).
 # cargo-audit configuration
-# All advisories must be resolved — no suppressions.
+# No suppressions, except the dated exceptions mirrored from deny.toml's
+# [advisories] ignore (the reasons are there). `task audit:expiry` fails once
+# an expiry is past.
+[advisories]
+ignore = [
+    "RUSTSEC-2026-0443", # actix-files 0.6, Windows-only; leptos_actix 0.9 retires it. expires 2027-02-28
+    "RUSTSEC-2024-0436", # paste unmaintained, compile-time proc-macro. expires 2027-02-28
+    "RUSTSEC-2026-0192", # ttf-parser unmaintained, build-time only. expires 2027-02-28
+]

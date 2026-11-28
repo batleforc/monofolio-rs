@@ -20,10 +20,24 @@ all-features = true
 db-urls = ["https://github.com/rustsec/advisory-db"]
 # Yanked crates are treated as a failure — a yank usually means "do not use".
 yanked = "deny"
-# Mirror the "no suppressions" stance of .cargo/audit.toml: nothing ignored.
-# If an entry ever lands here it carries the advisory id, why it does not apply,
-# who checked, the date, and the upstream issue that will retire it.
-ignore = []
+# No suppressions, except where no version exists to move to and the code is
+# shown unreachable. Each entry: why it does not apply, who checked and when,
+# what retires it, and an expiry (`task audit:expiry` fails once it is past).
+# Keep in step with .cargo/audit.toml.
+ignore = [
+    # actix-files 0.6 (held by leptos_actix 0.8; ours is 0.7.5): hidden-file disclosure
+    # through Windows 8.3 short names. The server only runs on Linux (distroless).
+    # Checked 2026-11-29 by Max Batleforc. Retired by leptos_actix 0.9. expires 2027-02-28
+    { id = "RUSTSEC-2026-0443", reason = "Windows-only path issue; Linux server; retired by leptos_actix 0.9; expires 2027-02-28" },
+    # paste: unmaintained, no advisory against its code. A proc-macro run at compile
+    # time (leptos -> either_of), nothing of it ships. Checked 2026-11-29 by Max
+    # Batleforc. Retired when leptos drops it. expires 2027-02-28
+    { id = "RUSTSEC-2024-0436", reason = "unmaintained compile-time proc-macro via leptos; expires 2027-02-28" },
+    # ttf-parser: unmaintained, no advisory against its code. Only in content-build
+    # (mermaid-rs-renderer -> fontdb), on our own diagrams at build time; not in the
+    # server binary. Checked 2026-11-29 by Max Batleforc. expires 2027-02-28
+    { id = "RUSTSEC-2026-0192", reason = "unmaintained; build-time only (content-build), trusted input; expires 2027-02-28" },
+]
 
 # ── Bans ──────────────────────────────────────────────────────────────────────
 [bans]
@@ -60,7 +74,6 @@ skip = [
     { name = "getrandom", version = "0.3" },  # held by rand_core (latest 0.4.3)
     { name = "gloo-net", version = "0.6" },  # held by leptos_router, server_fn (latest 0.8.0)
     { name = "gloo-utils", version = "0.2" },  # held by gloo-net (latest 0.3.1)
-    { name = "h2", version = "0.3" },  # held by actix-http (latest 0.4.21). RUSTSEC-2026-0258: actix-web/actix-http `http2` is on through 7 crates' default features, so h2 0.3 cannot be removed; h2c is off at runtime (main.rs auto_h2c(false)). Belongs in `deny` once actix-http moves to h2 0.4.
     { name = "hashbrown", version = "0.15" },  # held by hashlink (latest 0.17.2)
     { name = "http", version = "0.2" },  # held by actix-http, actix-router, h2 (latest 1.5.0)
     { name = "itertools", version = "0.14" },  # held by leptos_macro, reactive_stores, tachys (latest 0.15.0)
@@ -82,16 +95,19 @@ deny = [
     # Crates removed from the tree for a security reason. Denying them turns
     # "removed by a bump/patch/feature flag" into a CI-failing invariant: if a
     # dependency bump silently drags one back in, the build breaks. Each entry
-    # names the advisory and how it was removed. Real examples from batlehub:
+    # names the advisory and how it was removed. Batlehub's example first, then ours:
     #
     # RUSTSEC-2023-0071 (Marvin attack) — pulled in via sqlx-mysql, removed by
     # patching sqlx-mysql out.
     # { name = "rsa" },
     #
-    # RUSTSEC-2026-0258 — fixed in h2 0.4.16, no 0.3 backport. Removed by
-    # turning off actix-web's `http2` default feature; this stops a future
-    # `default-features = true` from quietly reintroducing it.
-    # { name = "h2", version = "<0.4" },
+    # RUSTSEC-2026-0258 (h2 unbounded empty DATA frames, no 0.3 backport):
+    # removed by building actix-web without `http2` (workspace Cargo.toml,
+    # leptos_actix without `actix-default`).
+    { name = "h2", version = "<0.4" },
+    # RUSTSEC-2026-0594 (cookie private nonces repeat across forks): removed
+    # with actix-web's `cookies` feature, which nothing here uses.
+    { name = "cookie", version = "<0.18.3" },
 ]
 
 # ── Licenses ──────────────────────────────────────────────────────────────────

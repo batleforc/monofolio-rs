@@ -8,13 +8,19 @@ tasks:
   audit:
     desc: "The mandatory audit: Rust advisories + bans, frontend advisories, image CVEs"
     cmds:
+      - task: audit:expiry
       - task: audit:rust
       - task: deny
       - task: ui:audit
       - task: audit:image
 
+  audit:expiry:
+    desc: "Fail when a dated advisory exception in deny.toml or .cargo/audit.toml is past its expiry"
+    cmds:
+      - ./scripts/check-exception-expiry.sh
+
   audit:rust:
-    desc: Check Rust dependencies for security vulnerabilities (RUSTSEC; no suppressions, see .cargo/audit.toml)
+    desc: Check Rust dependencies for security vulnerabilities (RUSTSEC; dated exceptions only, see .cargo/audit.toml)
     cmds:
       - cargo audit
 
