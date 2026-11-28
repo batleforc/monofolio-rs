@@ -11,7 +11,9 @@ pub use database::{
     TechnologyMindmapEntry,
 };
 pub use home::{HistoryEntry, HomeConfig, SocialLink};
-pub use markdown::{MarkdownContent, MarkdownHeading, MarkdownNode, TechnologyMaturity};
+pub use markdown::{
+    MarkdownContent, MarkdownHeading, MarkdownNode, StackLayer, StackMeta, TechnologyMaturity,
+};
 
 /// Public origin of the site, used for absolute URLs (canonical, sitemap, RSS).
 pub const SITE_URL: &str = "https://maxleriche.net";

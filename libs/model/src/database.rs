@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::markdown::{MarkdownContent, MarkdownHeading, TechnologyMaturity};
+use crate::markdown::{MarkdownContent, MarkdownHeading, StackMeta, TechnologyMaturity};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
 pub struct ContentKind {
@@ -61,6 +61,8 @@ pub struct ContentEntry {
     pub reading_time_minutes: usize,
     pub toc: Vec<MarkdownHeading>,
     pub content: MarkdownContent,
+    #[serde(default)]
+    pub stack: Option<StackMeta>,
 }
 
 impl ContentEntry {

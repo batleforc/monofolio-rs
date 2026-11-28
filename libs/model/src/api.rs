@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     BlogTimelineEntry, ContentDatabase, ContentEntry, HistoryEntry, HomeConfig, MarkdownContent,
-    SocialLink,
+    SocialLink, StackLayer,
 };
 
 /// A lightweight project summary derived from a [`ContentEntry`].
@@ -111,6 +111,21 @@ pub enum DocSidebarItemKind {
     Folder,
     /// A directory that has an associated `index.md` file.
     FolderWithIndex,
+}
+
+/// A visible doc page placed on the stack map, with its relations resolved to handles.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct DocStackNode {
+    pub title: String,
+    pub handle: String,
+    pub description: String,
+    /// `None` for pages that do not declare `stack.layer`.
+    pub layer: Option<StackLayer>,
+    pub depends_on: Vec<String>,
+    /// Inverse of `depends_on`, computed by the API.
+    pub used_by: Vec<String>,
+    pub updated_at: String,
 }
 
 /// Recursive doc sidebar tree node.

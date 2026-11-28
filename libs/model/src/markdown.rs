@@ -14,6 +14,41 @@ pub enum TechnologyMaturity {
     Expert,
 }
 
+/// Layer of the self-hosted stack a doc page belongs to, top (languages) to bottom.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum StackLayer {
+    Languages,
+    Cicd,
+    Gitops,
+    Applications,
+    Kubernetes,
+    Data,
+    Foundation,
+}
+
+impl StackLayer {
+    pub const ALL: [StackLayer; 7] = [
+        StackLayer::Languages,
+        StackLayer::Cicd,
+        StackLayer::Gitops,
+        StackLayer::Applications,
+        StackLayer::Kubernetes,
+        StackLayer::Data,
+        StackLayer::Foundation,
+    ];
+}
+
+/// `stack:` front matter: where a doc page plugs into the stack.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct StackMeta {
+    pub layer: StackLayer,
+    /// Slugs of other doc pages (last segment of their handle, e.g. `argocd`).
+    #[serde(default)]
+    pub depends_on: Vec<String>,
+}
+
 /// A heading found while parsing markdown.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct MarkdownHeading {

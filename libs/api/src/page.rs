@@ -58,6 +58,7 @@ mod tests {
         ContentDatabase {
             generated_at_unix: 0,
             entries: vec![ContentEntry {
+                stack: None,
                 title: "Doc page".to_string(),
                 description: "A page".to_string(),
                 handle: "docs/guide/getting-started".to_string(),

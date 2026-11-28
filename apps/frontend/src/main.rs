@@ -305,6 +305,7 @@ mod tests {
         let database = ContentDatabase {
             generated_at_unix: 0,
             entries: vec![ContentEntry {
+                stack: None,
                 title: "Post".to_string(),
                 description: String::new(),
                 handle: "blogs/test".to_string(),

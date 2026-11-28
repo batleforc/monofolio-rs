@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use pulldown_cmark::{Event, HeadingLevel, Options, Parser, Tag};
 use serde::{Deserialize, Serialize};
 
-pub use model::{MarkdownContent, MarkdownHeading, MarkdownNode, TechnologyMaturity};
+pub use model::{MarkdownContent, MarkdownHeading, MarkdownNode, StackMeta, TechnologyMaturity};
 use thiserror::Error;
 
 /// Why a markdown file's front-matter was rejected.
@@ -68,6 +68,8 @@ pub struct MarkdownMeta {
     pub image: String,
     #[serde(default)]
     pub mindmap: MindmapMeta,
+    #[serde(default)]
+    pub stack: Option<StackMeta>,
     #[serde(default = "default_release_true")]
     pub release: bool,
 }

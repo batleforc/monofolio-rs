@@ -21,6 +21,7 @@ pub fn api_v1_scope(
         .service(content_db::get_content_database_status)
         .service(nav::get_blog_nav)
         .service(nav::get_doc_nav)
+        .service(nav::get_doc_stack)
         .service(nav::get_projects_nav)
         .service(nav::get_technology_mindmap)
         .service(nav::get_search_index)

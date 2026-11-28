@@ -3,11 +3,11 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use crate::store::ContentStore;
 use actix_web::{get, web::Data, HttpResponse, Responder};
 pub use model::api::{
-    BlogSidebarEntry, DocSidebarItem, DocSidebarItemKind, ProjectSummary, SearchEntry,
-    TechnologyMindmapNode,
+    BlogSidebarEntry, DocSidebarItem, DocSidebarItemKind, DocStackNode, ProjectSummary,
+    SearchEntry, TechnologyMindmapNode,
 };
 use model::{ContentDatabase, SidebarItem, TechnologyMaturity, TechnologyMindmapEntry};
-use tracing::{info, instrument};
+use tracing::{info, instrument, warn};
 
 fn segment_to_title(segment: &str) -> String {
     segment
@@ -105,6 +105,57 @@ pub fn build_doc_sidebar(database: &ContentDatabase) -> Vec<DocSidebarItem> {
         .iter()
         .filter_map(|item| doc_sidebar_item_from(item, &known_handles))
         .collect()
+}
+
+/// Every visible doc page with its stack layer and relations. `depends_on` slugs are the last
+/// handle segment of another doc page; unknown slugs are dropped with a warning.
+pub fn build_doc_stack(database: &ContentDatabase) -> Vec<DocStackNode> {
+    let docs: Vec<_> = database
+        .entries
+        .iter()
+        .filter(|e| e.kind.doc && e.is_visible())
+        .collect();
+    let handle_by_slug: HashMap<&str, &str> = docs
+        .iter()
+        .filter_map(|e| Some((e.handle.rsplit('/').next()?, e.handle.as_str())))
+        .collect();
+    let mut nodes: Vec<DocStackNode> = docs
+        .iter()
+        .map(|e| {
+            let stack = e.stack.as_ref();
+            let depends_on = stack
+                .map(|s| &s.depends_on[..])
+                .unwrap_or_default()
+                .iter()
+                .filter_map(|slug| {
+                    let found = handle_by_slug.get(slug.to_lowercase().as_str());
+                    if found.is_none() {
+                        warn!(page = %e.handle, %slug, "unknown stack.depends_on slug");
+                    }
+                    found.map(|h| (*h).to_string())
+                })
+                .collect();
+            DocStackNode {
+                title: e.title.clone(),
+                handle: e.handle.clone(),
+                description: e.description.clone(),
+                layer: stack.map(|s| s.layer),
+                depends_on,
+                used_by: Vec::new(),
+                updated_at: e.dates.updated_at.clone(),
+            }
+        })
+        .collect();
+    let mut used_by: HashMap<String, Vec<String>> = HashMap::new();
+    for node in &nodes {
+        for dep in &node.depends_on {
+            used_by.entry(dep.clone()).or_default().push(node.handle.clone());
+        }
+    }
+    for node in &mut nodes {
+        node.used_by = used_by.remove(&node.handle).unwrap_or_default();
+    }
+    nodes
 }
 
 pub fn build_technology_mindmap(database: &ContentDatabase) -> Vec<TechnologyMindmapNode> {
@@ -220,6 +271,21 @@ pub async fn get_doc_nav(store: Data<ContentStore>) -> impl Responder {
     HttpResponse::Ok().json(build_doc_sidebar(&store.current().db))
 }
 
+/// Return every doc page with its stack layer and relations (the docs stack map).
+#[utoipa::path(
+    tag = "nav",
+    responses(
+        (status = 200, description = "Doc pages on the stack map.", body = Vec<DocStackNode>),
+        (status = 500, description = "Internal server error.")
+    )
+)]
+#[get("/nav/doc-stack")]
+#[instrument(name = "get_doc_stack", skip(store))]
+pub async fn get_doc_stack(store: Data<ContentStore>) -> impl Responder {
+    info!("Serving doc stack");
+    HttpResponse::Ok().json(build_doc_stack(&store.current().db))
+}
+
 /// Return the project list.
 #[utoipa::path(
     tag = "nav",
@@ -311,6 +377,7 @@ mod tests {
             generated_at_unix: 0,
             entries: vec![
                 ContentEntry {
+                    stack: None,
                     title: "My Project".to_string(),
                     description: "A cool project".to_string(),
                     handle: "project/my-project".to_string(),
@@ -339,6 +406,7 @@ mod tests {
                     },
                 },
                 ContentEntry {
+                    stack: None,
                     title: "My Blog Post".to_string(),
                     description: "".to_string(),
                     handle: "blogs/first".to_string(),
@@ -368,6 +436,7 @@ mod tests {
                 },
                 // Doc entry that acts as the index of the "docs" folder.
                 ContentEntry {
+                    stack: None,
                     title: "Docs Index".to_string(),
                     description: "".to_string(),
                     handle: "docs".to_string(),
@@ -396,6 +465,7 @@ mod tests {
                     },
                 },
                 ContentEntry {
+                    stack: None,
                     title: "A Page".to_string(),
                     description: "".to_string(),
                     handle: "docs/a-page".to_string(),
@@ -424,6 +494,7 @@ mod tests {
                     },
                 },
                 ContentEntry {
+                    stack: None,
                     title: "Sub Page".to_string(),
                     description: "".to_string(),
                     handle: "docs/sub-folder/sub-page".to_string(),
@@ -584,6 +655,26 @@ mod tests {
         assert_eq!(body[0]["kind"], "folder_with_index");
         assert_eq!(body[0]["children"][0]["kind"], "markdown");
         assert_eq!(body[0]["children"][1]["kind"], "folder");
+    }
+
+    #[test]
+    fn doc_stack_resolves_slugs_and_inverts_used_by() {
+        let mut db = sample_database();
+        for entry in &mut db.entries {
+            if entry.handle == "docs/a-page" {
+                entry.stack = Some(model::StackMeta {
+                    layer: model::StackLayer::Applications,
+                    depends_on: vec!["Sub-Page".to_string(), "unknown".to_string()],
+                });
+            }
+        }
+        let nodes = build_doc_stack(&db);
+        let node = |h: &str| nodes.iter().find(|n| n.handle == h).expect(h);
+        assert_eq!(node("docs/a-page").layer, Some(model::StackLayer::Applications));
+        assert_eq!(node("docs/a-page").depends_on, vec!["docs/sub-folder/sub-page"]);
+        assert_eq!(node("docs/sub-folder/sub-page").used_by, vec!["docs/a-page"]);
+        assert_eq!(node("docs").layer, None);
+        assert!(nodes.iter().all(|n| !n.handle.starts_with("blogs/")));
     }
 
     // ── GET /nav/projects ─────────────────────────────────────────────────────

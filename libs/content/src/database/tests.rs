@@ -43,6 +43,25 @@ fn index_files_keep_index_handle_when_meta_disables_main_item() {
 }
 
 #[test]
+fn folder_meta_title_names_the_sidebar_folder() {
+    let root = temporary_directory();
+    fs::create_dir_all(root.join("docs/GitOps")).expect("should create docs tree");
+    fs::write(root.join("docs/GitOps/meta.json"), r#"{"title": "GitOps"}"#)
+        .expect("should write meta.json");
+    fs::write(
+        root.join("docs/GitOps/argocd.md"),
+        "---\ntitle: ArgoCD\nspec:\n  doc: true\n---\nBody",
+    )
+    .expect("should write page");
+
+    let database = build_content_database(&root).expect("database should build");
+    let docs = database.sidebar.iter().find(|i| i.handle == "docs").expect("docs root");
+    assert_eq!(docs.children[0].title, "GitOps");
+
+    fs::remove_dir_all(root).expect("cleanup should succeed");
+}
+
+#[test]
 fn builds_database_sidebar_and_timeline() {
     let root = temporary_directory();
     fs::create_dir_all(root.join("docs/Guide")).expect("should create docs tree");
@@ -572,6 +591,7 @@ fn rewrites_mermaid_codeblocks_to_svg_images() {
     let mut database = ContentDatabase {
         generated_at_unix: 0,
         entries: vec![ContentEntry {
+            stack: None,
             title: "Docs".to_string(),
             description: String::new(),
             handle: "docs/test".to_string(),

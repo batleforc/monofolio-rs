@@ -206,10 +206,6 @@ fn sidebar_to_items(
         .children
         .into_iter()
         .map(|(key, child)| {
-            let title = child
-                .title
-                .clone()
-                .unwrap_or_else(|| segment_to_title(&key));
             let handle = child.handle.clone().unwrap_or_else(|| match parent_handle {
                 Some(parent) if !parent.is_empty() => format!("{parent}/{key}"),
                 _ => key.clone(),
@@ -226,6 +222,13 @@ fn sidebar_to_items(
                     })
                 })
             });
+            // A folder's `meta.json` title wins over its index page title and the folder name.
+            let title = child_dir
+                .as_deref()
+                .and_then(load_dir_meta)
+                .and_then(|meta| meta.title)
+                .or_else(|| child.title.clone())
+                .unwrap_or_else(|| segment_to_title(&key));
             let children = sidebar_to_items(child, Some(&handle), child_dir.as_deref());
             let order = explicit_pos
                 .get(key.as_str())
@@ -338,6 +341,7 @@ pub fn build_content_database(
             reading_time_minutes: doc.reading_time_minutes,
             toc: doc.headings,
             content: doc.content,
+            stack: doc.meta.stack.clone(),
         };
 
         if entry.kind.doc
