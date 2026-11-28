@@ -20,6 +20,42 @@ techno:
   - Terraform
   - Forgejo
   - Kustomize
+stack:
+  layer: applications
+  depends_on:
+    - kube
+    - talos
+    - cilium
+    - traefik
+    - longhorn
+    - pulumi
+    - terraform
+    - helm
+    - argocd
+    - renovate
+    - forgejo
+    - authentik
+    - dex
+    - openbao
+    - cert-manager
+    - kyverno
+    - external-secrets
+    - kubearmor
+    - tetragon
+    - kloak
+    - cloudnativepg
+    - mongodb-operator
+    - clickhouse
+    - rustfs
+    - valkey
+    - clickstack
+    - hyperdx
+    - opentelemetry
+    - angos
+    - netbird
+    - blocky
+    - eclipseche
+    - mise
 quest:
   kind: main
   status: active
