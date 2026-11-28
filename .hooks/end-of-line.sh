@@ -9,7 +9,8 @@ STAGED_FILES=$(git diff --cached --name-only)
 # Loop through each staged file
 for FILE in $STAGED_FILES; do
     # Check if the file exists and is a regular file
-    if [ -f "$FILE" ]; then
+    # Skip binary files (grep -I treats them as non-matching): a newline corrupts them.
+    if [ -f "$FILE" ] && grep -Iq . "$FILE"; then
         # Check if the last character of the file is a newline
         if [ -n "$(tail -c1 "$FILE" | tr -d '\n')" ]; then
             echo "Fixing end-of-line for $FILE"
