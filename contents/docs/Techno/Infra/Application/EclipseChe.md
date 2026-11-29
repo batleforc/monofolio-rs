@@ -14,7 +14,7 @@ links:
     url: "https://www.eclipse.org/che/"
   - name: "Eclipse Che Documentation"
     url: "https://www.eclipse.org/che/docs/"
-technos:
+techno:
   - "Java"
   - "Web"
   - "Kubernetes"

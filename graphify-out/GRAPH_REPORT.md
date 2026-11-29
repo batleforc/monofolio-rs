@@ -1,17 +1,17 @@
 # Graph Report - monofolio-v2  (2026-11-29)
 
 ## Corpus Check
-- 265 files · ~96,279 words
+- 274 files · ~98,614 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 23 file(s) not represented in the graph (top: .toml 13, (none) 4, .graphify-bak 1)
+- Unclassified: 24 file(s) not represented in the graph (top: .toml 13, (none) 4, .graphify-bak 1)
 
 ## Summary
-- 2489 nodes · 4318 edges · 232 communities (110 shown, 122 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 242 edges (avg confidence: 0.85)
+- 2555 nodes · 4413 edges · 237 communities (114 shown, 123 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 246 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `aa488c95`
+- Built from commit: `ded2b946`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,25 +19,25 @@
 - shiki.bundle.js
 - miniature/mod.rs
 - content/src/markdown.rs
-- health.rs
+- public.rs
 - personal
 - ContentDatabaseError
 - nav.rs
 - bt
-- use_translations
+- content/src/lib.rs
 - home.yaml
 - tasks
 - ie
 - with
 - navbar.rs
-- frontend/src/lib.rs
-- content_db.rs
+- use_translations
+- main.rs
 - lt
 - HomeResponse
 - content/src/lib.rs
 - spec
 - spec
-- public.rs
+- trace/src/lib.rs
 - spec
 - package.json
 - steps
@@ -58,7 +58,7 @@
 - loadLanguage
 - MarkdownNode
 - steps
-- timeline.rs
+- model/src/home.rs
 - pages/about.rs
 - Monofolio V2
 - page.rs
@@ -67,7 +67,7 @@
 - workflows/deps.yaml
 - database/rss.rs
 - Language
-- check-workspace-deps.py
+- lint.rs
 - services/api.rs
 - tracing
 - Weebo GitOps
@@ -80,7 +80,7 @@
 - Déploiement de Forgejo
 - with
 - github
-- content-build.rs
+- ContentDatabaseError
 - ji
 - Goal
 - build.yaml
@@ -104,8 +104,9 @@
 - check-exception-expiry.sh
 - compileAG
 - version:set
+- authoring.rs
 - Qr
-- api/src/home.rs
+- tasks
 - 01_warm_read.js
 - includes
 - tasks
@@ -117,7 +118,10 @@
 - Xa
 - rust-ui
 - dev-hot-reload.sh
+- resolve_entry_image_path
 - SocialIconType
+- Rédaction d'un article Monofolio
+- frontmatter.json
 - .claude/CLAUDE.md
 - stream-07-06-2026.md
 - poc-argocd-ovh.md
@@ -178,7 +182,7 @@
 - Security Policy
 - Homelab/index.md
 - deps
-- dev
+- content
 - git/index.md
 - vpn/index.md
 - PlatformEngineering/index.md
@@ -194,7 +198,7 @@
 - dev-env/index.md
 - infra/index.md
 - introduction.md
-- e2e
+- coverage
 - monitoring/index.md
 - Kura/index.md
 - operator-kit/index.md
@@ -234,42 +238,45 @@
 - gen
 - gen:shiki
 - perf
-- security
-- test
+- release
+- lint
 
 ## God Nodes (most connected - your core abstractions)
 1. `use_translations()` - 64 edges
 2. `MarkdownNode` - 58 edges
-3. `ContentDatabaseError` - 54 edges
-4. `ContentDatabase` - 44 edges
+3. `ContentDatabaseError` - 58 edges
+4. `ContentDatabase` - 39 edges
 5. `ProjectSummary` - 33 edges
-6. `build_content_database()` - 32 edges
-7. `ContentEntry` - 31 edges
-8. `ContentStore` - 27 edges
-9. `use_language()` - 25 edges
+6. `ContentStore` - 27 edges
+7. `ContentEntry` - 26 edges
+8. `use_language()` - 25 edges
+9. `build_content_database()` - 23 edges
 10. `Language` - 22 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `build_sitemap_xml()` --calls--> `escape_xml()`  [INFERRED]
-  apps/frontend/src/main.rs → libs/model/src/lib.rs
+- `with_db()` --references--> `ContentDatabase`  [INFERRED]
+  apps/frontend/src/services/api.rs → libs/model/src/database.rs
 - `PageLinks()` --references--> `ContentLink`  [INFERRED]
   apps/frontend/src/pages/content.rs → libs/model/src/database.rs
 - `svg_white_filter()` --references--> `Filters`  [INFERRED]
   libs/content/src/database/miniature/mod.rs → apps/frontend/src/pages/projects.rs
-- `with_db()` --references--> `ContentDatabase`  [INFERRED]
-  apps/frontend/src/services/api.rs → libs/model/src/database.rs
-- `doc_stack_resolves_slugs_and_inverts_used_by()` --calls--> `node()`  [INFERRED]
-  libs/api/src/nav.rs → apps/frontend/src/components/stack_map.rs
+- `build_sitemap_xml()` --calls--> `escape_xml()`  [INFERRED]
+  apps/frontend/src/main.rs → libs/model/src/lib.rs
+- `main()` --calls--> `shutdown_tracing()`  [INFERRED]
+  apps/frontend/src/main.rs → libs/trace/src/lib.rs
 
 ## Import Cycles
-- 1-file cycle: `apps/frontend/src/main.rs -> apps/frontend/src/main.rs`
-- 1-file cycle: `apps/frontend/src/components/navbar.rs -> apps/frontend/src/components/navbar.rs`
 - 1-file cycle: `libs/content/src/database/assets.rs -> libs/content/src/database/assets.rs`
+- 1-file cycle: `apps/frontend/src/components/navbar.rs -> apps/frontend/src/components/navbar.rs`
+- 1-file cycle: `apps/frontend/src/main.rs -> apps/frontend/src/main.rs`
 - 1-file cycle: `apps/frontend/src/seo.rs -> apps/frontend/src/seo.rs`
 - 2-file cycle: `libs/content/src/lib.rs -> libs/content/src/markdown.rs -> libs/content/src/lib.rs`
 - 2-file cycle: `libs/content/src/lib.rs -> libs/content/src/post.rs -> libs/content/src/lib.rs`
-- 2-file cycle: `libs/content/src/config.rs -> libs/content/src/lib.rs -> libs/content/src/config.rs`
+- 2-file cycle: `libs/content/src/database/lint.rs -> libs/content/src/database/mod.rs -> libs/content/src/database/lint.rs`
 - 2-file cycle: `libs/content/src/database/build.rs -> libs/content/src/database/mod.rs -> libs/content/src/database/build.rs`
+- 2-file cycle: `libs/content/src/database/bundle.rs -> libs/content/src/database/mod.rs -> libs/content/src/database/bundle.rs`
+- 2-file cycle: `libs/content/src/database/assets.rs -> libs/content/src/database/mod.rs -> libs/content/src/database/assets.rs`
+- 2-file cycle: `libs/content/src/config.rs -> libs/content/src/lib.rs -> libs/content/src/config.rs`
 - 2-file cycle: `libs/model/src/home.rs -> libs/model/src/lib.rs -> libs/model/src/home.rs`
 - 2-file cycle: `apps/frontend/src/components/markdown/mod.rs -> apps/frontend/src/components/markdown/paragraph.rs -> apps/frontend/src/components/markdown/mod.rs`
 - 2-file cycle: `apps/frontend/src/components/markdown/mod.rs -> apps/frontend/src/components/markdown/strong.rs -> apps/frontend/src/components/markdown/mod.rs`
@@ -279,55 +286,52 @@
 - 2-file cycle: `apps/frontend/src/components/markdown/container.rs -> apps/frontend/src/components/markdown/mod.rs -> apps/frontend/src/components/markdown/container.rs`
 - 2-file cycle: `apps/frontend/src/components/markdown/emphasis.rs -> apps/frontend/src/components/markdown/mod.rs -> apps/frontend/src/components/markdown/emphasis.rs`
 - 2-file cycle: `apps/frontend/src/components/markdown/footnote.rs -> apps/frontend/src/components/markdown/mod.rs -> apps/frontend/src/components/markdown/footnote.rs`
-- 2-file cycle: `apps/frontend/src/components/markdown/heading.rs -> apps/frontend/src/components/markdown/mod.rs -> apps/frontend/src/components/markdown/heading.rs`
-- 2-file cycle: `apps/frontend/src/components/markdown/link.rs -> apps/frontend/src/components/markdown/mod.rs -> apps/frontend/src/components/markdown/link.rs`
-- 2-file cycle: `apps/frontend/src/components/markdown/list.rs -> apps/frontend/src/components/markdown/mod.rs -> apps/frontend/src/components/markdown/list.rs`
 
-## Communities (232 total, 122 thin omitted)
+## Communities (237 total, 123 thin omitted)
 
 ### Community 0 - "shiki.bundle.js"
 Cohesion: 0.02
 Nodes (28): Co(), compileWhile(), compileWhileAG(), _equals(), fi(), getBinaryResult(), _getCachedCompiledWhilePatterns(), getResult() (+20 more)
 
 ### Community 1 - "miniature/mod.rs"
-Cohesion: 0.06
-Nodes (34): Node.js, BG, FG, INTER_FONT, main(), MUTED, parse_args(), parse_bg() (+26 more)
+Cohesion: 0.08
+Nodes (15): Node.js, BG, FG, INTER_FONT, main(), MUTED, parse_args(), parse_bg() (+7 more)
 
 ### Community 2 - "content/src/markdown.rs"
-Cohesion: 0.08
-Nodes (37): append_ast_node(), ast_node_from_tag(), AstFrame, Node, collect_headings(), container_node(), converts_media_handle_in_markdown_body(), extracts_markdown_headings_for_sidebar() (+29 more)
+Cohesion: 0.09
+Nodes (36): append_ast_node(), ast_node_from_tag(), AstFrame, Node, collect_headings(), container_node(), converts_media_handle_in_markdown_body(), extracts_markdown_headings_for_sidebar() (+28 more)
 
-### Community 3 - "health.rs"
-Cohesion: 0.13
-Nodes (5): ApiDoc, health(), ready(), public_root_not_found(), get_rss()
+### Community 3 - "public.rs"
+Cohesion: 0.06
+Nodes (27): build_content_security_policy(), main(), get_content_database_status(), get_content_database_status_returns_json(), sample_database(), ApiDoc, health(), ready() (+19 more)
 
 ### Community 4 - "personal"
 Cohesion: 0.04
 Nodes (46): certifications, date, issuer, name, education, degree, description, endDate (+38 more)
 
 ### Community 5 - "ContentDatabaseError"
-Cohesion: 0.08
-Nodes (45): collect_cv_refs_in_yaml(), collect_non_history_media_refs_in_home_yaml(), copy_media_file(), create_parent_dir(), process_home_yaml_media_for_bundle(), process_markdown_media_for_bundle(), process_mermaid_codeblocks_for_bundle(), process_mermaid_codeblocks_for_bundle_with() (+37 more)
+Cohesion: 0.11
+Nodes (23): collect_cv_refs_in_yaml(), collect_non_history_media_refs_in_home_yaml(), copy_media_file(), create_parent_dir(), process_home_yaml_media_for_bundle(), process_markdown_media_for_bundle(), process_mermaid_codeblocks_for_bundle(), process_mermaid_codeblocks_for_bundle_with() (+15 more)
 
 ### Community 6 - "nav.rs"
-Cohesion: 0.15
-Nodes (27): apply_technology_item(), blog_nav_matches_timeline(), build_blog_nav(), build_doc_sidebar(), build_doc_stack(), build_projects_nav(), build_search_index(), build_technology_mindmap() (+19 more)
+Cohesion: 0.14
+Nodes (29): apply_technology_item(), blog_nav_matches_timeline(), build_blog_nav(), build_doc_sidebar(), build_doc_stack(), build_projects_nav(), build_search_index(), build_technology_mindmap() (+21 more)
 
 ### Community 7 - "bt"
 Cohesion: 0.10
 Nodes (33): as(), bt(), debugName(), dt(), Et(), fm(), Gc(), Io() (+25 more)
 
-### Community 8 - "use_translations"
-Cohesion: 0.12
-Nodes (13): About(), DinoGame(), ErrorScreen(), LoadingScreen(), Timeline(), use_language(), use_translations(), BlogReferencePage() (+5 more)
+### Community 8 - "content/src/lib.rs"
+Cohesion: 0.11
+Nodes (18): default_config_has_expected_values(), SiteConfig, build_content_database_with(), collect_markdown_files(), git_history_dates(), handle_from_relative_path(), infer_kind(), is_technology_doc_handle() (+10 more)
 
 ### Community 9 - "home.yaml"
 Cohesion: 0.06
 Nodes (33): contactAvailability, contactAvailabilityEn, contactEmail, contactLocation, coverTitle, coverTitleEn, currentWork, cvUrl (+25 more)
 
 ### Community 10 - "tasks"
-Cohesion: 0.29
-Nodes (7): cmds, desc, cmds, desc, tasks, build, lint
+Cohesion: 0.20
+Nodes (10): cmds, desc, cmds, desc, tasks, build, dev, test (+2 more)
 
 ### Community 11 - "ie"
 Cohesion: 0.07
@@ -341,25 +345,25 @@ Nodes (37): concurrency, cancel-in-progress, group, name, runs-on, steps, env, G
 Cohesion: 0.24
 Nodes (8): filter_search_results(), nav_active_state(), NAV_ITEMS, nav_matches(), NavBar(), NavItem, static_search_entries(), SearchEntry
 
-### Community 14 - "frontend/src/lib.rs"
-Cohesion: 0.13
-Nodes (5): SiteFooter(), App(), increment_not_found_counter(), NotFoundPage(), TeapotPage()
+### Community 14 - "use_translations"
+Cohesion: 0.09
+Nodes (14): DinoGame(), SiteFooter(), use_translations(), App(), BlogReferencePage(), ContactPage(), increment_not_found_counter(), NotFoundPage() (+6 more)
 
-### Community 15 - "content_db.rs"
-Cohesion: 0.31
-Nodes (3): get_content_database_status(), get_content_database_status_returns_json(), sample_database()
+### Community 15 - "main.rs"
+Cohesion: 0.16
+Nodes (5): build_sitemap_xml(), get_robots(), get_sitemap(), reload_content_on_change(), sitemap_contains_static_and_content_urls()
 
 ### Community 16 - "lt"
 Cohesion: 0.18
 Nodes (17): lt(), b(), d(), k(), l(), m(), p(), r() (+9 more)
 
 ### Community 17 - "HomeResponse"
-Cohesion: 0.18
-Nodes (7): build_person_json_ld(), canonical_url(), canonical_url_handles_root_and_paths(), DEFAULT_OG_IMAGE, person_json_ld_contains_required_fields(), PersonJsonLd(), StaticPageSeo()
+Cohesion: 0.17
+Nodes (8): build_person_json_ld(), canonical_url(), canonical_url_handles_root_and_paths(), DEFAULT_OG_IMAGE, person_json_ld_contains_required_fields(), PersonJsonLd(), StaticPageSeo(), SITE_URL
 
 ### Community 18 - "content/src/lib.rs"
-Cohesion: 0.11
-Nodes (27): find_page(), default_config_has_expected_values(), SiteConfig, DirMeta, MindmapMeta, ApiErrorResponse, ContentDatabaseStatusResponse, BlogTimelineEntry (+19 more)
+Cohesion: 0.13
+Nodes (25): find_page(), MindmapMeta, ApiErrorResponse, BlogSidebarEntry, ContentDatabaseStatusResponse, PageResponse, BlogTimelineEntry, ContentDatabase (+17 more)
 
 ### Community 19 - "spec"
 Cohesion: 0.08
@@ -369,9 +373,9 @@ Nodes (26): actions, default, autodiscovery, actionid, crawlers, scmid, dockerfi
 Cohesion: 0.08
 Nodes (26): actions, forgejo, autodiscovery, actionid, crawlers, groupby, scmid, cargo (+18 more)
 
-### Community 21 - "public.rs"
-Cohesion: 0.05
-Nodes (27): build_content_security_policy(), build_sitemap_xml(), get_robots(), get_sitemap(), main(), reload_content_on_change(), sitemap_contains_static_and_content_urls(), api_v1_scope() (+19 more)
+### Community 21 - "trace/src/lib.rs"
+Cohesion: 0.12
+Nodes (7): Context, get_resource(), init_metrics(), init_traces(), shutdown_tracing(), start_tracing(), TracingOutput
 
 ### Community 22 - "spec"
 Cohesion: 0.08
@@ -386,20 +390,20 @@ Cohesion: 0.09
 Nodes (22): GITHUB_TOKEN, jobs, updatecli, name, on, push, schedule, workflow_dispatch (+14 more)
 
 ### Community 25 - "projects.rs"
-Cohesion: 0.08
-Nodes (55): ArticleItem(), Branch, branch(), build_journal(), builds_tree_and_derives_statuses(), children_of(), explicit_status(), filter_status() (+47 more)
+Cohesion: 0.09
+Nodes (49): ArticleItem(), Branch, branch(), build_journal(), builds_tree_and_derives_statuses(), children_of(), explicit_status(), filter_status() (+41 more)
 
 ### Community 26 - "technologies.rs"
 Cohesion: 0.17
 Nodes (18): branch_has_only_technology_children(), branch_technology_count(), count_visible_technologies(), decode_query_component(), encode_query_component(), filter_technology_tree(), node_matches_query(), read_search_query_from_url() (+10 more)
 
 ### Community 27 - "build.rs"
-Cohesion: 0.12
-Nodes (34): build_content_database(), collect_markdown_files(), git_history_dates(), handle_from_relative_path(), infer_kind(), is_technology_doc_handle(), now_unix(), reject_duplicate_handles() (+26 more)
+Cohesion: 0.19
+Nodes (24): build_content_database(), finalize_content_output_bundle(), prepare_content_output_bundle(), builds_database_sidebar_and_timeline(), builds_technology_mindmap_entries_from_docs(), creates_output_bundle_with_required_files(), draft_blog_posts_excluded_from_timeline(), draft_preview_publishes_drafts_with_a_title_prefix() (+16 more)
 
 ### Community 28 - "content-watch.rs"
-Cohesion: 0.18
-Nodes (12): event_paths(), exit_with(), is_generated_path(), is_shiki_input(), keep_relevant_paths(), main(), parse_args(), run_command() (+4 more)
+Cohesion: 0.11
+Nodes (17): collect_workspace_dependency_uses(), dep_keys_with_workspace_true(), main(), read_toml(), resolve_member_manifests(), event_paths(), exit_with(), is_generated_path() (+9 more)
 
 ### Community 29 - "dr"
 Cohesion: 0.24
@@ -410,8 +414,8 @@ Cohesion: 0.05
 Nodes (43): cmd, defer, ignore_error, task, vars, cmds, cmds, desc (+35 more)
 
 ### Community 31 - "with"
-Cohesion: 0.05
-Nodes (42): concurrency, cancel-in-progress, group, CODE, jobs, rust, name, on (+34 more)
+Cohesion: 0.06
+Nodes (36): concurrency, cancel-in-progress, group, CODE, GITHUB_TOKEN, PM_SHA256, PM_VERSION, VULN_MLAB_TOKEN (+28 more)
 
 ### Community 32 - "Monofolio V2 UI Design Guide"
 Cohesion: 0.10
@@ -430,12 +434,12 @@ Cohesion: 0.11
 Nodes (29): bs(), ce(), Cs(), $e(), Ei(), ep(), Es(), fs() (+21 more)
 
 ### Community 36 - "stack_map.rs"
-Cohesion: 0.11
-Nodes (23): layer_label(), node(), Relation, relation(), Focused, Idle, Linked, relation_marks_both_directions() (+15 more)
+Cohesion: 0.12
+Nodes (21): layer_label(), node(), Relation, relation(), Focused, Idle, Linked, relation_marks_both_directions() (+13 more)
 
 ### Community 37 - "ContentStore"
-Cohesion: 0.15
-Nodes (17): ready_is_200_with_content(), ready_is_503_on_empty_content(), v1_scope_mounts_and_documents_routes(), get_rss_returns_xml_content_type(), Content, ContentLoadError, Parse, Read (+9 more)
+Cohesion: 0.13
+Nodes (15): ready_is_200_with_content(), ready_is_503_on_empty_content(), v1_scope_mounts_and_documents_routes(), get_rss_returns_xml_content_type(), Content, ContentLoadError, Parse, Read (+7 more)
 
 ### Community 38 - "monofolio"
 Cohesion: 0.12
@@ -447,19 +451,15 @@ Nodes (14): addGrammar(), _doLoadSingleGrammar(), getGrammar(), _grammarForScope
 
 ### Community 40 - "MarkdownNode"
 Cohesion: 0.06
-Nodes (39): render_blockquote(), render_hard_break(), render_soft_break(), append_code_text(), clean_language(), extract_code_title(), highlight_code_blocks(), render_code_block() (+31 more)
+Nodes (38): render_blockquote(), render_hard_break(), render_soft_break(), append_code_text(), clean_language(), extract_code_title(), highlight_code_blocks(), render_code_block() (+30 more)
 
 ### Community 41 - "steps"
 Cohesion: 0.07
 Nodes (33): name, permissions, runs-on, steps, name, permissions, runs-on, steps (+25 more)
 
-### Community 42 - "timeline.rs"
-Cohesion: 0.19
-Nodes (5): UiIcon(), entry_description(), entry_title(), timeline_icon_type(), HistoryEntryResponse
-
 ### Community 43 - "pages/about.rs"
-Cohesion: 0.19
-Nodes (8): Hero(), SocialIconButton(), AboutPage(), MoreAboutContent(), resolve_cv_url(), SocialTextLink(), HomeResponse, SocialLinkResponse
+Cohesion: 0.12
+Nodes (17): About(), Hero(), SocialIconButton(), ErrorScreen(), LoadingScreen(), Timeline(), use_language(), AboutPage() (+9 more)
 
 ### Community 44 - "Monofolio V2"
 Cohesion: 0.18
@@ -482,20 +482,20 @@ Cohesion: 0.08
 Nodes (30): if, runs-on, steps, env, GITHUB_TOKEN, jobs, cve-diff, outdated (+22 more)
 
 ### Community 49 - "database/rss.rs"
-Cohesion: 0.28
-Nodes (12): blog_link_from_handle(), bundle_at(), days_from_civil(), escape_xml_strips_invalid_control_chars(), escapes_xml_sensitive_characters_in_rss_fields(), rfc822_date(), rfc822_date_handles_iso_variants(), temporary_directory() (+4 more)
+Cohesion: 0.25
+Nodes (14): write_file_atomically(), blog_link_from_handle(), bundle_at(), days_from_civil(), escape_xml_strips_invalid_control_chars(), escapes_xml_sensitive_characters_in_rss_fields(), rfc822_date(), rfc822_date_handles_iso_variants() (+6 more)
 
 ### Community 50 - "Language"
-Cohesion: 0.18
-Nodes (15): format_display_date(), formats_per_language(), returns_input_when_not_a_date(), load_lang_from_storage(), persist_language(), provide_i18n(), save_lang_to_storage(), toggle_language() (+7 more)
+Cohesion: 0.10
+Nodes (20): UiIcon(), entry_description(), entry_title(), timeline_icon_type(), format_display_date(), formats_per_language(), returns_input_when_not_a_date(), load_lang_from_storage() (+12 more)
 
-### Community 51 - "check-workspace-deps.py"
-Cohesion: 0.29
-Nodes (5): collect_workspace_dependency_uses(), dep_keys_with_workspace_true(), main(), read_toml(), resolve_member_manifests()
+### Community 51 - "lint.rs"
+Cohesion: 0.18
+Nodes (12): main(), check_url(), collect_urls(), KNOWN_FRONTMATTER_KEYS, lint_content(), LintIssue, MAX_DESCRIPTION_CHARS, reports_author_mistakes() (+4 more)
 
 ### Community 52 - "services/api.rs"
-Cohesion: 0.18
-Nodes (16): DocsReferencePage(), LATEST_COUNT, PATH_REPRODUCE, PATH_WORK, blog_nav(), doc_nav(), doc_stack(), fetch() (+8 more)
+Cohesion: 0.24
+Nodes (14): DocsReferencePage(), LATEST_COUNT, PATH_REPRODUCE, PATH_WORK, blog_nav(), doc_nav(), doc_stack(), fetch() (+6 more)
 
 ### Community 53 - "tracing"
 Cohesion: 0.20
@@ -522,8 +522,8 @@ Cohesion: 0.15
 Nodes (12): _compilePatterns(), dn(), getCompiledRuleId(), Jo(), ma(), _n(), oo(), ot() (+4 more)
 
 ### Community 59 - "content.rs"
-Cohesion: 0.10
-Nodes (23): chevron(), collect_active_path_folders(), DocsLayout(), render_doc_tree(), tree_roots(), breadcrumb(), breadcrumb_links_folders_that_are_pages(), ContentHandlePage() (+15 more)
+Cohesion: 0.09
+Nodes (25): chevron(), collect_active_path_folders(), DocsLayout(), render_doc_tree(), tree_roots(), StackMap(), StackStrip(), breadcrumb() (+17 more)
 
 ### Community 60 - "manifest.json"
 Cohesion: 0.22
@@ -540,6 +540,10 @@ Nodes (9): with, caCertificate, fetch-depth, jwtGithubAudience, method, path, ro
 ### Community 63 - "github"
 Cohesion: 0.22
 Nodes (8): github, email, owner, repository, test, token, user, username
+
+### Community 64 - "ContentDatabaseError"
+Cohesion: 0.09
+Nodes (33): main(), parse_args(), build_content_database_and_bundle(), build_miniature_context(), doc_section_label(), extract_icomoon_symbol(), generate_miniature_for_entry(), GlobalContext (+25 more)
 
 ### Community 65 - "ji"
 Cohesion: 0.33
@@ -625,13 +629,17 @@ Nodes (5): collectPatterns(), compile(), compileAG(), _getCachedCompiledPatterns
 Cohesion: 0.14
 Nodes (13): task, vars, tasks, version:check, version:set, version, cmds, desc (+5 more)
 
+### Community 88 - "authoring.rs"
+Cohesion: 0.18
+Nodes (7): new_post_markdown(), new_post_parses_as_a_blog_draft(), slug_folds_french_accents_and_apostrophes(), slug_from_title(), main(), USAGE, slugify()
+
 ### Community 89 - "Qr"
 Cohesion: 0.73
 Nodes (6): Qr(), c(), e(), i(), o(), t()
 
-### Community 90 - "api/src/home.rs"
-Cohesion: 0.33
-Nodes (4): get_home(), get_home_returns_json(), home_response_from_config(), sample_config()
+### Community 90 - "tasks"
+Cohesion: 0.17
+Nodes (11): cmds, desc, cmds, desc, cmds, desc, tasks, lint:content (+3 more)
 
 ### Community 91 - "01_warm_read.js"
 Cohesion: 0.33
@@ -639,7 +647,7 @@ Nodes (6): API, BASE_URL, PAGES, get(), options, warm_read()
 
 ### Community 92 - "includes"
 Cohesion: 0.22
-Nodes (8): flatten, taskfile, includes, coverage, release, flatten, taskfile, version
+Nodes (8): flatten, taskfile, includes, e2e, security, flatten, taskfile, version
 
 ### Community 93 - "tasks"
 Cohesion: 0.22
@@ -657,9 +665,21 @@ Nodes (4): allowBuilds, esbuild, @parcel/watcher, minimumReleaseAge
 Cohesion: 0.06
 Nodes (47): AbsenceFunction(), Ae(), a(), i(), Backreference(), _c(), CharacterClass(), CharacterClassRange() (+39 more)
 
+### Community 102 - "resolve_entry_image_path"
+Cohesion: 0.36
+Nodes (6): is_svg_path(), MiniatureImageKind, IcomoonSymbol, Relative, portfolio_logo_path(), resolve_entry_image_path()
+
 ### Community 103 - "SocialIconType"
 Cohesion: 0.13
 Nodes (19): social_icon_type(), SocialIconType, Bluesky, Builtin, Gitea, Icomoon, Minia, icomoon_symbol_url() (+11 more)
+
+### Community 104 - "Rédaction d'un article Monofolio"
+Cohesion: 0.29
+Nodes (6): Déroulé, Front matter, Markdown pris en charge, Relire un brouillon, Rédaction d'un article Monofolio, Voix et style de l'auteur
+
+### Community 105 - "frontmatter.json"
+Cohesion: 0.29
+Nodes (6): frontMatter.content.pageFolders, frontMatter.content.publicFolder, frontMatter.preview.host, frontMatter.taxonomy.contentTypes, frontMatter.taxonomy.dateFormat, $schema
 
 ### Community 157 - "init"
 Cohesion: 0.50
@@ -685,9 +705,9 @@ Nodes (7): Disclosure, Reporting a vulnerability, Safe harbour, Scope, Security 
 Cohesion: 0.67
 Nodes (3): flatten, taskfile, deps
 
-### Community 179 - "dev"
+### Community 179 - "content"
 Cohesion: 0.67
-Nodes (3): cmds, desc, dev
+Nodes (3): flatten, taskfile, content
 
 ### Community 185 - "dev:content"
 Cohesion: 0.67
@@ -697,9 +717,9 @@ Nodes (3): cmds, desc, dev:content
 Cohesion: 0.29
 Nodes (7): Bc(), Character(), de(), Hc(), pc(), pt(), up()
 
-### Community 195 - "e2e"
+### Community 195 - "coverage"
 Cohesion: 0.67
-Nodes (3): flatten, taskfile, e2e
+Nodes (3): flatten, taskfile, coverage
 
 ### Community 231 - "gen:content"
 Cohesion: 0.67
@@ -717,33 +737,33 @@ Nodes (3): cmds, desc, gen:shiki
 Cohesion: 0.67
 Nodes (3): perf, flatten, taskfile
 
-### Community 235 - "security"
+### Community 235 - "release"
 Cohesion: 0.67
-Nodes (3): security, flatten, taskfile
+Nodes (3): release, flatten, taskfile
 
-### Community 236 - "test"
+### Community 236 - "lint"
 Cohesion: 0.67
-Nodes (3): test, cmds, desc
+Nodes (3): cmds, desc, lint
 
 ## Knowledge Gaps
-- **53 isolated node(s):** `ui`, `Bluesky`, `Gitea`, `Icomoon`, `trace` (+48 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1132 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **122 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **55 isolated node(s):** `Error`, `Warning`, `ui`, `Bluesky`, `Gitea` (+50 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1156 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **123 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `MarkdownNode` connect `MarkdownNode` to `content/src/markdown.rs`, `content/src/lib.rs`, `build.rs`, `ContentDatabaseError`?**
-  _High betweenness centrality (0.012) - this node is a cross-community bridge._
+- **Why does `ContentDatabase` connect `content/src/lib.rs` to `ContentDatabaseError`, `miniature/mod.rs`, `ContentStore`, `nav.rs`, `ContentDatabaseError`, `page.rs`, `main.rs`, `database/rss.rs`, `services/api.rs`, `build.rs`?**
+  _High betweenness centrality (0.017) - this node is a cross-community bridge._
 - **Are the 36 inferred relationships involving `use_translations()` (e.g. with `About()` and `DinoGame()`) actually correct?**
   _`use_translations()` has 36 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `ui`, `Bluesky`, `Gitea` to the rest of the system?**
-  _53 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **What connects `Error`, `Warning`, `ui` to the rest of the system?**
+  _55 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `shiki.bundle.js` be split into smaller, more focused modules?**
   _Cohesion score 0.016265248670628715 - nodes in this community are weakly interconnected._
-- **Why does `ContentDatabase` connect `content/src/lib.rs` to `miniature/mod.rs`, `ContentStore`, `nav.rs`, `ContentDatabaseError`, `page.rs`, `database/rss.rs`, `services/api.rs`, `public.rs`, `build.rs`?**
-  _High betweenness centrality (0.012) - this node is a cross-community bridge._
+- **Why does `MarkdownNode` connect `MarkdownNode` to `content/src/lib.rs`, `content/src/markdown.rs`, `lint.rs`, `ContentDatabaseError`?**
+  _High betweenness centrality (0.017) - this node is a cross-community bridge._
 - **Should `miniature/mod.rs` be split into smaller, more focused modules?**
-  _Cohesion score 0.057342657342657345 - nodes in this community are weakly interconnected._
-- **Why does `use_translations()` connect `use_translations` to `stack_map.rs`, `MarkdownNode`, `timeline.rs`, `pages/about.rs`, `navbar.rs`, `frontend/src/lib.rs`, `Language`, `services/api.rs`, `projects.rs`, `technologies.rs`, `content.rs`?**
-  _High betweenness centrality (0.010) - this node is a cross-community bridge._
+  _Cohesion score 0.07862679955703211 - nodes in this community are weakly interconnected._
+- **Why does `use_translations()` connect `use_translations` to `stack_map.rs`, `MarkdownNode`, `pages/about.rs`, `navbar.rs`, `Language`, `services/api.rs`, `projects.rs`, `technologies.rs`, `content.rs`?**
+  _High betweenness centrality (0.017) - this node is a cross-community bridge._

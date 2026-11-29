@@ -237,6 +237,23 @@ fn draft_blog_posts_excluded_from_timeline() {
 }
 
 #[test]
+fn draft_preview_publishes_drafts_with_a_title_prefix() {
+    let root = temporary_directory();
+    fs::create_dir_all(root.join("blogs")).expect("create blogs");
+    fs::write(
+        root.join("blogs/draft.md"),
+        "---\ntitle: Draft\ndraft: true\ndate: 2025-06-01T00:00:00Z\n---\nWip",
+    )
+    .expect("draft");
+
+    let database = build::build_content_database_with(&root, true).expect("build");
+    assert_eq!(database.blog_timeline.len(), 1);
+    assert_eq!(database.entries[0].title, "[Brouillon] Draft");
+    assert!(database.entries[0].is_visible());
+    fs::remove_dir_all(root).expect("cleanup");
+}
+
+#[test]
 fn builds_technology_mindmap_entries_from_docs() {
     let root = temporary_directory();
     fs::create_dir_all(root.join("docs/Techno/Infra/Kube")).expect("should create techno tree");

@@ -31,6 +31,7 @@ set -e
 gitleaks git --pre-commit --redact --staged --verbose
 .hooks/end-of-line.sh
 .hooks/whitespace-fixer.sh
+if ! git diff --cached --quiet -- contents; then task lint:content; fi
 """
 
 [commit_types]

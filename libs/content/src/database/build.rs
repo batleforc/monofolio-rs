@@ -247,10 +247,20 @@ fn sidebar_to_items(
     items
 }
 
+/// Set to `1` (only `task dev` does) to publish drafts, title-prefixed, for local preview.
+pub const PREVIEW_DRAFTS_ENV: &str = "CONTENT_PREVIEW_DRAFTS";
+
 pub fn build_content_database(
     content_root: impl AsRef<Path>,
 ) -> Result<ContentDatabase, ContentDatabaseError> {
-    let content_root = content_root.as_ref();
+    let preview_drafts = std::env::var_os(PREVIEW_DRAFTS_ENV).is_some_and(|value| value == "1");
+    build_content_database_with(content_root.as_ref(), preview_drafts)
+}
+
+pub(crate) fn build_content_database_with(
+    content_root: &Path,
+    preview_drafts: bool,
+) -> Result<ContentDatabase, ContentDatabaseError> {
     let mut markdown_files = Vec::new();
     collect_markdown_files(content_root, &mut markdown_files)?;
     markdown_files.sort();
@@ -326,14 +336,19 @@ pub fn build_content_database(
         };
 
         let handle = handle_from_relative_path(relative_path, content_root);
+        let shown_as_draft_preview = doc.meta.draft && preview_drafts;
         let entry = ContentEntry {
-            title: doc.meta.title.clone(),
+            title: if shown_as_draft_preview {
+                format!("[Brouillon] {}", doc.meta.title)
+            } else {
+                doc.meta.title.clone()
+            },
             description: doc.meta.description.clone(),
             handle: handle.clone(),
             source_path,
             kind,
             dates,
-            draft: doc.meta.draft,
+            draft: doc.meta.draft && !preview_drafts,
             tags: doc.meta.tags.clone(),
             techno: doc.meta.techno.clone(),
             image: doc.meta.image.clone(),

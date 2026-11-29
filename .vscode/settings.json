@@ -3,11 +3,23 @@
     "rust": "html"
   },
   "tailwindCSS.experimental.classRegex": [
-    ["clx!\\s*\\{[^,]*,\\s*[^,]*,\\s*\"([^\"]*)\""],
-    ["void!\\s*\\{[^,]*,\\s*[^,]*,\\s*\"([^\"]*)\""],
-    ["tw_merge!\\(([^)]*)\\)"]
+    [
+      "clx!\\s*\\{[^,]*,\\s*[^,]*,\\s*\"([^\"]*)\""
+    ],
+    [
+      "void!\\s*\\{[^,]*,\\s*[^,]*,\\s*\"([^\"]*)\""
+    ],
+    [
+      "tw_merge!\\(([^)]*)\\)"
+    ]
   ],
   "yaml.schemas": {
-    "./resumectl.schema.json": ["contents/media/cv.yaml"]
-  }
+    "./resumectl.schema.json": [
+      "contents/media/cv.yaml"
+    ]
+  },
+  "ltex.language": "fr",
+  "ltex.enabled": [
+    "markdown"
+  ]
 }

@@ -63,6 +63,30 @@ checksum = "sha256:13991514eb0c40db64aa2fb9f3b56c2007ccc8e258f07c332119a847d64b9
 url = "https://github.com/batleforc/weebo-skillsagent/releases/download/v0.19.0/wska-x86_64-unknown-linux-musl.tar.gz"
 url_api = "https://api.github.com/repos/batleforc/weebo-skillsagent/releases/assets/783264117"
 
+[[tools."github:ggml-org/whisper.cpp"]]
+version = "b5907"
+backend = "github:ggml-org/whisper.cpp"
+specifiers = ["b5907"]
+
+[tools."github:ggml-org/whisper.cpp".options]
+asset_pattern = "whisper-bin-ubuntu-x64.tar.gz"
+
+[tools."github:ggml-org/whisper.cpp"."platforms.linux-x64"]
+checksum = "sha256:a6199027fe5b4239c84171d2bca4c0ff44ec86a515494d5a39b237b212d429bd"
+url = "https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-ubuntu-x64.tar.gz"
+url_api = "https://api.github.com/repos/ggml-org/whisper.cpp/releases/assets/772388023"
+provenance = "github-attestations"
+
+[[tools."github:ltex-plus/ltex-ls-plus"]]
+version = "19.0.0"
+backend = "github:ltex-plus/ltex-ls-plus"
+specifiers = ["19.0.0"]
+
+[tools."github:ltex-plus/ltex-ls-plus"."platforms.linux-x64"]
+checksum = "sha256:17a8e662883c9e55bae1549c491cd09b8dafbabe7d2778f4461470f577a0d80b"
+url = "https://github.com/ltex-plus/ltex-ls-plus/releases/download/19.0.0/ltex-ls-plus-19.0.0-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/ltex-plus/ltex-ls-plus/releases/assets/784538932"
+
 [[tools.gitleaks]]
 version = "8.30.1"
 backend = "aqua:gitleaks/gitleaks"

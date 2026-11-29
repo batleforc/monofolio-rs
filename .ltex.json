@@ -1,0 +1,7 @@
+{
+  "ltex": {
+    "language": "fr",
+    "dictionary": { "fr": ["Monofolio", "monofolio", "Weebo", "Twitch", "Talos", "Cilium", "ArgoCD", "Vault", "Batlehub", "batlehub", "Kloak", "Tetragon", "KubeArmor", "Kubernetes", "homelab", "stream", "streams", "Leptos", "Che", "Q&A", "Bluesky", "bootstrap", "K3s", "Pulumi"] },
+    "markdown": { "nodes": { "CodeBlock": "ignore", "FencedCodeBlock": "ignore", "AutoLink": "dummy", "Code": "dummy" } }
+  }
+}

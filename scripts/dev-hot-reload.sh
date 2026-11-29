@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cargo run --package content --features dev-tools --bin content-watch &
+# Drafts are published in this local build only, so they can be previewed.
+CONTENT_PREVIEW_DRAFTS=1 cargo run --package content --features dev-tools --bin content-watch &
 watch_pid=$!
 
 # Own target dir: cargo-leptos builds dev with RUSTFLAGS="--cfg erase_components",

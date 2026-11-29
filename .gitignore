@@ -214,3 +214,6 @@ lcov.info
 perf/results
 playwright-report
 test-results
+
+# Voice dictation: raw audio and transcripts (task dictate)
+/.dictation/

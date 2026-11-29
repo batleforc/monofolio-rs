@@ -4,6 +4,7 @@ use std::path::{Component, Path, PathBuf};
 mod assets;
 mod build;
 mod bundle;
+mod lint;
 mod miniature;
 mod rss;
 #[cfg(test)]
@@ -18,11 +19,12 @@ pub use assets::{
 };
 #[cfg(test)]
 pub(crate) use build::handle_from_relative_path;
-pub use build::{build_content_database, write_content_database_json};
+pub use build::{PREVIEW_DRAFTS_ENV, build_content_database, write_content_database_json};
 pub use bundle::{
     build_content_database_and_bundle, finalize_content_output_bundle,
     prepare_content_output_bundle,
 };
+pub use lint::{LintIssue, Severity, lint_content};
 pub use rss::escape_xml;
 pub use types::{
     BlogTimelineEntry, ContentDatabase, ContentDatabaseError, ContentDates, ContentEntry,

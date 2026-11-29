@@ -19,6 +19,9 @@ includes:
   release:
     taskfile: .tasks/release.yaml
     flatten: true
+  content:
+    taskfile: .tasks/content.yaml
+    flatten: true
 
 tasks:
   init:
@@ -84,6 +87,6 @@ tasks:
       - cargo run --package content --features dev-tools --bin content-watch
 
   dev:
-    desc: "Start dev server with code/content hot-reloading"
+    desc: "Start dev server with code/content hot-reloading (drafts shown, titled [Brouillon])"
     cmds:
       - ./scripts/dev-hot-reload.sh

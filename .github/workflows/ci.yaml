@@ -1,5 +1,5 @@
 # Build gate for pull requests and main, running the same tasks as a developer
-# (task lint, task check, task coverage-check). Build, push and deploy stay on Forgejo
+# (task lint, task lint:content, task check, task coverage-check). Build, push and deploy stay on Forgejo
 # (.forgejo/workflows/build.yaml); this repository is the public mirror.
 name: CI
 on:
@@ -17,7 +17,7 @@ env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # mise's GitHub lookups, 60/h without it
 jobs:
   check:
-    name: fmt, check (SSR + WASM), test + coverage gate
+    name: fmt, content lint, check (SSR + WASM), test + coverage gate
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -27,6 +27,8 @@ jobs:
           install_args: task rust cargo-binstall cargo:cargo-llvm-cov
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
       - run: task lint
+      # Broken links/media, unknown front-matter keys; warnings never fail the job.
+      - run: task lint:content
       - run: task check
       # Runs the same tests as `task test`, instrumented, and fails under 80 % lines.
       - run: task coverage-check

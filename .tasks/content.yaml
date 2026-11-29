@@ -1,0 +1,35 @@
+version: "3"
+
+tasks:
+  new:post:
+    desc: 'Create a draft blog post: task new:post -- "Mon titre"'
+    cmds:
+      - cargo run --quiet --package content --bin content-new -- --date "$(date -u +%Y-%m-%dT%H:%M:00Z)" {{.CLI_ARGS}}
+
+  lint:content:
+    desc: "Check contents/: broken links and media, unknown front-matter keys, tags, descriptions"
+    cmds:
+      - cargo run --quiet --package content --bin content-lint -- contents
+
+  spell:
+    desc: "French spelling and grammar check (LTeX+), blogs by default: task spell -- contents/docs"
+    cmds:
+      - ltex-cli-plus --client-configuration=.ltex.json {{.CLI_ARGS | default "contents/blogs"}}
+
+  dictate:setup:
+    desc: "Download the whisper.cpp French-capable model (~550 MB) to ~/.cache/whisper"
+    vars:
+      MODEL: '{{.XDG_CACHE_HOME | default (printf "%s/.cache" .HOME)}}/whisper/ggml-large-v3-turbo-q5_0.bin'
+    status:
+      - test -f "{{.MODEL}}"
+    cmds:
+      - mkdir -p "$(dirname "{{.MODEL}}")"
+      - curl -fL --proto '=https' -o "{{.MODEL}}.part"
+        https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
+      - mv "{{.MODEL}}.part" "{{.MODEL}}"
+
+  dictate:
+    desc: 'Record your voice (Enter stops) and transcribe offline: task dictate -- <name> [audio-file]'
+    interactive: true
+    cmds:
+      - ./scripts/dictate.sh {{.CLI_ARGS}}

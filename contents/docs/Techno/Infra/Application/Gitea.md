@@ -14,7 +14,7 @@ links:
     url: "https://gitea.io/"
   - name: "Gitea Documentation"
     url: "https://docs.gitea.io/en-us/"
-techs:
+techno:
   - "Go"
   - "Git"
   - "Web"

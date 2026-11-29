@@ -14,7 +14,7 @@ links:
     url: "https://forgejo.org/"
   - name: "Forgejo Documentation"
     url: "https://docs.forgejo.org/en-us/"
-techs:
+techno:
   - "Go"
   - "Git"
   - "Web"

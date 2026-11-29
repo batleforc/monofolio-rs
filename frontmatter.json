@@ -1,0 +1,35 @@
+{
+  "$schema": "https://frontmatter.codes/frontmatter.schema.json",
+  "frontMatter.content.pageFolders": [
+    { "title": "Blog", "path": "[[workspace]]/contents/blogs", "contentTypes": ["blog"] }
+  ],
+  "frontMatter.content.publicFolder": "contents/media",
+  "frontMatter.taxonomy.dateFormat": "yyyy-MM-dd'T'HH:mm:ss'Z'",
+  "frontMatter.preview.host": "http://localhost:3000",
+  "frontMatter.taxonomy.contentTypes": [
+    {
+      "name": "blog",
+      "pageBundle": false,
+      "previewPath": "blogs",
+      "fields": [
+        { "title": "Titre", "name": "title", "type": "string", "required": true },
+        { "title": "Description (160 caractères max)", "name": "description", "type": "string", "required": true },
+        { "title": "Date de publication", "name": "date", "type": "datetime", "isPublishDate": true },
+        { "title": "Brouillon", "name": "draft", "type": "draft", "default": true },
+        { "title": "Tags (minuscules)", "name": "tags", "type": "tags" },
+        { "title": "Technos (titre d'une page docs/Techno)", "name": "techno", "type": "list" },
+        { "title": "Image", "name": "image", "type": "image" },
+        {
+          "title": "Type de page",
+          "name": "spec",
+          "type": "fields",
+          "fields": [
+            { "title": "Blog", "name": "blog", "type": "boolean", "default": true },
+            { "title": "Projet", "name": "project", "type": "boolean", "default": false },
+            { "title": "Doc", "name": "doc", "type": "boolean", "default": false }
+          ]
+        }
+      ]
+    }
+  ]
+}
