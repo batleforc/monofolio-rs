@@ -79,6 +79,19 @@ pub struct ContentEntry {
     pub links: Vec<ContentLink>,
     #[serde(default)]
     pub lang: ContentLang,
+    #[serde(default)]
+    pub translations: Vec<Translation>,
+}
+
+/// Another language version of a page: the `<name>.<lang>.md` file next to `<name>.md`.
+/// Only the text is its own; dates, tags, links and the rest come from the original.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct Translation {
+    pub lang: ContentLang,
+    pub title: String,
+    pub description: String,
+    pub reading_time_minutes: usize,
+    pub content: MarkdownContent,
 }
 
 impl ContentEntry {

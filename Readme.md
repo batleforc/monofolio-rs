@@ -55,8 +55,8 @@ rebuilds the database, the server reloads it and the browser refreshes, with no 
 - Blog posts in `contents/blogs/`, docs and projects in `contents/docs/`, one Markdown file per
   page. The front matter drives the title, description, tags, release date, sidebar and stack
   map; `lang: en` marks a page written in English (French by default) and sets the `lang`
-  attribute of its title and body; creation and update dates come from `git log`. A page shows up once it has a release date
-  and is not a draft.
+  attribute of its title and body; creation and update dates come from `git log`. A page shows
+  up once it has a release date and is not a draft.
 - `contents/home.yaml` holds the home and about pages (see below). Media go in `contents/media/`.
 
 ### `contents/home.yaml`
@@ -78,8 +78,12 @@ rebuilds the database, the server reloads it and the browser refreshes, with no 
 ### Translations
 
 The URL carries the language: every page also answers under `/en` (`/en/about`), rendered in
-English by the server, with `hreflang` links between the two. Content pages have one language;
-under `/en` only their interface changes and their canonical URL stays the French one. Internal
+English by the server, with `hreflang` links between the two. A content page is translated by a
+file with a language suffix next to it: `helm.fr.md` is the French version of `helm.md`. It holds
+only `title`, `description` and the body; dates, tags, links and the rest come from the original.
+`/docs/...` then serves the French text and `/en/docs/...` the English one, each with its own
+canonical URL. A page without a twin shows its only version under both URLs and keeps the
+unprefixed URL as canonical. Internal
 links go through `use_localize()` (`apps/frontend/src/i18n/mod.rs`) so a reader stays in their
 language. To add a UI string, add a field to `Translations` in
 `apps/frontend/src/i18n/translations.rs`, fill it in both `FR` and `EN`, and read it with

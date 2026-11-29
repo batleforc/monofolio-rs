@@ -639,6 +639,7 @@ fn rewrites_mermaid_codeblocks_to_svg_images() {
             quest: None,
             links: vec![],
             lang: Default::default(),
+            translations: vec![],
             title: "Docs".to_string(),
             description: String::new(),
             handle: "docs/test".to_string(),
@@ -740,4 +741,39 @@ fn invalid_frontmatter_fails_the_build_naming_the_file() {
     assert!(error.to_string().contains("broken.md"));
 
     fs::remove_dir_all(root).expect("cleanup");
+}
+
+#[test]
+fn language_suffix_attaches_a_translation_to_its_original() {
+    let root = temporary_directory();
+    fs::create_dir_all(root.join("docs")).expect("should create docs tree");
+    fs::write(
+        root.join("docs/helm.md"),
+        "---\ntitle: Helm\nlang: en\nspec:\n  doc: true\n---\nHello",
+    )
+    .expect("should write original");
+    fs::write(
+        root.join("docs/helm.fr.md"),
+        "---\ntitle: Helm FR\n---\nBonjour",
+    )
+    .expect("should write translation");
+
+    let database = build_content_database(&root).expect("database should build");
+    assert_eq!(database.entries.len(), 1);
+    let entry = &database.entries[0];
+    assert_eq!(entry.handle, "docs/helm");
+    let french = model::api::PageResponse::localized(entry, model::ContentLang::Fr);
+    assert_eq!(french.title, "Helm FR");
+    assert_eq!(french.languages.len(), 2);
+    let english = model::api::PageResponse::localized(entry, model::ContentLang::En);
+    assert_eq!(english.title, "Helm");
+
+    // A translation without its original, or in the original's language, fails the build.
+    fs::write(root.join("docs/helm.en.md"), "---\ntitle: Dup\n---\nx").expect("should write");
+    assert!(build_content_database(&root).is_err());
+    fs::remove_file(root.join("docs/helm.en.md")).expect("should remove");
+    fs::write(root.join("docs/orphan.fr.md"), "---\ntitle: Orphan\n---\nx").expect("should write");
+    assert!(build_content_database(&root).is_err());
+
+    fs::remove_dir_all(root).expect("cleanup should succeed");
 }

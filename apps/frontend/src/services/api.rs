@@ -29,15 +29,24 @@ pub fn home() -> impl Future<Output = Option<HomeResponse>> + Send {
 }
 
 /// `/api/v1/page/{handle}`: a visible blog post or doc page.
-pub fn page(handle: String) -> impl Future<Output = Option<PageResponse>> + Send {
+pub fn page(
+    handle: String,
+    lang: model::ContentLang,
+) -> impl Future<Output = Option<PageResponse>> + Send {
     #[cfg(feature = "ssr")]
     {
-        let value =
-            with_db(|db| api::page::find_page(db, &handle).map(PageResponse::from)).flatten();
+        let value = with_db(|db| {
+            api::page::find_page(db, &handle).map(|entry| PageResponse::localized(entry, lang))
+        })
+        .flatten();
         async move { value }
     }
     #[cfg(not(feature = "ssr"))]
-    fetch(format!("/api/v1/page/{}", handle.trim_matches('/')))
+    fetch(format!(
+        "/api/v1/page/{}?lang={}",
+        handle.trim_matches('/'),
+        lang.as_str()
+    ))
 }
 
 /// `/api/v1/nav/blog`

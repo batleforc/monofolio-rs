@@ -37,6 +37,8 @@ pub enum ContentDatabaseError {
         #[source]
         source: std::io::Error,
     },
+    #[error("translation {path}: {reason}")]
+    Translation { path: String, reason: &'static str },
     #[error("path {path} is outside content root")]
     InvalidContentPath { path: String },
     #[error("failed to serialize content database: {0}")]

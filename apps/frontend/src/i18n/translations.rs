@@ -14,6 +14,14 @@ impl Language {
         }
     }
 
+    /// The same language, as content pages name it.
+    pub fn content(self) -> model::ContentLang {
+        match self {
+            Language::Fr => model::ContentLang::Fr,
+            Language::En => model::ContentLang::En,
+        }
+    }
+
     /// Language of a URL path: `/en` and `/en/...` are English, everything else French.
     pub fn from_path(path: &str) -> Self {
         match path.strip_prefix("/en") {

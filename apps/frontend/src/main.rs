@@ -18,7 +18,7 @@ fn build_sitemap_xml(database: &ContentDatabase) -> String {
         "/contact",
     ]
     .iter()
-    // Each static page has an English twin under /en (content pages have one language).
+    // Each static page has an English twin under /en.
     .flat_map(|path| {
         [
             format!("{SITE_URL}{path}"),
@@ -31,7 +31,13 @@ fn build_sitemap_xml(database: &ContentDatabase) -> String {
             .entries
             .iter()
             .filter(|entry| entry.is_visible())
-            .map(|entry| format!("{SITE_URL}/{}", entry.handle.trim_start_matches('/'))),
+            .flat_map(|entry| {
+                let handle = entry.handle.trim_start_matches('/');
+                // A translated page has its own URL under /en.
+                let en =
+                    (!entry.translations.is_empty()).then(|| format!("{SITE_URL}/en/{handle}"));
+                std::iter::once(format!("{SITE_URL}/{handle}")).chain(en)
+            }),
     );
     urls.sort();
     urls.dedup();
@@ -364,6 +370,7 @@ mod tests {
                 quest: None,
                 links: vec![],
                 lang: Default::default(),
+                translations: vec![],
                 title: "Post".to_string(),
                 description: String::new(),
                 handle: "blogs/test".to_string(),

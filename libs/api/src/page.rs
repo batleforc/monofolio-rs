@@ -1,7 +1,7 @@
 use crate::store::ContentStore;
-use actix_web::{HttpResponse, Responder, get, web::Data};
-pub use model::api::{ApiErrorResponse, PageResponse};
-use model::{ContentDatabase, ContentEntry};
+use actix_web::{HttpResponse, Responder, get, web::Data, web::Query};
+pub use model::api::{ApiErrorResponse, PageQuery, PageResponse};
+use model::{ContentDatabase, ContentEntry, ContentLang};
 use tracing::{info, instrument};
 
 /// The visible entry with this handle (leading/trailing `/` ignored).
@@ -13,11 +13,12 @@ pub fn find_page<'a>(database: &'a ContentDatabase, handle: &str) -> Option<&'a 
         .find(|entry| entry.handle == handle && entry.is_visible())
 }
 
-/// Return one page by its content handle.
+/// Return one page by its content handle, in `lang` when that version exists.
 #[utoipa::path(
     tag = "page",
     params(
-        ("handle" = String, Path, description = "Content handle, e.g. docs/CICD/portfolio-cicd")
+        ("handle" = String, Path, description = "Content handle, e.g. docs/CICD/portfolio-cicd"),
+        ("lang" = Option<ContentLang>, Query, description = "Wanted language; the original is served when the page has no such version")
     ),
     responses(
         (status = 200, description = "Page found.", body = PageResponse),
@@ -26,9 +27,10 @@ pub fn find_page<'a>(database: &'a ContentDatabase, handle: &str) -> Option<&'a 
     )
 )]
 #[get("/page/{handle:.*}")]
-#[instrument(name = "get_page", skip(store))]
+#[instrument(name = "get_page", skip(store, query))]
 pub async fn get_page(
     path: actix_web::web::Path<String>,
+    query: Query<PageQuery>,
     store: Data<ContentStore>,
 ) -> impl Responder {
     let handle = path.into_inner().trim_matches('/').to_string();
@@ -41,7 +43,10 @@ pub async fn get_page(
     }
 
     match find_page(&store.current().db, &handle) {
-        Some(entry) => HttpResponse::Ok().json(PageResponse::from(entry)),
+        Some(entry) => HttpResponse::Ok().json(match query.lang {
+            Some(lang) => PageResponse::localized(entry, lang),
+            None => PageResponse::from(entry),
+        }),
         None => HttpResponse::NotFound().json(ApiErrorResponse {
             error: "Page not found".to_string(),
         }),
@@ -62,6 +67,7 @@ mod tests {
                 quest: None,
                 links: vec![],
                 lang: Default::default(),
+                translations: vec![],
                 title: "Doc page".to_string(),
                 description: "A page".to_string(),
                 handle: "docs/guide/getting-started".to_string(),

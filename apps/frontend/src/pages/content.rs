@@ -292,7 +292,10 @@ pub fn ContentHandlePage() -> impl IntoView {
         }
     }
 
-    let page_data = Resource::new(move || path.get(), |pathname: String| api::page(pathname));
+    let page_data = Resource::new(
+        move || (path.get(), lang.get().content()),
+        |(pathname, lang)| api::page(pathname, lang),
+    );
     // Keyed on "is a docs page" so it loads once, and never on blog pages.
     let docs_nav = Resource::new(
         move || path.with(|p| p.starts_with("/docs")),
@@ -361,6 +364,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                         quest,
                                         links,
                                         lang: content_lang,
+                                        languages,
                                     } = page;
                                     let content_lang = content_lang.as_str();
                                     // Client-side navigation skips the server redirect.
@@ -419,7 +423,22 @@ pub fn ContentHandlePage() -> impl IntoView {
                                     } else {
                                         description.clone()
                                     };
-                                    let canonical = canonical_url(&handle);
+                                    // A page that exists in both languages has one URL per language.
+                                    let bilingual = languages.len() > 1;
+                                    let canonical = if bilingual && lang.get() == crate::i18n::Language::En {
+                                        canonical_url(&format!("en/{handle}"))
+                                    } else {
+                                        canonical_url(&handle)
+                                    };
+                                    let alternates = bilingual.then(|| {
+                                        let fr = canonical_url(&handle);
+                                        let en = canonical_url(&format!("en/{handle}"));
+                                        view! {
+                                            <Link rel="alternate" hreflang="fr" href=fr.clone() />
+                                            <Link rel="alternate" hreflang="en" href=en />
+                                            <Link rel="alternate" hreflang="x-default" href=fr />
+                                        }
+                                    });
                                     let image_url = if image.trim().is_empty() {
                                         DEFAULT_OG_IMAGE.to_string()
                                     } else if image.starts_with("https://") {
@@ -436,6 +455,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                         <Title text=page_title.clone() />
                                         <Meta name="description" content=page_description.clone() />
                                         <Link rel="canonical" href=canonical.clone() />
+                                        {alternates}
                                         <Meta
                                             property="og:type"
                                             content=if is_blog { "article" } else { "website" }

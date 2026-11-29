@@ -276,9 +276,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/i18n/translations.rs": {
-    "mtime": 1795917969.1525598,
-    "seen": 1795918747.5281153,
-    "ast_hash": "4707a48f4bc6083ed7a9d76b24897d66",
+    "mtime": 1795946455.7446473,
+    "seen": 1795946925.7830448,
+    "ast_hash": "17550026cd8a186bc26d2e0bd6e82f38",
     "semantic_hash": ""
   },
   "apps/frontend/src/lib.rs": {
@@ -288,9 +288,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/main.rs": {
-    "mtime": 1795945900.8876283,
-    "seen": 1795946210.6240754,
-    "ast_hash": "1132ddd9867c46a49659bcfa52b664d9",
+    "mtime": 1795946455.841618,
+    "seen": 1795946925.7830794,
+    "ast_hash": "90d99873f2535e1c14ea7f97b7e80ab7",
     "semantic_hash": ""
   },
   "apps/frontend/src/pages/about.rs": {
@@ -312,9 +312,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/pages/content.rs": {
-    "mtime": 1795945895.8874438,
-    "seen": 1795946210.6242294,
-    "ast_hash": "4b95a4c5ad1f487b19d71f5130e463b2",
+    "mtime": 1795946476.719106,
+    "seen": 1795946925.7832327,
+    "ast_hash": "3b7a7592602184786906f1cbfe25ba04",
     "semantic_hash": ""
   },
   "apps/frontend/src/pages/docs.rs": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "apps/frontend/src/services/api.rs": {
-    "mtime": 1795911969.095158,
-    "seen": 1795913916.670336,
-    "ast_hash": "f890c54ef63cfb32ef63ae57e852c1d0",
+    "mtime": 1795946455.8336182,
+    "seen": 1795946925.78352,
+    "ast_hash": "eb818b85c38f7b5bd363b9f782ffd18a",
     "semantic_hash": ""
   },
   "apps/frontend/src/services/mod.rs": {
@@ -438,15 +438,15 @@
     "semantic_hash": ""
   },
   "libs/api/src/nav.rs": {
-    "mtime": 1795945900.8867548,
-    "seen": 1795946210.6251347,
-    "ast_hash": "6be134c779c6519f804470807bc80e7f",
+    "mtime": 1795946455.7528136,
+    "seen": 1795946925.7841601,
+    "ast_hash": "d8a15c1ac11400f1b6868df8317a6876",
     "semantic_hash": ""
   },
   "libs/api/src/page.rs": {
-    "mtime": 1795945900.886979,
-    "seen": 1795946210.6251357,
-    "ast_hash": "690e604f574c2c7aff6d91fd443677aa",
+    "mtime": 1795946465.4937897,
+    "seen": 1795946925.7841613,
+    "ast_hash": "c518dc6653edbb0ed4eec917aed9d26d",
     "semantic_hash": ""
   },
   "libs/api/src/public.rs": {
@@ -492,15 +492,15 @@
     "semantic_hash": ""
   },
   "libs/content/src/database/assets.rs": {
-    "mtime": 1795911969.106875,
-    "seen": 1795913916.6706302,
-    "ast_hash": "090f6b37e84edab130d509d885006a0f",
+    "mtime": 1795946455.7435791,
+    "seen": 1795946925.784514,
+    "ast_hash": "d9ce6cb030af17c6d614d651acaad7eb",
     "semantic_hash": ""
   },
   "libs/content/src/database/build.rs": {
-    "mtime": 1795945900.8906007,
-    "seen": 1795946210.6255217,
-    "ast_hash": "9fde1c3f1acbfbc245d050eeb98dac1f",
+    "mtime": 1795946455.7431316,
+    "seen": 1795946925.7845151,
+    "ast_hash": "aa22c059008e3659f93e82200cc954a6",
     "semantic_hash": ""
   },
   "libs/content/src/database/bundle.rs": {
@@ -528,15 +528,15 @@
     "semantic_hash": ""
   },
   "libs/content/src/database/tests.rs": {
-    "mtime": 1795945900.8881748,
-    "seen": 1795946210.6256697,
-    "ast_hash": "366bbf9dc92fe1cbca679be176aa7e16",
+    "mtime": 1795946455.889618,
+    "seen": 1795946925.7846997,
+    "ast_hash": "85115fdeb93201e4a2c770b1490caf5b",
     "semantic_hash": ""
   },
   "libs/content/src/database/types.rs": {
-    "mtime": 1795911969.1078749,
-    "seen": 1795913916.6706395,
-    "ast_hash": "f2b4c4928da24ec2ec308cf0294a5f96",
+    "mtime": 1795946455.7414837,
+    "seen": 1795946925.7847006,
+    "ast_hash": "e8073f57bfce95785d861790f5ca22b5",
     "semantic_hash": ""
   },
   "libs/content/src/lib.rs": {
@@ -630,9 +630,9 @@
     "semantic_hash": ""
   },
   "Readme.md": {
-    "mtime": 1795946208.661699,
-    "seen": 1795946210.6263742,
-    "ast_hash": "137745bb8a128016b14b0010c332e6ce",
+    "mtime": 1795946923.8167403,
+    "seen": 1795946925.7854314,
+    "ast_hash": "5c052080256cded8bdceba783bdfae0d",
     "semantic_hash": ""
   },
   "apps/frontend/public/robots.txt": {
@@ -1344,9 +1344,9 @@
     "semantic_hash": ""
   },
   "libs/api/src/store.rs": {
-    "mtime": 1795945900.8871963,
-    "seen": 1795946210.6252065,
-    "ast_hash": "2de037ab62ef406337b2e784ffa8c598",
+    "mtime": 1795946455.7533288,
+    "seen": 1795946925.7842321,
+    "ast_hash": "807ccbb8a660e5a94860b6f669a17079",
     "semantic_hash": ""
   },
   "libs/model/Cargo.toml": {
@@ -1356,15 +1356,15 @@
     "semantic_hash": ""
   },
   "libs/model/src/api.rs": {
-    "mtime": 1795945901.019916,
-    "seen": 1795946210.6258032,
-    "ast_hash": "be0da2c5a94a7bba5c8163ef778ba969",
+    "mtime": 1795946465.493929,
+    "seen": 1795946925.7848291,
+    "ast_hash": "918bea2178eadafdab1737750efc1ce5",
     "semantic_hash": ""
   },
   "libs/model/src/database.rs": {
-    "mtime": 1795945901.0209162,
-    "seen": 1795946210.6258047,
-    "ast_hash": "95e212bb21a0be1f55c42b558917b100",
+    "mtime": 1795946455.7392676,
+    "seen": 1795946925.7848306,
+    "ast_hash": "8a60d59e7fc9e571801e2140f2a498d3",
     "semantic_hash": ""
   },
   "libs/model/src/home.rs": {
@@ -1374,9 +1374,9 @@
     "semantic_hash": ""
   },
   "libs/model/src/lib.rs": {
-    "mtime": 1795945901.0209162,
-    "seen": 1795946210.6258407,
-    "ast_hash": "78bb534215a6765c4c90d7fe145d16ae",
+    "mtime": 1795946455.7393897,
+    "seen": 1795946925.7848642,
+    "ast_hash": "6689e3c2f5f057e00485ff0a4110a76f",
     "semantic_hash": ""
   },
   "libs/model/src/markdown.rs": {
@@ -2031,6 +2031,474 @@
     "mtime": 1795917969.1209965,
     "seen": 1795918747.5266109,
     "ast_hash": "61eab91c69afa2d31c350d9c121dfe1b",
+    "semantic_hash": ""
+  },
+  "contents/docs/CICD/index.fr.md": {
+    "mtime": 1795946405.955959,
+    "seen": 1795946925.7855833,
+    "ast_hash": "5e9ce9397e3dc8ed074175ddd12f405d",
+    "semantic_hash": ""
+  },
+  "contents/docs/CICD/portfolio-cicd.fr.md": {
+    "mtime": 1795946405.9571276,
+    "seen": 1795946925.7856185,
+    "ast_hash": "17c660c0765a243370c86ec6394c6c78",
+    "semantic_hash": ""
+  },
+  "contents/docs/Project/index.fr.md": {
+    "mtime": 1795946405.957888,
+    "seen": 1795946925.7872841,
+    "ast_hash": "bd40f1295d7d4a336e0b3e5fa927dcf2",
+    "semantic_hash": ""
+  },
+  "contents/docs/Project/kube-weebo/index.fr.md": {
+    "mtime": 1795946405.9589598,
+    "seen": 1795946925.7873614,
+    "ast_hash": "77bceaf91f8236953f13cf525ead2c23",
+    "semantic_hash": ""
+  },
+  "contents/docs/Project/poc-argocd-ovh.fr.md": {
+    "mtime": 1795946405.9596422,
+    "seen": 1795946925.7875738,
+    "ast_hash": "873f79c7b3dffe633ceea44f95571d48",
+    "semantic_hash": ""
+  },
+  "contents/docs/Project/portfolio.fr.md": {
+    "mtime": 1795946405.9597323,
+    "seen": 1795946925.7876415,
+    "ast_hash": "83b14d930c92daaf14a9f92abb462a72",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Data/Bucket/MinIO.fr.md": {
+    "mtime": 1795946403.181174,
+    "seen": 1795946925.7877095,
+    "ast_hash": "c2aa731b024ce35d5eeb1e9fdb4f3ba3",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Data/Bucket/RustFS.fr.md": {
+    "mtime": 1795946403.1819267,
+    "seen": 1795946925.787791,
+    "ast_hash": "5d8bf92edc5e23b959b27803784f4541",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Data/DataBase/ClickHouse.fr.md": {
+    "mtime": 1795946403.183125,
+    "seen": 1795946925.7878697,
+    "ast_hash": "951e5df34ed423d8e64c8be3975908ed",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Data/DataBase/CloudNativePG.fr.md": {
+    "mtime": 1795946403.1838844,
+    "seen": 1795946925.78795,
+    "ast_hash": "52441ae4710af0ce6cd4faa4402d2078",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Data/DataBase/MariaDB.fr.md": {
+    "mtime": 1795946403.1848748,
+    "seen": 1795946925.7880049,
+    "ast_hash": "f23449dc84aa3d4ff6780141556e51ac",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Data/DataBase/MongoDB-Operator.fr.md": {
+    "mtime": 1795946403.1866174,
+    "seen": 1795946925.7880447,
+    "ast_hash": "a4efd023d4f68a1d32f0f871e55a9f1b",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Data/DataBase/MongoDB.fr.md": {
+    "mtime": 1795946403.1859064,
+    "seen": 1795946925.7880843,
+    "ast_hash": "996a70ad9618db58c17550537c37d214",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Data/DataBase/PostgreSQL.fr.md": {
+    "mtime": 1795946403.1867387,
+    "seen": 1795946925.7881238,
+    "ast_hash": "762877cf68c6a1526320945a41df88c6",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Data/DataBase/Valkey.fr.md": {
+    "mtime": 1795946403.1889143,
+    "seen": 1795946925.7881637,
+    "ast_hash": "289113add0fd83de22b593b43bec9fc4",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Data/Event/Kafka.fr.md": {
+    "mtime": 1795946403.1897128,
+    "seen": 1795946925.7882073,
+    "ast_hash": "3f70a22334941b279258451bd0c7360d",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Data/Secret/OpenBao.fr.md": {
+    "mtime": 1795946403.1909301,
+    "seen": 1795946925.7882483,
+    "ast_hash": "1aa4f0272c15ada613035fa84e7e665d",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Data/Secret/Vault.fr.md": {
+    "mtime": 1795946403.1917617,
+    "seen": 1795946925.7882903,
+    "ast_hash": "d622734716aab412f7258d6d967067bd",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Application/Angos.fr.md": {
+    "mtime": 1795946397.0767527,
+    "seen": 1795946925.7883303,
+    "ast_hash": "c628f78dccc8fc25c5e84dac74aece89",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Application/Auth/Authentik.fr.md": {
+    "mtime": 1795946397.0777526,
+    "seen": 1795946925.788371,
+    "ast_hash": "bd6ec8239efbd904f8a123fd8b2630a2",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Application/Auth/Dex.fr.md": {
+    "mtime": 1795946397.0787528,
+    "seen": 1795946925.7884152,
+    "ast_hash": "39840948e5561ee11873cca0ae198e46",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Application/Auth/Keycloak.fr.md": {
+    "mtime": 1795946397.0797527,
+    "seen": 1795946925.788459,
+    "ast_hash": "a5122a1f92576b44f59111c3126771d1",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Application/Auth/Zitadel.fr.md": {
+    "mtime": 1795946397.0807526,
+    "seen": 1795946925.788502,
+    "ast_hash": "9e3363b2ad3f03d92d98cf9171b254c3",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Application/EclipseChe.fr.md": {
+    "mtime": 1795946397.0817528,
+    "seen": 1795946925.7885447,
+    "ast_hash": "17914bd32ce1f42da71eb803b545cd57",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Application/Forgejo.fr.md": {
+    "mtime": 1795946397.0827527,
+    "seen": 1795946925.788585,
+    "ast_hash": "564dab7f43e052f7b313322736c9ad31",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Application/Gitea.fr.md": {
+    "mtime": 1795946397.0837526,
+    "seen": 1795946925.788625,
+    "ast_hash": "f8c243774f144792329c27565fa4fe45",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Application/Harbor.fr.md": {
+    "mtime": 1795946397.0847528,
+    "seen": 1795946925.7886643,
+    "ast_hash": "60de619eb1cdeec79d0b328f15540132",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Application/Tuwunel.fr.md": {
+    "mtime": 1795946397.0857527,
+    "seen": 1795946925.7887037,
+    "ast_hash": "34288c35008afeac4ad8340d0875b48d",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Application/Vaultwarden.fr.md": {
+    "mtime": 1795946397.0871377,
+    "seen": 1795946925.7887433,
+    "ast_hash": "f5c11c3659be2c2f1d7ef8c3e4bdc394",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/CICD/concourse.fr.md": {
+    "mtime": 1795946397.0879054,
+    "seen": 1795946925.7888212,
+    "ast_hash": "53732a7290976701d4eed95f82fe7812",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/CICD/github.fr.md": {
+    "mtime": 1795946397.0886366,
+    "seen": 1795946925.788862,
+    "ast_hash": "dd874222e51a654be4914a0ecb4f91e8",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/CICD/gitlab.fr.md": {
+    "mtime": 1795946397.0887527,
+    "seen": 1795946925.7889023,
+    "ast_hash": "1d60ae344249ee5615834f0399a30255",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/CICD/renovate.fr.md": {
+    "mtime": 1795946397.0901527,
+    "seen": 1795946925.7889423,
+    "ast_hash": "00f0e21d700a5d4d9da99174e376fb8e",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/CICD/tekton.fr.md": {
+    "mtime": 1795946397.0909064,
+    "seen": 1795946925.7889822,
+    "ast_hash": "dcaa67934af3ea88feea827e93c93c31",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/GitOps/argocd.fr.md": {
+    "mtime": 1795946397.0917792,
+    "seen": 1795946925.7890222,
+    "ast_hash": "92c0dd4ae88e04b5d583284a347ea5ee",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/GitOps/fluxcd.fr.md": {
+    "mtime": 1795946397.0924995,
+    "seen": 1795946925.7890623,
+    "ast_hash": "67815bee6d7f6c5a5988716b0456bf23",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Kube/cert-manager.fr.md": {
+    "mtime": 1795946415.68071,
+    "seen": 1795946925.7891033,
+    "ast_hash": "ec210986eec9f83ff3cf1e97057f24ca",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Kube/cilium.fr.md": {
+    "mtime": 1795946415.68171,
+    "seen": 1795946925.7891452,
+    "ast_hash": "1c77ea010246915a10af6c5331d27759",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Kube/external-secrets.fr.md": {
+    "mtime": 1795946415.6831532,
+    "seen": 1795946925.789198,
+    "ast_hash": "23303d34d4e7db5333e20c3089a470f4",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Kube/helm.fr.md": {
+    "mtime": 1795946415.6780636,
+    "seen": 1795946925.7892377,
+    "ast_hash": "f4fc8a12bd380806b81493235fe3ef44",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Kube/index.fr.md": {
+    "mtime": 1795946415.6770864,
+    "seen": 1795946925.7892776,
+    "ast_hash": "ed77b2589fe216be9824fe38023f46bb",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Kube/k3s.fr.md": {
+    "mtime": 1795946415.67871,
+    "seen": 1795946925.7893162,
+    "ast_hash": "7c416ddc7ea1e6428fda9402714d07b3",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Kube/kyverno.fr.md": {
+    "mtime": 1795946415.6840956,
+    "seen": 1795946925.7893555,
+    "ast_hash": "becf011505064fd8a0a66b8d12f4ffcc",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Kube/longhorn.fr.md": {
+    "mtime": 1795946415.6851528,
+    "seen": 1795946925.789395,
+    "ast_hash": "1e2e84d857e1e34430a02e0fa55bbcaf",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Kube/microk8s.fr.md": {
+    "mtime": 1795946415.67971,
+    "seen": 1795946925.7894356,
+    "ast_hash": "cfbef1d4cee871fa524eb01a9b24c2c6",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Kube/talos.fr.md": {
+    "mtime": 1795946415.6860247,
+    "seen": 1795946925.7894762,
+    "ast_hash": "b88812f73a3a95eaa30010a3e1dc445b",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Kube/traefik.fr.md": {
+    "mtime": 1795946415.6868308,
+    "seen": 1795946925.7895155,
+    "ast_hash": "04ffb318c42ad4df62709301e980ab20",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Monitoring/ClickStack.fr.md": {
+    "mtime": 1795946415.68778,
+    "seen": 1795946925.7895555,
+    "ast_hash": "968fe4807f1d815c49f20e7d9527403f",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Monitoring/Coroot.fr.md": {
+    "mtime": 1795946415.6887164,
+    "seen": 1795946925.7895958,
+    "ast_hash": "ba911bfeebb904b05f1204c53d0c0f94",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Monitoring/HyperDX.fr.md": {
+    "mtime": 1795946415.689629,
+    "seen": 1795946925.7896738,
+    "ast_hash": "947a3cf35b4e96edd75739bfeb2fe882",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Monitoring/OpenTelemetry.fr.md": {
+    "mtime": 1795946415.68971,
+    "seen": 1795946925.789713,
+    "ast_hash": "2a2adbd22da457d37356c67d717afc68",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Pulumi.fr.md": {
+    "mtime": 1795946415.67471,
+    "seen": 1795946925.7897527,
+    "ast_hash": "ce1542077da846218170d0c6f6a5994f",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Security/kloak.fr.md": {
+    "mtime": 1795946415.6918643,
+    "seen": 1795946925.7897897,
+    "ast_hash": "76bce807bac8565770c30933f44a796f",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Security/kubearmor.fr.md": {
+    "mtime": 1795946415.6927783,
+    "seen": 1795946925.7898304,
+    "ast_hash": "942151daa9d280344907a084c9b53ad8",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Security/tetragon.fr.md": {
+    "mtime": 1795946415.6937752,
+    "seen": 1795946925.7898695,
+    "ast_hash": "2f040bedbfdf8ed75111538b878ed33d",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Terraform.fr.md": {
+    "mtime": 1795946415.6741533,
+    "seen": 1795946925.7899084,
+    "ast_hash": "f0a6a63e0772bdfc3ca8858ae3e145e5",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Virtualisation/index.fr.md": {
+    "mtime": 1795946415.6947224,
+    "seen": 1795946925.7899454,
+    "ast_hash": "9638a37e474b88cc7a07925c4e5bd524",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Virtualisation/kubevirt.fr.md": {
+    "mtime": 1795946415.6961198,
+    "seen": 1795946925.7899854,
+    "ast_hash": "d36c2bda74bbbd911b6dda10109d7d96",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Virtualisation/proxmox.fr.md": {
+    "mtime": 1795946415.69671,
+    "seen": 1795946925.7900245,
+    "ast_hash": "c054996dba87885c11e2db55cefa8f4d",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Vpn/Netbird.fr.md": {
+    "mtime": 1795946415.69871,
+    "seen": 1795946925.7900643,
+    "ast_hash": "0cddda06da14a9794a419f5dc0a99c05",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/Vpn/blocky.fr.md": {
+    "mtime": 1795946415.69771,
+    "seen": 1795946925.7901046,
+    "ast_hash": "3ae59b97803fe3c148ffa4df5f64587f",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Infra/ansible.fr.md": {
+    "mtime": 1795946415.67171,
+    "seen": 1795946925.7901437,
+    "ast_hash": "02d048a1ff239e98e5207fa104f91f84",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Language/Back/c++.fr.md": {
+    "mtime": 1795946403.1924741,
+    "seen": 1795946925.7901843,
+    "ast_hash": "1735a067271cee8d7d38ed3bcbabc3dc",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Language/Back/csharp.fr.md": {
+    "mtime": 1795946403.1927388,
+    "seen": 1795946925.790231,
+    "ast_hash": "6bde7a1ccf58f32e61ee5b49b67f79cd",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Language/Back/golang.fr.md": {
+    "mtime": 1795946403.1937387,
+    "seen": 1795946925.7902708,
+    "ast_hash": "ee252cbd2bf41a941004c3e737381fa4",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Language/Back/java.fr.md": {
+    "mtime": 1795946403.1947386,
+    "seen": 1795946925.7903104,
+    "ast_hash": "3ce1e591680f2b1a38458cdb139796f1",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Language/Back/node.fr.md": {
+    "mtime": 1795946403.196711,
+    "seen": 1795946925.7903502,
+    "ast_hash": "185af8330ce624d2d08ac25bfbe6d974",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Language/Back/php.fr.md": {
+    "mtime": 1795946403.1967387,
+    "seen": 1795946925.7903898,
+    "ast_hash": "816e113b86e07ceb800ba131aeef68d3",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Language/Back/python.fr.md": {
+    "mtime": 1795946403.1977386,
+    "seen": 1795946925.7904294,
+    "ast_hash": "a54f93e11e9f6436a71fd343d53304c9",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Language/Back/rust.fr.md": {
+    "mtime": 1795946403.1987386,
+    "seen": 1795946925.7904687,
+    "ast_hash": "aeea53eeac24bf4219ae57ded247c561",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Language/Front/javascript.fr.md": {
+    "mtime": 1795946403.1997387,
+    "seen": 1795946925.7905078,
+    "ast_hash": "e156fba668ff55bfa9254987bfd614e0",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Language/Front/react.fr.md": {
+    "mtime": 1795946403.2007387,
+    "seen": 1795946925.7905483,
+    "ast_hash": "9d9c7839ea7822c4e16397385dc35d5a",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Language/Front/svelte.fr.md": {
+    "mtime": 1795946403.2017386,
+    "seen": 1795946925.7905877,
+    "ast_hash": "637b0a03c3b20ab7ef0ceedc92a3741e",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Language/Front/vuejs.fr.md": {
+    "mtime": 1795946403.2027388,
+    "seen": 1795946925.7906272,
+    "ast_hash": "4c7cb5d12db70d290cb88037ea23109b",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Language/index.fr.md": {
+    "mtime": 1795946403.2037387,
+    "seen": 1795946925.7907064,
+    "ast_hash": "17aec1044e0d3828d9561ec3efca1671",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/Language/mise.fr.md": {
+    "mtime": 1795946403.2047386,
+    "seen": 1795946925.7907422,
+    "ast_hash": "d68911a9b7c1b0621b0fe964fa85c38a",
+    "semantic_hash": ""
+  },
+  "contents/docs/Techno/index.fr.md": {
+    "mtime": 1795946405.9550712,
+    "seen": 1795946925.790811,
+    "ast_hash": "302688941317f75a736f25c1dcab4711",
+    "semantic_hash": ""
+  },
+  "contents/docs/index.fr.md": {
+    "mtime": 1795946405.9527323,
+    "seen": 1795946925.7908447,
+    "ast_hash": "5386bfe060a1c05239ba5419da1f7969",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {

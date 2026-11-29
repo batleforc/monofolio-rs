@@ -4,7 +4,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use crate::markdown::{MarkdownMeta, parse_markdown_document, slugify};
+use crate::markdown::{MarkdownDocument, MarkdownMeta, parse_markdown_document, slugify};
+use model::{ContentLang, Translation};
 
 use super::types::SidebarNode;
 use super::{
@@ -257,6 +258,28 @@ pub fn build_content_database(
     build_content_database_with(content_root.as_ref(), preview_drafts)
 }
 
+/// `helm.fr.md` is the French version of `helm.md`: its language and the original's path.
+fn translation_of(path: &Path) -> Option<(ContentLang, PathBuf)> {
+    let (name, code) = path.file_stem()?.to_str()?.rsplit_once('.')?;
+    let lang = match code {
+        "fr" => ContentLang::Fr,
+        "en" => ContentLang::En,
+        _ => return None,
+    };
+    Some((lang, path.with_file_name(format!("{name}.md"))))
+}
+
+fn read_document(file_path: &Path) -> Result<MarkdownDocument, ContentDatabaseError> {
+    let raw = fs::read_to_string(file_path).map_err(|source| ContentDatabaseError::ReadFile {
+        path: file_path.display().to_string(),
+        source,
+    })?;
+    parse_markdown_document(&raw).map_err(|source| ContentDatabaseError::Frontmatter {
+        path: file_path.display().to_string(),
+        source,
+    })
+}
+
 pub(crate) fn build_content_database_with(
     content_root: &Path,
     preview_drafts: bool,
@@ -265,20 +288,14 @@ pub(crate) fn build_content_database_with(
     collect_markdown_files(content_root, &mut markdown_files)?;
     markdown_files.sort();
 
+    let (translation_files, markdown_files): (Vec<_>, Vec<_>) = markdown_files
+        .into_iter()
+        .partition(|path| translation_of(path).is_some());
+
     let mut entries = Vec::new();
     let mut technology_map = Vec::new();
     for file_path in markdown_files {
-        let raw =
-            fs::read_to_string(&file_path).map_err(|source| ContentDatabaseError::ReadFile {
-                path: file_path.display().to_string(),
-                source,
-            })?;
-
-        let doc =
-            parse_markdown_document(&raw).map_err(|source| ContentDatabaseError::Frontmatter {
-                path: file_path.display().to_string(),
-                source,
-            })?;
+        let doc = read_document(&file_path)?;
 
         let relative_path = file_path.strip_prefix(content_root).map_err(|_| {
             ContentDatabaseError::InvalidContentPath {
@@ -359,6 +376,7 @@ pub(crate) fn build_content_database_with(
             stack: doc.meta.stack.clone(),
             links: doc.meta.links.clone(),
             lang: doc.meta.lang,
+            translations: Vec::new(),
             quest: doc.meta.quest.clone().map(|mut quest| {
                 // Front matter may spell the parent like a path; store it as a handle.
                 quest.parent = quest.parent.map(|parent| {
@@ -392,6 +410,37 @@ pub(crate) fn build_content_database_with(
         }
 
         entries.push(entry);
+    }
+
+    for file_path in translation_files {
+        let Some((lang, original)) = translation_of(&file_path) else {
+            continue;
+        };
+        let error = |reason| ContentDatabaseError::Translation {
+            path: file_path.display().to_string(),
+            reason,
+        };
+        let handle = handle_from_relative_path(
+            original.strip_prefix(content_root).unwrap_or(&original),
+            content_root,
+        );
+        let entry = entries
+            .iter_mut()
+            .find(|entry| entry.handle == handle)
+            .ok_or_else(|| error("no original file next to it"))?;
+        if entry.lang == lang {
+            return Err(error(
+                "same language as the original (set `lang` in the original's front matter)",
+            ));
+        }
+        let doc = read_document(&file_path)?;
+        entry.translations.push(Translation {
+            lang,
+            title: doc.meta.title,
+            description: doc.meta.description,
+            reading_time_minutes: doc.reading_time_minutes,
+            content: doc.content,
+        });
     }
 
     entries.sort_by(|left, right| left.handle.cmp(&right.handle));

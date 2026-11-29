@@ -8,7 +8,7 @@ pub mod markdown;
 
 pub use database::{
     BlogTimelineEntry, ContentDatabase, ContentDates, ContentEntry, ContentKind, ContentLink,
-    SidebarItem, TechnologyMindmapEntry,
+    SidebarItem, TechnologyMindmapEntry, Translation,
 };
 pub use home::{HistoryEntry, HomeConfig, SocialLink};
 pub use markdown::{

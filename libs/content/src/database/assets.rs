@@ -309,6 +309,14 @@ where
             &bundle_mermaid_root,
             &render_mermaid,
         )?;
+        for translation in &mut entry.translations {
+            replace_mermaid_blocks_in_nodes(
+                &mut translation.content.nodes,
+                &entry.handle,
+                &bundle_mermaid_root,
+                &render_mermaid,
+            )?;
+        }
     }
 
     Ok(())
@@ -344,6 +352,13 @@ pub fn process_markdown_media_for_bundle(
             &content_media_root,
             &bundle_media_root,
         )?;
+        for translation in &mut entry.translations {
+            rewrite_media_urls_in_nodes(
+                &mut translation.content.nodes,
+                &content_media_root,
+                &bundle_media_root,
+            )?;
+        }
 
         if let Some(relative_path) = media_reference_to_relative_path(&entry.image) {
             let src = content_media_root.join(&relative_path);

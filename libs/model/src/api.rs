@@ -272,6 +272,12 @@ impl From<HomeConfig> for HomeResponse {
     }
 }
 
+/// Query string of `/api/v1/page/{handle}`.
+#[derive(Debug, Deserialize)]
+pub struct PageQuery {
+    pub lang: Option<ContentLang>,
+}
+
 /// Simplified page payload looked up by content handle.
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
@@ -297,6 +303,24 @@ pub struct PageResponse {
     pub links: Vec<ContentLink>,
     #[serde(default)]
     pub lang: ContentLang,
+    /// Every language the page exists in; more than one gives each its own URL.
+    #[serde(default)]
+    pub languages: Vec<ContentLang>,
+}
+
+impl PageResponse {
+    /// The page in `lang` when it has that version, the original otherwise.
+    pub fn localized(entry: &ContentEntry, lang: ContentLang) -> Self {
+        let mut page = Self::from(entry);
+        if let Some(translation) = entry.translations.iter().find(|t| t.lang == lang) {
+            page.lang = translation.lang;
+            page.title = translation.title.clone();
+            page.description = translation.description.clone();
+            page.reading_time_minutes = translation.reading_time_minutes;
+            page.content = translation.content.clone();
+        }
+        page
+    }
 }
 
 impl From<&ContentEntry> for PageResponse {
@@ -320,6 +344,9 @@ impl From<&ContentEntry> for PageResponse {
             quest: entry.quest.clone(),
             links: entry.links.clone(),
             lang: entry.lang,
+            languages: std::iter::once(entry.lang)
+                .chain(entry.translations.iter().map(|t| t.lang))
+                .collect(),
         }
     }
 }
