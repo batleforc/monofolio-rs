@@ -72,15 +72,37 @@ test("an unknown page answers 404 with the not-found page", async ({ page }) => 
   await expect(page.locator("h1").first()).toBeVisible();
 });
 
-test("the language toggle switches <html lang> and the UI", async ({ page }) => {
+test("each language has its own URL, rendered by the server", async ({ page, request }) => {
+  // No JavaScript involved: crawlers get English from /en.
+  const html = await (await request.get("/en/about")).text();
+  expect(html).toMatch(/<html[^>]*lang="en"/);
+  const links = html.match(/<link[^>]*>/g) ?? [];
+  const has = (...parts: string[]) => links.some((tag) => parts.every((p) => tag.includes(p)));
+  expect(has('hreflang="fr"', 'href="https://maxleriche.net/about"')).toBe(true);
+  expect(has('rel="canonical"', 'href="https://maxleriche.net/en/about"')).toBe(true);
+
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
-  await page.waitForLoadState("networkidle"); // hydrated: the button has its handler
+  await page.waitForLoadState("networkidle");
   // Desktop shows the toggle in the bar; mobile has it inside the menu.
   const menu = page.getByRole("button", { name: "Menu" });
   if (await menu.isVisible()) await menu.click();
-  await page.getByRole("button", { name: /Switch to English/ }).filter({ visible: true }).click();
+  await page.getByRole("link", { name: /Switch to English/ }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/en$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  // Links keep the reader in English: the bar (kept across pages) and the page itself.
+  await expect(page.locator('header nav a[href="/en/about"]').first()).toBeAttached();
+  await expect(page.locator('main a[href="/en/projects"]').first()).toBeAttached();
+});
+
+test("hashed assets are cached for good", async ({ page, request }) => {
+  await page.goto("/");
+  const wasm = await page.locator('link[href$=".wasm"]').first().getAttribute("href");
+  // Only the image hashes its files (LEPTOS_HASH_FILES); the dev server does not.
+  test.skip(!/\/pkg\/frontend\.[\w-]+\.wasm$/.test(wasm ?? ""), "unhashed build");
+  const res = await request.get(wasm ?? "", { headers: { "accept-encoding": "br" } });
+  expect(res.headers()["cache-control"]).toContain("immutable");
+  expect(res.headers()["content-encoding"]).toBe("br");
 });
 
 test("feeds and robots are served with the right types", async ({ request }) => {

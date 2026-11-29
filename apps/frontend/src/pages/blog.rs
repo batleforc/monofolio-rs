@@ -8,6 +8,7 @@ use crate::services::api;
 
 #[component]
 pub fn BlogReferencePage() -> impl IntoView {
+    let loc = crate::i18n::use_localize();
     let lang = use_language();
     let t = use_translations();
 
@@ -74,7 +75,7 @@ pub fn BlogReferencePage() -> impl IntoView {
                                     };
                                     let tags = entry.tags;
                                     let reading_time = entry.reading_time_minutes;
-                                    let target_url = format!("/{}", handle.trim_start_matches('/'));
+                                    let target_url = loc(&format!("/{}", handle.trim_start_matches('/')));
                                     view! {
                                         <LinkCard class="p-4">
                                             {image

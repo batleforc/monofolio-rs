@@ -215,6 +215,7 @@ fn TechnologyBranch(
     depth: usize,
     on_tag_click: Callback<String>,
 ) -> impl IntoView {
+    let loc = crate::i18n::use_localize();
     let t = use_translations();
     let has_children = !node.children.is_empty();
     let is_technology = node.maturity.is_some();
@@ -252,7 +253,7 @@ fn TechnologyBranch(
                                     {if let Some(link) = href {
                                         view! {
                                             <a
-                                                href=link
+                                                href=loc(&link)
                                                 class="text-base font-semibold text-foreground hover:text-primary transition-colors underline-offset-2 hover:underline"
                                             >
                                                 {title.clone()}

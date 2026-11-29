@@ -100,6 +100,7 @@ fn SocialIconButton(link: SocialLinkResponse) -> impl IntoView {
 /// Hero section: name, current role, positioning sentence, CTA buttons and social links.
 #[component]
 pub fn Hero(data: HomeResponse) -> impl IntoView {
+    let loc = crate::i18n::use_localize();
     let t = use_translations();
 
     let name = data.name.clone();
@@ -144,7 +145,7 @@ pub fn Hero(data: HomeResponse) -> impl IntoView {
                 </p>
 
                 <div class="flex flex-wrap items-center gap-4 mt-8">
-                    <a href=cta_url class=primary_btn_class>
+                    <a href=loc(cta_url) class=primary_btn_class>
                         <UiIcon icon=IconType::ArrowRight class="w-4 h-4" />
                         {move || t.get().hero_cta}
                     </a>

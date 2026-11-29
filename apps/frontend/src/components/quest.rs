@@ -90,6 +90,7 @@ pub fn is_planned(project: &ProjectSummary) -> bool {
 /// Article line: a link, or the muted title with "(à écrire)" when still planned.
 #[component]
 pub fn ArticleItem(article: ProjectSummary, #[prop(into)] class: String) -> impl IntoView {
+    let loc = crate::i18n::use_localize();
     let t = use_translations();
     if is_planned(&article) {
         view! {
@@ -102,7 +103,7 @@ pub fn ArticleItem(article: ProjectSummary, #[prop(into)] class: String) -> impl
     } else {
         let (href, external) = quest_target(&article);
         view! {
-            <a href=href class=class>
+            <a href=loc(&href) class=class>
                 {article.title}
                 {external.then(|| view! { <span class="sr-only">" " {move || t.get().projects_external}</span> })}
             </a>
@@ -216,6 +217,7 @@ pub fn filter_status(project: &ProjectSummary) -> QuestStatus {
 /// the children found through their `parent`, and the chronicle.
 #[component]
 pub fn QuestPanel(handle: String, quest: QuestMeta) -> impl IntoView {
+    let loc = crate::i18n::use_localize();
     let t = use_translations();
     let projects = Resource::new(|| (), |_| api::projects_nav());
     let QuestMeta {
@@ -301,7 +303,7 @@ pub fn QuestPanel(handle: String, quest: QuestMeta) -> impl IntoView {
                                             let (href, _) = quest_target(&b.node);
                                             view! {
                                                 <li class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 border-b border-primary/15 last:border-b-0">
-                                                    <h3 class="font-mono text-lg font-bold basis-40 shrink-0"><a href=href class="hover:text-primary">{b.node.title.clone()}</a></h3>
+                                                    <h3 class="font-mono text-lg font-bold basis-40 shrink-0"><a href=loc(&href) class="hover:text-primary">{b.node.title.clone()}</a></h3>
                                                     <ul class="flex-[1_1_18rem] flex flex-col">
                                                         {b.articles.into_iter().map(|a| view! {
                                                             <li><ArticleItem article=a class=format!("flex items-center min-h-11 {link}") /></li>

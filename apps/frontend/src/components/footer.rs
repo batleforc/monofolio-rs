@@ -7,6 +7,7 @@ use crate::i18n::use_translations;
 /// Site-wide footer: closing line and the contact action, on every route.
 #[component]
 pub fn SiteFooter() -> impl IntoView {
+    let loc = crate::i18n::use_localize();
     let t = use_translations();
     let contact_btn_class = ButtonClass {
         variant: ButtonVariant::Outline,
@@ -22,13 +23,13 @@ pub fn SiteFooter() -> impl IntoView {
                         {move || t.get().home_footer_tagline}
                     </p>
                     <a
-                        href="/404"
+                        href=move || loc("/404")
                         class="self-start font-mono text-xs text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
                     >
                         {move || t.get().footer_lost}
                     </a>
                 </div>
-                <a href="/contact" class=contact_btn_class>
+                <a href=move || loc("/contact") class=contact_btn_class>
                     {move || t.get().home_footer_contact_cta}
                 </a>
             </div>

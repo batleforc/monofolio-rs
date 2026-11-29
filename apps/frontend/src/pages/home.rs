@@ -19,6 +19,7 @@ const LAST_PROJECTS_COUNT: usize = 6;
 
 #[component]
 fn LatestProjectsSection(projects: Vec<ProjectSummary>) -> impl IntoView {
+    let loc = crate::i18n::use_localize();
     let lang = use_language();
     let t = use_translations();
     // Chantiers and forged tools are structure pages of a quest, not projects to showcase.
@@ -61,10 +62,8 @@ fn LatestProjectsSection(projects: Vec<ProjectSummary>) -> impl IntoView {
                                 let tags = project.tags.clone();
                                 let techno = project.techno.clone();
                                 let image = crate::media::media_url(&project.image);
-                                let project_url = format!(
-                                    "/{}",
-                                    project.handle.trim_start_matches('/'),
-                                );
+                                let project_url =
+                                    loc(&format!("/{}", project.handle.trim_start_matches('/')));
                                 view! {
                                     <LinkCard class="p-4">
                                         {image

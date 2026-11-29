@@ -122,9 +122,16 @@ RUN mkdir -p target/tmp \
     --minify
 
 # SSR binary (target/release/frontend) + WASM/CSS assets (target/site/).
+# LEPTOS_HASH_FILES: content hash in the /pkg file names (frontend.<hash>.wasm), listed in
+# target/release/hash.txt, so the server can cache them for good. --precompress writes
+# .br and .gz next to each asset.
+ENV LEPTOS_HASH_FILES=true
 RUN --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry \
     --mount=type=cache,id=cargo-git,target=/usr/local/cargo/git \
-    cargo leptos build --release --project frontend
+    cargo leptos build --release --precompress --project frontend
+# --precompress has no type filter: drop the copies of already-compressed images, which
+# would be sent with a Content-Encoding for no gain.
+RUN find target/site \( -name '*.png.br' -o -name '*.png.gz' -o -name '*.ico.br' -o -name '*.ico.gz' \) -delete
 
 # The content tools are compiled before the content is copied, so a
 # content-only change (a new post) just runs them.
@@ -152,6 +159,8 @@ WORKDIR /app
 
 # SSR server binary
 COPY --from=builder /app/target/release/frontend ./frontend
+# Hashes of the /pkg files; Leptos reads it next to the binary.
+COPY --from=builder /app/target/release/hash.txt ./hash.txt
 
 # Leptos site assets: WASM bundle, compiled CSS, and static files from
 # apps/frontend/public/ (favicons, manifest, shiki.bundle.js, …)
@@ -167,6 +176,8 @@ COPY --from=builder /app/contents/media ./contents/media
 # LEPTOS_SITE_ROOT must match the path where target/site/ is mounted.
 ENV LEPTOS_SITE_ROOT="target/site"
 ENV LEPTOS_SITE_ADDR="0.0.0.0:3000"
+# Must match the build: the pages link to the hashed /pkg names.
+ENV LEPTOS_HASH_FILES=true
 # Override at runtime if you mount content from a volume:
 # ENV CONTENT_DB_PATH="target/content-build"
 # ENV MEDIA_PATH="contents/media"

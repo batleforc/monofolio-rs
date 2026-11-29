@@ -2,6 +2,7 @@ use leptos::prelude::*;
 use leptos_meta::{Link, Meta, Script, Title};
 use serde_json::json;
 
+use crate::i18n::{Language, localize, use_language};
 use crate::pages::home::HomeResponse;
 
 pub use model::SITE_URL;
@@ -65,11 +66,23 @@ pub fn StaticPageSeo(
     #[prop(into)] description: TextProp,
     #[prop(into)] path: String,
 ) -> impl IntoView {
-    let canonical = canonical_url(&path);
-    view! {
+    let lang = use_language();
+    // `path` is the French one; its English twin lives under /en.
+    let fr = canonical_url(&path);
+    let en = canonical_url(&localize(Language::En, &path));
+    move || {
+        let (canonical, locale) = match lang.get() {
+            Language::Fr => (fr.clone(), "fr_FR"),
+            Language::En => (en.clone(), "en_US"),
+        };
+        view! {
         <Title text=title.clone() />
         <Meta name="description" content=description.clone() />
         <Link rel="canonical" href=canonical.clone() />
+        <Link rel="alternate" hreflang="fr" href=fr.clone() />
+        <Link rel="alternate" hreflang="en" href=en.clone() />
+        <Link rel="alternate" hreflang="x-default" href=fr.clone() />
+        <Meta property="og:locale" content=locale />
         <Meta property="og:type" content="website" />
         <Meta property="og:title" content=title.clone() />
         <Meta property="og:description" content=description.clone() />
@@ -79,6 +92,7 @@ pub fn StaticPageSeo(
         <Meta name="twitter:title" content=title.clone() />
         <Meta name="twitter:description" content=description.clone() />
         <Meta name="twitter:image" content=og_minia_url(&path) />
+        }
     }
 }
 

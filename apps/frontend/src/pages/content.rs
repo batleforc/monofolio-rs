@@ -14,7 +14,7 @@ use crate::components::quest::QuestPanel;
 use crate::components::stack_map::StackStrip;
 use crate::components::ui::{ButtonClass, ButtonSize, ButtonVariant, Card, PageTitle, TagBadge};
 use crate::date_utils::format_display_date;
-use crate::i18n::{use_language, use_translations};
+use crate::i18n::{strip_lang, use_language, use_localize, use_translations};
 use crate::seo::{DEFAULT_OG_IMAGE, canonical_url};
 use crate::services::api;
 
@@ -263,13 +263,16 @@ fn quest_redirect_url(target: &str) -> String {
 
 #[component]
 pub fn ContentHandlePage() -> impl IntoView {
-    let location = use_location();
+    let pathname = use_location().pathname;
+    // The page's own path: content has one language, /en only changes the interface.
+    let path = Memo::new(move |_| strip_lang(&pathname.get()).to_string());
     let lang = use_language();
+    let loc = use_localize();
     let t = use_translations();
     // Set here, synchronously, because the headers are sent before any resource resolves.
     #[cfg(feature = "ssr")]
     {
-        let handle = location.pathname.get_untracked();
+        let handle = path.get_untracked();
         let found = with_context::<std::sync::Arc<::api::store::Content>, _>(|content| {
             ::api::page::find_page(&content.db, &handle).is_some()
         });
@@ -285,17 +288,14 @@ pub fn ContentHandlePage() -> impl IntoView {
         })
         .flatten();
         if let Some(target) = redirect {
-            leptos_actix::redirect(&quest_redirect_url(&target));
+            leptos_actix::redirect(&loc(&quest_redirect_url(&target)));
         }
     }
 
-    let page_data = Resource::new(
-        move || location.pathname.get(),
-        |pathname: String| api::page(pathname),
-    );
+    let page_data = Resource::new(move || path.get(), |pathname: String| api::page(pathname));
     // Keyed on "is a docs page" so it loads once, and never on blog pages.
     let docs_nav = Resource::new(
-        move || location.pathname.with(|p| p.starts_with("/docs")),
+        move || path.with(|p| p.starts_with("/docs")),
         |is_docs: bool| async move {
             if is_docs {
                 api::doc_nav().await.unwrap_or_default()
@@ -305,7 +305,7 @@ pub fn ContentHandlePage() -> impl IntoView {
         },
     );
     let docs_stack = Resource::new(
-        move || location.pathname.with(|p| p.starts_with("/docs")),
+        move || path.with(|p| p.starts_with("/docs")),
         |is_docs: bool| async move {
             if is_docs {
                 api::doc_stack().await.unwrap_or_default()
@@ -314,7 +314,7 @@ pub fn ContentHandlePage() -> impl IntoView {
             }
         },
     );
-    let on_docs = move || location.pathname.with(|p| p.starts_with("/docs"));
+    let on_docs = move || path.with(|p| p.starts_with("/docs"));
 
     view! {
         <section class=move || if on_docs() { "min-h-[calc(100svh-3.5rem)]" } else { "min-h-[calc(100svh-3.5rem)] cyber-grid-bg" }>
@@ -385,7 +385,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                     };
                                     let is_blog = blog;
                                     let is_doc = doc;
-                                    let back_href = if is_blog { "/blog" } else { "/projects" };
+                                    let back_href = loc(if is_blog { "/blog" } else { "/projects" });
                                     let back_btn_class = ButtonClass {
                                         variant: ButtonVariant::Outline,
                                         size: ButtonSize::Sm,
@@ -476,14 +476,14 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                     <article class="min-w-0">
                                                         <nav aria-label="Breadcrumb" class="mb-4 text-sm text-muted-foreground">
                                                             <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                                                <li><a href="/docs" class="hover:text-foreground transition-colors">"Docs"</a></li>
+                                                                <li><a href=loc("/docs") class="hover:text-foreground transition-colors">"Docs"</a></li>
                                                                 {crumbs
                                                                     .into_iter()
                                                                     .map(|(label, href)| view! {
                                                                         <li aria-hidden="true" class="text-foreground/30">"/"</li>
                                                                         <li>
                                                                             {match href {
-                                                                                Some(href) => view! { <a href=href class="hover:text-foreground transition-colors">{label}</a> }.into_any(),
+                                                                                Some(href) => view! { <a href=loc(&href) class="hover:text-foreground transition-colors">{label}</a> }.into_any(),
                                                                                 None => view! { <span>{label}</span> }.into_any(),
                                                                             }}
                                                                         </li>
@@ -513,7 +513,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                                             view! {
                                                                                 <span aria-hidden="true">"·"</span>
                                                                                 {match doc_href {
-                                                                                    Some(href) => view! { <a href=href class="underline decoration-foreground/30 underline-offset-4 hover:text-foreground hover:decoration-primary transition-colors">{item}</a> }.into_any(),
+                                                                                    Some(href) => view! { <a href=loc(&href) class="underline decoration-foreground/30 underline-offset-4 hover:text-foreground hover:decoration-primary transition-colors">{item}</a> }.into_any(),
                                                                                     None => view! { <span>{item}</span> }.into_any(),
                                                                                 }}
                                                                             }
@@ -550,7 +550,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                             {previous_doc
                                                                 .clone()
                                                                 .map(|(title, handle)| view! {
-                                                                    <a href=format!("/{}", handle.trim_start_matches('/')) class="rounded border border-foreground/15 px-4 py-3 hover:border-foreground/40 transition-colors">
+                                                                    <a href=loc(&format!("/{}", handle.trim_start_matches('/'))) class="rounded border border-foreground/15 px-4 py-3 hover:border-foreground/40 transition-colors">
                                                                         <span class="block text-xs text-muted-foreground">{move || t.get().content_prev_doc}</span>
                                                                         <span class="text-foreground">{title}</span>
                                                                     </a>
@@ -558,7 +558,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                             {next_doc
                                                                 .clone()
                                                                 .map(|(title, handle)| view! {
-                                                                    <a href=format!("/{}", handle.trim_start_matches('/')) class="rounded border border-foreground/15 px-4 py-3 text-right hover:border-foreground/40 transition-colors sm:col-start-2">
+                                                                    <a href=loc(&format!("/{}", handle.trim_start_matches('/'))) class="rounded border border-foreground/15 px-4 py-3 text-right hover:border-foreground/40 transition-colors sm:col-start-2">
                                                                         <span class="block text-xs text-muted-foreground">{move || t.get().content_next_doc}</span>
                                                                         <span class="text-foreground">{title}</span>
                                                                     </a>
@@ -630,7 +630,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                                     {if let Some(href) = doc_href {
                                                                         view! {
                                                                             <a
-                                                                                href=href
+                                                                                href=loc(&href)
                                                                                 class="inline-flex items-center px-2 py-0.5 rounded border border-border text-[0.7rem] text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors underline-offset-2 hover:underline"
                                                                             >
                                                                                 {item}

@@ -46,6 +46,7 @@ fn relation(focused: Option<&DocStackNode>, handle: &str) -> Relation {
 /// lights what it depends on and what uses it.
 #[component]
 pub fn StackMap(nodes: Vec<DocStackNode>) -> impl IntoView {
+    let loc = crate::i18n::use_localize();
     let t = use_translations();
     let by_handle: StoredValue<HashMap<String, DocStackNode>> = StoredValue::new(
         nodes
@@ -102,7 +103,7 @@ pub fn StackMap(nodes: Vec<DocStackNode>) -> impl IntoView {
                                 view! {
                                     <li>
                                         <a
-                                            href=href(&brick.handle)
+                                            href=loc(&href(&brick.handle))
                                             class=class
                                             on:mouseenter=move |_| focused.set(Some(h_enter.clone()))
                                             on:focus=move |_| focused.set(Some(h_focus.clone()))
@@ -180,6 +181,7 @@ pub fn StackStrip(
     node: DocStackNode,
     #[prop(into)] titles: Signal<HashMap<String, String>>,
 ) -> impl IntoView {
+    let loc = crate::i18n::use_localize();
     let t = use_translations();
     let Some(layer) = node.layer else {
         return ().into_any();
@@ -195,7 +197,7 @@ pub fn StackStrip(
                             let h_title = h.clone();
                             view! {
                                 <a
-                                    href=href(&h)
+                                    href=loc(&href(&h))
                                     class="rounded-sm border border-accent/60 px-2 py-0.5 text-[0.8125rem] text-foreground hover:border-accent hover:bg-accent/10 transition-colors"
                                 >
                                     {move || titles.with(|m| m.get(&h_title).cloned()).unwrap_or_else(|| h_title.clone())}

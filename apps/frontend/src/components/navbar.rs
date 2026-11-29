@@ -2,7 +2,9 @@ use leptos::prelude::*;
 use tw_merge::{IntoTailwindClass, tw_merge};
 
 use crate::components::ui::{ButtonClass, ButtonSize, ButtonVariant};
-use crate::i18n::{Translations, toggle_language, use_language, use_translations};
+use crate::i18n::{
+    Translations, localize, strip_lang, use_language, use_localize, use_translations,
+};
 use model::api::SearchEntry;
 
 fn filter_search_results(items: &[SearchEntry], query: &str) -> Vec<SearchEntry> {
@@ -112,8 +114,12 @@ pub fn NavBar() -> impl IntoView {
     let search_index: RwSignal<Vec<SearchEntry>> = RwSignal::new(vec![]);
     let search_loading = RwSignal::new(true);
     let mobile_menu_open = RwSignal::new(false);
-    let location = leptos_router::hooks::use_location();
-    let is_active = move |href: &str| nav_matches(&location.pathname.get(), href);
+    let loc = use_localize();
+    let pathname = leptos_router::hooks::use_location().pathname;
+    let is_active = move |href: &str| nav_matches(strip_lang(&pathname.get()), href);
+    // The page being read, in the other language.
+    let other_lang_href = move || localize(lang.get().other(), strip_lang(&pathname.get()));
+    let other_lang = move || lang.get().other().as_str();
     #[cfg(not(feature = "ssr"))]
     let did_init = RwSignal::new(false);
 
@@ -175,7 +181,7 @@ pub fn NavBar() -> impl IntoView {
             class="sticky top-0 z-50 border-b border-border bg-background/95 cyber-grid-bg">
             <div class="w-full mx-auto px-5 sm:px-8 2xl:px-16 h-14 flex items-center gap-4">
                 <a
-                    href="/"
+                    href=move || loc("/")
                     class="font-mono font-bold text-xl text-primary tracking-tight cyber-text-glow"
                     aria-label=home_link_label
                 >
@@ -188,7 +194,7 @@ pub fn NavBar() -> impl IntoView {
                         .map(|&(href, label)| {
                             view! {
                                 <a
-                                    href=href
+                                    href=move || loc(href)
                                     aria-current=move || is_active(href).then_some("page")
                                     class=move || {
                                         if is_active(href) {
@@ -249,7 +255,7 @@ pub fn NavBar() -> impl IntoView {
                                                 .map(|item| {
                                                     let title = item.title.clone();
                                                     let description = item.description.clone();
-                                                    let href = item.href.clone();
+                                                    let href = loc(&item.href);
                                                     let kind = item.kind.clone();
                                                     view! {
                                                         <li class="border-t border-border first:border-t-0">
@@ -303,13 +309,17 @@ pub fn NavBar() -> impl IntoView {
                     </svg>
                 </a>
 
-                <button
+                // A link, not a button: each language has its own URL. `lang` because its
+                // text and label are written in the language it leads to (RGAA 8.7).
+                <a
+                    href=other_lang_href
+                    hreflang=other_lang
+                    lang=other_lang
                     class=tw_merge!(lang_btn_class.clone(), "hidden md:inline-flex")
                     aria-label=lang_toggle_label
-                    on:click=move |_| toggle_language(lang)
                 >
                     {move || lang.get().toggle_label()}
-                </button>
+                </a>
 
                 <button
                     class=tw_merge!(icon_btn_class.clone(), "md:hidden w-11 h-11 text-sm font-mono")
@@ -331,7 +341,7 @@ pub fn NavBar() -> impl IntoView {
                                 .map(|&(href, label)| {
                                     view! {
                                         <a
-                                            href=href
+                                            href=move || loc(href)
                                             aria-current=move || is_active(href).then_some("page")
                                             class=move || {
                                                 if is_active(href) {
@@ -394,7 +404,7 @@ pub fn NavBar() -> impl IntoView {
                                                         .map(|item| {
                                                             let title = item.title.clone();
                                                             let description = item.description.clone();
-                                                            let href = item.href.clone();
+                                                            let href = loc(&item.href);
                                                             let kind = item.kind.clone();
                                                             view! {
                                                                 <li class="border-t border-border first:border-t-0">
@@ -451,13 +461,15 @@ pub fn NavBar() -> impl IntoView {
                             </svg>
                         </a>
 
-                        <button
+                        <a
+                            href=other_lang_href
+                            hreflang=other_lang
+                            lang=other_lang
                             class=lang_btn_class.clone()
                             aria-label=lang_toggle_label
-                            on:click=move |_| toggle_language(lang)
                         >
                             {move || lang.get().toggle_label()}
-                        </button>
+                        </a>
                     </div>
                 </div>
             </Show>

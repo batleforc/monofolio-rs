@@ -7,17 +7,26 @@ pub enum Language {
 
 impl Language {
     /// BCP-47 language tag.
-    #[cfg_attr(
-        feature = "ssr",
-        expect(
-            dead_code,
-            reason = "read only by the hydrate build (localStorage, <html lang>)"
-        )
-    )]
     pub fn as_str(self) -> &'static str {
         match self {
             Language::Fr => "fr",
             Language::En => "en",
+        }
+    }
+
+    /// Language of a URL path: `/en` and `/en/...` are English, everything else French.
+    pub fn from_path(path: &str) -> Self {
+        match path.strip_prefix("/en") {
+            Some(rest) if rest.is_empty() || rest.starts_with('/') => Language::En,
+            _ => Language::Fr,
+        }
+    }
+
+    /// The other language (the one the toggle leads to).
+    pub fn other(self) -> Self {
+        match self {
+            Language::Fr => Language::En,
+            Language::En => Language::Fr,
         }
     }
 

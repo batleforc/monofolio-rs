@@ -37,6 +37,7 @@ pub fn render_doc_tree(
     depth: usize,
     expanded_folders: RwSignal<HashSet<String>>,
 ) -> impl IntoView {
+    let loc = crate::i18n::use_localize();
     let mut sorted = items;
     sorted.sort_by_key(|a| a.order);
     let list_class = if depth == 0 {
@@ -50,7 +51,7 @@ pub fn render_doc_tree(
             {sorted
                 .into_iter()
                 .map(|item| {
-                    let href = format!("/{}", item.handle.trim_start_matches('/'));
+                    let href = loc(&format!("/{}", item.handle.trim_start_matches('/')));
                     let has_children = !item.children.is_empty();
                     let children = item.children.clone();
                     let is_folder_like = item.kind != DocSidebarItemKind::Markdown;
@@ -154,12 +155,11 @@ pub fn collect_active_path_folders(
 /// here re-ran the tree while the previous page was disposed on client navigation (panic, endless loading).
 #[component]
 pub fn DocsLayout(nav: Vec<DocSidebarItem>, children: Children) -> impl IntoView {
+    let loc = crate::i18n::use_localize();
     let t = use_translations();
     let active = use_location()
         .pathname
-        .get_untracked()
-        .trim_matches('/')
-        .to_string();
+        .with_untracked(|p| crate::i18n::strip_lang(p).trim_matches('/').to_string());
     let on_home = active == "docs";
     let mut open = HashSet::new();
     collect_active_path_folders(&nav, &active, &mut open);
@@ -170,7 +170,7 @@ pub fn DocsLayout(nav: Vec<DocSidebarItem>, children: Children) -> impl IntoView
     let sidebar = move || {
         view! {
             <a
-                href="/docs"
+                href=loc("/docs")
                 class=if on_home {
                     "mb-2 block rounded px-1.5 py-1 text-sm font-medium text-foreground bg-primary/10 shadow-[inset_1px_0_0_var(--color-primary)]"
                 } else {

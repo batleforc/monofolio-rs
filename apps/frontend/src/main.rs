@@ -18,7 +18,13 @@ fn build_sitemap_xml(database: &ContentDatabase) -> String {
         "/contact",
     ]
     .iter()
-    .map(|path| format!("{SITE_URL}{path}"))
+    // Each static page has an English twin under /en (content pages have one language).
+    .flat_map(|path| {
+        [
+            format!("{SITE_URL}{path}"),
+            format!("{SITE_URL}/en{}", path.trim_end_matches('/')),
+        ]
+    })
     .collect();
     urls.extend(
         database
@@ -88,6 +94,43 @@ fn build_content_security_policy(tracking_script_src: Option<&str>) -> Option<he
     header::HeaderValue::from_str(&policy).ok()
 }
 
+/// Unhashed names (/assets, /media): a known lifetime instead of the browser's guess.
+#[cfg(feature = "ssr")]
+const ONE_DAY: &str = "public, max-age=86400";
+/// Names carrying a content hash (/pkg in the image) never change content.
+// shortcut: wasm-bindgen `pkg/snippets/` are not hashed by cargo-leptos; there are none
+// today, exclude them here if a dependency adds some.
+#[cfg(feature = "ssr")]
+const IMMUTABLE: &str = "public, max-age=31536000, immutable";
+
+/// Files of `dir` under `mount`, with a `Cache-Control` on success only: a 404 from a pod
+/// of the previous release must not be cached. `try_compressed` sends the .br/.gz files
+/// `cargo leptos build --precompress` wrote, instead of compressing on every request.
+#[cfg(feature = "ssr")]
+fn static_files(
+    mount: &str,
+    dir: String,
+    cache_control: Option<&'static str>,
+) -> impl actix_web::dev::HttpServiceFactory {
+    actix_web::web::scope(mount)
+        .wrap_fn(move |req, srv| {
+            let fut = srv.call(req);
+            async move {
+                let mut res = fut.await?;
+                if let Some(value) = cache_control
+                    && res.status().is_success()
+                {
+                    res.headers_mut().insert(
+                        header::CACHE_CONTROL,
+                        header::HeaderValue::from_static(value),
+                    );
+                }
+                Ok(res)
+            }
+        })
+        .service(actix_files::Files::new("/", dir).try_compressed())
+}
+
 /// Reload the store whenever `db.json` changes (content-build writes it last, atomically).
 #[cfg(feature = "ssr")]
 async fn reload_content_on_change(store: std::sync::Arc<api::store::ContentStore>) {
@@ -112,7 +155,6 @@ async fn reload_content_on_change(store: std::sync::Arc<api::store::ContentStore
 #[cfg(feature = "ssr")]
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    use actix_files::Files;
     use actix_web::{App, HttpServer, middleware::Compress, web::Data};
     use anyhow::Context as _;
     use api::{
@@ -122,7 +164,7 @@ async fn main() -> anyhow::Result<()> {
     };
     use leptos::prelude::*;
     use leptos_actix::{LeptosRoutes, generate_route_list};
-    use leptos_meta::{Link, Meta};
+    use leptos_meta::HashedStylesheet;
     use std::net::Ipv4Addr;
     use trace::{Context, shutdown_tracing, start_tracing};
     use tracing_actix_web::TracingLogger;
@@ -165,6 +207,7 @@ async fn main() -> anyhow::Result<()> {
     let server = HttpServer::new(move || {
         let leptos_options = conf.leptos_options.clone();
         let site_root = leptos_options.site_root.clone();
+        let hash_files = leptos_options.hash_files;
         let media_path =
             std::env::var("MEDIA_PATH").unwrap_or_else(|_| "contents/media".to_string());
         let tracking_script_src = tracking_script_src.clone();
@@ -227,9 +270,13 @@ async fn main() -> anyhow::Result<()> {
             .service(Scalar::with_url("/api/docs", api))
             .service(get_sitemap)
             .service(get_robots)
-            .service(Files::new("/assets", site_root.to_string()))
-            .service(Files::new("/pkg", format!("{site_root}/pkg")))
-            .service(Files::new("/media", media_path.clone()))
+            .service(static_files("/assets", site_root.to_string(), Some(ONE_DAY)))
+            .service(static_files(
+                "/pkg",
+                format!("{site_root}/pkg"),
+                hash_files.then_some(IMMUTABLE),
+            ))
+            .service(static_files("/media", media_path.clone(), Some(ONE_DAY)))
             .leptos_routes(routes.clone(), {
                 let leptos_options = leptos_options.clone();
                 let store = store.clone();
@@ -238,28 +285,27 @@ async fn main() -> anyhow::Result<()> {
                     provide_context(store.current());
                     view! {
                         <!DOCTYPE html>
-                        <html lang="fr">
+                        <html>
                             <head>
-                                <Meta
-                                    name="viewport"
-                                    content="width=device-width, initial-scale=1"
-                                />
-                                <Meta charset="UTF-8" />
-
-                                <Link rel="stylesheet" href="/pkg/frontend.css" />
-                                <Link rel="shortcut icon" href="/assets/favicon.ico" />
-                                <Link
+                                // Plain tags, not leptos_meta components: those are hydrated by
+                                // position after the MetaTags marker, and tags the browser never
+                                // renders would shift every page tag onto the wrong element.
+                                <meta name="viewport" content="width=device-width, initial-scale=1" />
+                                <meta charset="UTF-8" />
+                                <HashedStylesheet options=leptos_options.clone() />
+                                <link rel="shortcut icon" href="/assets/favicon.ico" />
+                                <link
                                     rel="icon"
                                     href="/assets/favicon-96x96.png"
                                     sizes="96x96"
-                                    type_="image/png"
+                                    type="image/png"
                                 />
-                                <Link
+                                <link
                                     rel="apple-touch-icon"
                                     sizes="180x180"
                                     href="/assets/apple-touch-icon.png"
                                 />
-                                <Link rel="manifest" href="/assets/manifest.json" />
+                                <link rel="manifest" href="/assets/manifest.json" />
                                 <leptos_meta::MetaTags />
                                 {
                                     let tracking_script_src = tracking_script_src.clone();
@@ -359,6 +405,8 @@ mod tests {
         assert!(!xml.contains("secret-draft"));
         assert!(xml.contains("<loc>https://maxleriche.net/</loc>"));
         assert!(xml.contains("<loc>https://maxleriche.net/about</loc>"));
+        assert!(xml.contains("<loc>https://maxleriche.net/en</loc>"));
+        assert!(xml.contains("<loc>https://maxleriche.net/en/about</loc>"));
         assert!(xml.contains("<loc>https://maxleriche.net/technologies</loc>"));
         assert!(xml.contains("<loc>https://maxleriche.net/blogs/test</loc>"));
     }

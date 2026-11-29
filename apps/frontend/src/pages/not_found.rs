@@ -35,6 +35,7 @@ fn increment_not_found_counter() -> u64 {
 /// Custom 404 page. Shows a cyberpunk mini-game on every 5th visit.
 #[component]
 pub fn NotFoundPage() -> impl IntoView {
+    let loc = crate::i18n::use_localize();
     #[cfg(feature = "ssr")]
     {
         use leptos_actix::ResponseOptions;
@@ -91,7 +92,7 @@ pub fn NotFoundPage() -> impl IntoView {
                                 <Card class="p-6 sm:p-8">
                                     <p class="text-muted-foreground mb-6">{description}</p>
                                     <div class="flex flex-wrap items-center gap-3">
-                                        <a href="/" class=primary_btn.to_class()>
+                                        <a href=loc("/") class=primary_btn.to_class()>
                                             {home_label}
                                         </a>
                                         <button
@@ -101,7 +102,7 @@ pub fn NotFoundPage() -> impl IntoView {
                                         >
                                             {play_label}
                                         </button>
-                                        <a href="/418" class=ghost_btn.to_class()>
+                                        <a href=loc("/418") class=ghost_btn.to_class()>
                                             {teapot_label}
                                         </a>
                                     </div>
@@ -118,10 +119,10 @@ pub fn NotFoundPage() -> impl IntoView {
                         </p>
                         <DinoGame />
                         <div class="mt-6 flex flex-wrap items-center gap-3">
-                            <a href="/" class=primary_btn.to_class()>
+                            <a href=loc("/") class=primary_btn.to_class()>
                                 {home_label}
                             </a>
-                            <a href="/418" class=ghost_btn.to_class()>
+                            <a href=loc("/418") class=ghost_btn.to_class()>
                                 {teapot_label}
                             </a>
                         </div>

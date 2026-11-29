@@ -48,6 +48,7 @@ pub fn Timeline(
     #[prop(optional)]
     limit: Option<usize>,
 ) -> impl IntoView {
+    let loc = crate::i18n::use_localize();
     let lang = use_language();
     let t = use_translations();
 
@@ -263,7 +264,7 @@ pub fn Timeline(
                     .map(|_| {
                         view! {
                             <a
-                                href="/about#timeline"
+                                href=loc("/about#timeline")
                                 class="inline-flex items-center gap-2 mt-8 ms-10 text-sm font-mono text-primary underline-offset-4 hover:underline"
                             >
                                 {move || t.get().timeline_see_all}

@@ -76,8 +76,11 @@ rebuilds the database, the server reloads it and the browser refreshes, with no 
 
 ### Translations
 
-The UI is French by default; the toggle switches to English, is saved in `localStorage` (`lang`)
-and updates `<html lang>`. To add a UI string, add a field to `Translations` in
+The URL carries the language: every page also answers under `/en` (`/en/about`), rendered in
+English by the server, with `hreflang` links between the two. Content pages have one language;
+under `/en` only their interface changes and their canonical URL stays the French one. Internal
+links go through `use_localize()` (`apps/frontend/src/i18n/mod.rs`) so a reader stays in their
+language. To add a UI string, add a field to `Translations` in
 `apps/frontend/src/i18n/translations.rs`, fill it in both `FR` and `EN`, and read it with
 `t.get().<field>`.
 
@@ -107,6 +110,7 @@ podman compose up --build      # or docker compose; serves http://localhost:3000
 | Variable | Default | Purpose |
 |---|---|---|
 | `LEPTOS_SITE_ADDR` | `0.0.0.0:3000` | listen address |
+| `LEPTOS_HASH_FILES` | `true` in the image | `/pkg` files carry a content hash and are cached for a year; must match the build |
 | `CONTENT_DB_PATH` | `target/content-build` | output of `content-build` |
 | `MEDIA_PATH` | `contents/media` | files served at `/media` |
 | `TRACKING_SCRIPT_SRC`, `TRACKING_SITE_ID` | unset | analytics script, added to the CSP when set |

@@ -10,6 +10,8 @@ pub fn render_link(node: MarkdownNode) -> impl IntoView {
         .cloned()
         .unwrap_or_default();
     let title = node.attrs.get("title").cloned();
+    // Links between pages keep the reader in the language they chose.
+    let href = crate::i18n::use_localize()(&href);
 
     view! {
         <a

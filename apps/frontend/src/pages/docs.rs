@@ -23,6 +23,7 @@ fn latest(nodes: &[DocStackNode]) -> Vec<DocStackNode> {
 
 #[component]
 pub fn DocsReferencePage() -> impl IntoView {
+    let loc = crate::i18n::use_localize();
     let t = use_translations();
     let lang = use_language();
     let nav_res = Resource::new(|| (), |_| api::doc_nav());
@@ -65,7 +66,7 @@ pub fn DocsReferencePage() -> impl IntoView {
                         <ul class="flex flex-col gap-4">
                             <li>
                                 <p class="text-muted-foreground">{move || t.get().docs_path_work}</p>
-                                <a href=PATH_WORK class=rail_link>"Weebo GitOps"</a>
+                                <a href=loc(PATH_WORK) class=rail_link>"Weebo GitOps"</a>
                             </li>
                             <li>
                                 <p class="text-muted-foreground">{move || t.get().docs_path_find}</p>
@@ -73,7 +74,7 @@ pub fn DocsReferencePage() -> impl IntoView {
                             </li>
                             <li>
                                 <p class="text-muted-foreground">{move || t.get().docs_path_reproduce}</p>
-                                <a href=PATH_REPRODUCE class=rail_link>"Forgejo : 1. Mise en place"</a>
+                                <a href=loc(PATH_REPRODUCE) class=rail_link>"Forgejo : 1. Mise en place"</a>
                             </li>
                         </ul>
                     </section>
@@ -88,7 +89,7 @@ pub fn DocsReferencePage() -> impl IntoView {
                                             let date = format_display_date(&n.updated_at, lang.get());
                                             view! {
                                                 <li>
-                                                    <a href=format!("/{}", n.handle) class=rail_link>{n.title}</a>
+                                                    <a href=loc(&format!("/{}", n.handle)) class=rail_link>{n.title}</a>
                                                     <p class="font-mono text-xs tabular-nums text-muted-foreground">{date}</p>
                                                 </li>
                                             }

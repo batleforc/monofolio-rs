@@ -11,7 +11,7 @@ use crate::components::quest::{
 use crate::components::ui::{
     ButtonClass, ButtonSize, ButtonVariant, Card, LinkCard, PageTitle, SectionInner, TagBadge,
 };
-use crate::i18n::{Language, use_language, use_translations};
+use crate::i18n::{Language, use_language, use_localize, use_translations};
 use crate::seo::StaticPageSeo;
 use crate::services::api;
 use model::QuestStatus;
@@ -295,9 +295,10 @@ fn ExternalMark() -> impl IntoView {
 /// Link to an entry, honouring its `redirect`.
 #[component]
 fn QuestLink(project: ProjectSummary, #[prop(into, optional)] class: String) -> impl IntoView {
+    let loc = use_localize();
     let (href, external) = quest_target(&project);
     view! {
-        <a href=href class=class>
+        <a href=loc(&href) class=class>
             {project.title}
             {external.then(|| view! { " " <ExternalMark /> })}
         </a>
@@ -308,6 +309,7 @@ fn QuestLink(project: ProjectSummary, #[prop(into, optional)] class: String) -> 
 /// read plain data, not the resource (which must be read inside `<Suspense/>`).
 #[component]
 fn QuestJournal(projects: Vec<ProjectSummary>) -> impl IntoView {
+    let loc = crate::i18n::use_localize();
     let lang = use_language();
     let t = use_translations();
     let mut projects = projects;
@@ -518,7 +520,7 @@ fn QuestJournal(projects: Vec<ProjectSummary>) -> impl IntoView {
                     <section aria-labelledby="quests-empty" class="flex flex-col items-start gap-4 p-10 border border-dashed border-muted-foreground">
                         <h2 id="quests-empty" class="font-mono text-2xl font-bold">{move || t.get().projects_empty_title}</h2>
                         <p class="text-muted-foreground max-w-[60ch]">{move || t.get().projects_empty_hint}</p>
-                        <a href="/technologies" class=outline_btn.clone()>{move || t.get().projects_tech_map}</a>
+                        <a href=loc("/technologies") class=outline_btn.clone()>{move || t.get().projects_tech_map}</a>
                     </section>
                 }
                     .into_any();
@@ -617,6 +619,7 @@ fn focus_side_heading() {
 
 #[component]
 fn MainQuestBlock(main: MainQuest) -> impl IntoView {
+    let loc = crate::i18n::use_localize();
     let t = use_translations();
     let lang = use_language();
     let MainQuest {
@@ -627,7 +630,7 @@ fn MainQuestBlock(main: MainQuest) -> impl IntoView {
         articles,
     } = main;
     let heading_id = format!("quest-{}", node.handle.replace('/', "-"));
-    let own_page = format!("/{}", node.handle.trim_start_matches('/'));
+    let own_page = loc(&format!("/{}", node.handle.trim_start_matches('/')));
     let (follow_href, follow_external) = quest_target(&node);
     let docs = node.quest.as_ref().and_then(|q| q.docs.clone());
     let (written, planned): (Vec<Branch>, Vec<Branch>) = chantiers
@@ -787,13 +790,14 @@ fn ArticleList(articles: Vec<ProjectSummary>, more_href: String) -> impl IntoVie
 
 #[component]
 fn BranchCard(branch: Branch) -> impl IntoView {
+    let loc = crate::i18n::use_localize();
     let Branch {
         node,
         articles,
         status,
     } = branch;
     let n = articles.iter().filter(|a| !is_planned(a)).count();
-    let page = format!("/{}", node.handle.trim_start_matches('/'));
+    let page = loc(&format!("/{}", node.handle.trim_start_matches('/')));
     view! {
         <Card class="h-full p-5 flex flex-col gap-2">
             <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
@@ -810,6 +814,7 @@ fn BranchCard(branch: Branch) -> impl IntoView {
 
 #[component]
 fn ToolPlate(branch: Branch) -> impl IntoView {
+    let loc = crate::i18n::use_localize();
     let t = use_translations();
     let Branch {
         node,
@@ -818,7 +823,7 @@ fn ToolPlate(branch: Branch) -> impl IntoView {
     } = branch;
     let docs = node.quest.as_ref().and_then(|q| q.docs.clone());
     let description = node.description.clone();
-    let page = format!("/{}", node.handle.trim_start_matches('/'));
+    let page = loc(&format!("/{}", node.handle.trim_start_matches('/')));
     view! {
         <Plate class="h-full flex flex-wrap gap-6 p-7">
             <div class="flex-[1_1_13rem] flex flex-col gap-3">
