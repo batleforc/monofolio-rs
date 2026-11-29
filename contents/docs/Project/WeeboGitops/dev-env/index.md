@@ -21,6 +21,6 @@ quest:
 
 Big picture de l'environnement de dev presque parfait de Weebo SI.
 
-**Technos et outils :** [Eclipse Che](/docs/techno/infra/application/eclipseche) · [Mise](/docs/techno/language/mise) · [Forgejo](/docs/techno/infra/application/forgejo)
+**Technos et outils :** [Eclipse Che](/docs/techno/infra/application/devenv/eclipseche) · [Mise](/docs/techno/language/mise) · [Forgejo](/docs/techno/infra/application/git/forgejo)
 
 > Page en préparation.

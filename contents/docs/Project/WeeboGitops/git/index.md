@@ -24,4 +24,4 @@ quest:
 
 La forge Git de Weebo SI, ses runners et la CI qui va avec.
 
-**Technos et outils :** [Forgejo](/docs/techno/infra/application/forgejo) · [ArgoCD](/docs/techno/infra/gitops/argocd)
+**Technos et outils :** [Forgejo](/docs/techno/infra/application/git/forgejo) · [ArgoCD](/docs/techno/infra/gitops/argocd)

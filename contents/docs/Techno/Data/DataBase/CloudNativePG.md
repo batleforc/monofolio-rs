@@ -30,4 +30,4 @@ CloudNativePG is a Kubernetes operator that runs PostgreSQL clusters: replicatio
 
 In Weebo SI, it runs the PostgreSQL instances, for example for Batlehub and Angos.
 
-In [Weebo SI](/docs/project/weebogitops): the [Database](/docs/project/weebogitops/database) workstream. Related: [PostgreSQL](/docs/techno/data/database/postgresql) · [Batlehub](/docs/project/weebogitops/batlehub) · [Angos](/docs/techno/infra/application/angos).
+In [Weebo SI](/docs/project/weebogitops): the [Database](/docs/project/weebogitops/database) workstream. Related: [PostgreSQL](/docs/techno/data/database/postgresql) · [Batlehub](/docs/project/batlehub) · [Angos](/docs/techno/infra/application/registry/angos).

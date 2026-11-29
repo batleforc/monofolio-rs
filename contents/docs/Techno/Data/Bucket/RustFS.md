@@ -28,4 +28,4 @@ RustFS is an S3-compatible object storage server written in Rust.
 
 In Weebo SI, the RustFS operator provides the S3 tenant, including the bytes behind the registries.
 
-In [Weebo SI](/docs/project/weebogitops): the [Database](/docs/project/weebogitops/database) workstream. Related: [Registry](/docs/project/weebogitops/registry) · [Angos](/docs/techno/infra/application/angos) · [Batlehub](/docs/project/weebogitops/batlehub).
+In [Weebo SI](/docs/project/weebogitops): the [Database](/docs/project/weebogitops/database) workstream. Related: [Registry](/docs/project/weebogitops/registry) · [Angos](/docs/techno/infra/application/registry/angos) · [Batlehub](/docs/project/batlehub).

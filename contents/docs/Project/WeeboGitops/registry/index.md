@@ -22,6 +22,6 @@ quest:
 
 Big picture du registry de Weebo SI : Angos x Batlehub. La technologie et l'outil ont chacun leur page, cette vue relie les deux.
 
-**Technos et outils :** [Angos](/docs/techno/infra/application/angos) · [Batlehub](/docs/project/weebogitops/batlehub) · [RustFS](/docs/techno/data/bucket/rustfs) · [Valkey](/docs/techno/data/database/valkey)
+**Technos et outils :** [Angos](/docs/techno/infra/application/registry/angos) · [Batlehub](/docs/project/batlehub) · [RustFS](/docs/techno/data/bucket/rustfs) · [Valkey](/docs/techno/data/database/valkey)
 
 > Page en préparation.

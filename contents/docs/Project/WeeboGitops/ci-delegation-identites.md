@@ -18,6 +18,6 @@ quest:
 
 Deuxième article de la série Weebo GitOps.
 
-**Technos et outils :** [Forgejo](/docs/techno/infra/application/forgejo) · [Authentik](/docs/techno/infra/application/auth/authentik) · [Dex](/docs/techno/infra/application/auth/dex) · [OpenBao](/docs/techno/data/secret/openbao)
+**Technos et outils :** [Forgejo](/docs/techno/infra/application/git/forgejo) · [Authentik](/docs/techno/infra/application/auth/authentik) · [Dex](/docs/techno/infra/application/auth/dex) · [OpenBao](/docs/techno/data/secret/openbao)
 
 > Page en préparation.

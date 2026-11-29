@@ -6,11 +6,12 @@ spec:
   blog: false
   project: true
   doc: true
+draft: true
 tags:
   - "project"
   - "weebo-si"
 quest:
-  parent: docs/project/weebogitops/batlehub
+  parent: docs/project/batlehub
   status: planned
 ---
 
@@ -18,6 +19,6 @@ quest:
 
 Ce que Batlehub donne après plusieurs mois d'usage.
 
-**Technos et outils :** [Batlehub](/docs/project/weebogitops/batlehub)
+**Technos et outils :** [Batlehub](/docs/project/batlehub)
 
 > Page en préparation.

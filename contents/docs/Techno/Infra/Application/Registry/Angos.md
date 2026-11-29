@@ -30,4 +30,4 @@ Angos is a registry for container images and Helm charts.
 
 In Weebo SI, Angos serves the Docker images and Helm charts of the cluster, on registry.pkg.weebo.poc, next to Batlehub.
 
-In [Weebo SI](/docs/project/weebogitops): the [Registry](/docs/project/weebogitops/registry) workstream. Related: [Batlehub](/docs/project/weebogitops/batlehub) · [Valkey](/docs/techno/data/database/valkey) · [RustFS](/docs/techno/data/bucket/rustfs).
+In [Weebo SI](/docs/project/weebogitops): the [Registry](/docs/project/weebogitops/registry) workstream. Related: [Batlehub](/docs/project/batlehub) · [Valkey](/docs/techno/data/database/valkey) · [RustFS](/docs/techno/data/bucket/rustfs).

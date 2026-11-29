@@ -18,6 +18,6 @@ quest:
 
 Premier article de la série Weebo GitOps.
 
-**Technos et outils :** [Weebo SI](/docs/project/weebogitops) · [ArgoCD](/docs/techno/infra/gitops/argocd) · [Forgejo](/docs/techno/infra/application/forgejo)
+**Technos et outils :** [Weebo SI](/docs/project/weebogitops) · [ArgoCD](/docs/techno/infra/gitops/argocd) · [Forgejo](/docs/techno/infra/application/git/forgejo)
 
 > Page en préparation.

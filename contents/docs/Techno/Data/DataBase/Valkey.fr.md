@@ -9,4 +9,4 @@ Valkey est le fork open source de Redis, une base clé-valeur en mémoire et rap
 
 Dans Weebo SI, l'opérateur Valkey donne à chaque registry (Angos, Batlehub) sa propre instance.
 
-Dans [Weebo SI](/docs/project/weebogitops) : le chantier [Database](/docs/project/weebogitops/database). Voir aussi : [Angos](/docs/techno/infra/application/angos) · [Batlehub](/docs/project/weebogitops/batlehub).
+Dans [Weebo SI](/docs/project/weebogitops) : le chantier [Database](/docs/project/weebogitops/database). Voir aussi : [Angos](/docs/techno/infra/application/registry/angos) · [Batlehub](/docs/project/batlehub).

@@ -7,6 +7,7 @@ spec:
   doc: true
 mindmap:
   include: false
+lang: en
 ---
 
-## Soon TM
+This page is meant to be a guide for setting up and choosing the right application for your project.

@@ -27,4 +27,4 @@ Mise manages the versions of dev tools and runtimes per project, from a single f
 
 Mise is the version manager of the Weebo SI tooling.
 
-In [Weebo SI](/docs/project/weebogitops): the [Environnement de dev](/docs/project/weebogitops/dev-env) workstream. Related: [Eclipse Che](/docs/techno/infra/application/eclipseche).
+In [Weebo SI](/docs/project/weebogitops): the [Environnement de dev](/docs/project/weebogitops/dev-env) workstream. Related: [Eclipse Che](/docs/techno/infra/application/devenv/eclipseche).

@@ -1,7 +1,7 @@
 ---
 date: 2026-11-28T00:00:00Z
-title: "Batlehub"
-description: "Pourquoi Batlehub, et ce qu'il fait."
+title: "Batlehub : mise en place dans Weebo SI"
+description: "Déploiement et intégration de Batlehub dans Weebo SI."
 spec:
   blog: false
   project: true
@@ -9,18 +9,15 @@ spec:
 tags:
   - "project"
   - "weebo-si"
-techno:
-  - "Batlehub"
 quest:
-  kind: product
   parent: docs/project/weebogitops
   status: planned
 ---
 
-## Batlehub
+## Batlehub : mise en place dans Weebo SI
 
-Pourquoi Batlehub, et ce qu'il fait.
+Déploiement et intégration de Batlehub dans Weebo SI.
 
-**Technos et outils :** [Registry](/docs/project/weebogitops/registry) · [Angos](/docs/techno/infra/application/angos) · [Valkey](/docs/techno/data/database/valkey) · [CloudNativePG](/docs/techno/data/database/cloudnativepg)
+**Technos et outils :** [Batlehub](/docs/project/batlehub) · [Registry](/docs/project/weebogitops/registry)
 
 > Page en préparation.
