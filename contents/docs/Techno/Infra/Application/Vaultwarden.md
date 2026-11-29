@@ -21,6 +21,7 @@ stack:
   layer: applications
   depends_on:
     - rust
+lang: en
 ---
 
 ## Vaultwarden

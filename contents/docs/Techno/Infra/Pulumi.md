@@ -18,6 +18,7 @@ tags:
   - "Pulumi"
 stack:
   layer: foundation
+lang: en
 ---
 
 ## Pulumi

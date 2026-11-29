@@ -19,6 +19,7 @@ tags:
   - "Vault"
 stack:
   layer: data
+lang: en
 ---
 
 ## OpenBao

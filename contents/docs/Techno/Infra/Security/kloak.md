@@ -19,6 +19,7 @@ tags:
   - "Security"
 stack:
   layer: kubernetes
+lang: en
 ---
 
 ## Kloak

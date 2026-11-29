@@ -22,6 +22,7 @@ stack:
   layer: kubernetes
   depends_on:
     - cilium
+lang: en
 ---
 
 ## Traefik

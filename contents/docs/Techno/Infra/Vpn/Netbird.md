@@ -21,6 +21,7 @@ stack:
   layer: foundation
   depends_on:
     - golang
+lang: en
 ---
 
 ## Netbird

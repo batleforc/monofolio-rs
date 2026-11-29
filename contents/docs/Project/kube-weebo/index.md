@@ -24,6 +24,7 @@ techno:
 quest:
   kind: side
   status: done
+lang: en
 ---
 
 Kube-Weebo is a personal kubernetes cluster that will be used to host my personal project and my personal services. This is actually the 4.4 version of my personal server.

@@ -21,6 +21,7 @@ stack:
   layer: kubernetes
   depends_on:
     - openbao
+lang: en
 ---
 
 ## External Secrets

@@ -9,6 +9,7 @@ spec:
 mindmap:
   include: true
   maturity: advanced
+lang: en
 ---
 
 ## Virtualisation

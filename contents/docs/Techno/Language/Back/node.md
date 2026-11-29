@@ -23,6 +23,7 @@ stack:
   layer: languages
   depends_on:
     - javascript
+lang: en
 ---
 
 ## Node.js

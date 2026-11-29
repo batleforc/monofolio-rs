@@ -19,6 +19,7 @@ tags:
   - "OS"
 stack:
   layer: foundation
+lang: en
 ---
 
 ## Talos

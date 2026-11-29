@@ -20,6 +20,7 @@ tags:
   - "Backend"
 stack:
   layer: languages
+lang: en
 ---
 
 ## Rust

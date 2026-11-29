@@ -49,6 +49,25 @@ pub struct StackMeta {
     pub depends_on: Vec<String>,
 }
 
+/// Language a page is written in (front matter `lang`): the `lang` attribute of its title and body.
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "lowercase")]
+pub enum ContentLang {
+    #[default]
+    Fr,
+    En,
+}
+
+impl ContentLang {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Fr => "fr",
+            Self::En => "en",
+        }
+    }
+}
+
 /// Role of an entry in the projects quest journal.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]

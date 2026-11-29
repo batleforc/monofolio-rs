@@ -19,6 +19,7 @@ tags:
   - "Backend"
 stack:
   layer: languages
+lang: en
 ---
 
 ## Golang

@@ -25,6 +25,7 @@ stack:
   layer: kubernetes
   depends_on:
     - golang
+lang: en
 ---
 
 ## Helm

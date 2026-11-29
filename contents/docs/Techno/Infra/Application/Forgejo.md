@@ -35,6 +35,7 @@ stack:
     - vault
     - authentik
     - golang
+lang: en
 ---
 
 ## Forgejo

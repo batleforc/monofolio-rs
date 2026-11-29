@@ -638,6 +638,7 @@ fn rewrites_mermaid_codeblocks_to_svg_images() {
             stack: None,
             quest: None,
             links: vec![],
+            lang: Default::default(),
             title: "Docs".to_string(),
             description: String::new(),
             handle: "docs/test".to_string(),

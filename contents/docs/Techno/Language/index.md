@@ -8,6 +8,7 @@ spec:
   doc: true
 mindmap:
   include: false
+lang: en
 ---
 
 ## Language

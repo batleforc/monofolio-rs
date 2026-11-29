@@ -4,8 +4,8 @@
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    BlogTimelineEntry, ContentDatabase, ContentEntry, ContentLink, HistoryEntry, HomeConfig,
-    MarkdownContent, QuestMeta, SocialLink, StackLayer,
+    BlogTimelineEntry, ContentDatabase, ContentEntry, ContentLang, ContentLink, HistoryEntry,
+    HomeConfig, MarkdownContent, QuestMeta, SocialLink, StackLayer,
 };
 
 /// A lightweight project summary derived from a [`ContentEntry`].
@@ -295,6 +295,8 @@ pub struct PageResponse {
     pub quest: Option<QuestMeta>,
     #[serde(default)]
     pub links: Vec<ContentLink>,
+    #[serde(default)]
+    pub lang: ContentLang,
 }
 
 impl From<&ContentEntry> for PageResponse {
@@ -317,6 +319,7 @@ impl From<&ContentEntry> for PageResponse {
             content: entry.content.clone(),
             quest: entry.quest.clone(),
             links: entry.links.clone(),
+            lang: entry.lang,
         }
     }
 }

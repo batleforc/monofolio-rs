@@ -21,6 +21,7 @@ tags:
   - "DataBase"
 stack:
   layer: data
+lang: en
 ---
 
 ## PostgreSQL

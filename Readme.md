@@ -54,7 +54,8 @@ rebuilds the database, the server reloads it and the browser refreshes, with no 
 
 - Blog posts in `contents/blogs/`, docs and projects in `contents/docs/`, one Markdown file per
   page. The front matter drives the title, description, tags, release date, sidebar and stack
-  map; creation and update dates come from `git log`. A page shows up once it has a release date
+  map; `lang: en` marks a page written in English (French by default) and sets the `lang`
+  attribute of its title and body; creation and update dates come from `git log`. A page shows up once it has a release date
   and is not a draft.
 - `contents/home.yaml` holds the home and about pages (see below). Media go in `contents/media/`.
 

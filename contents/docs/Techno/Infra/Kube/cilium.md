@@ -22,6 +22,7 @@ stack:
   layer: kubernetes
   depends_on:
     - talos
+lang: en
 ---
 
 ## Cilium

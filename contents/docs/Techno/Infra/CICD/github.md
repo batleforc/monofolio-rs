@@ -26,6 +26,7 @@ stack:
   layer: cicd
   depends_on:
     - csharp
+lang: en
 ---
 
 ## Github Actions

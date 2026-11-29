@@ -19,6 +19,7 @@ tags:
   - "RustFS"
 stack:
   layer: data
+lang: en
 ---
 
 ## RustFS

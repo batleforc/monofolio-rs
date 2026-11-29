@@ -18,6 +18,7 @@ stack:
   layer: data
   depends_on:
     - mongodb
+lang: en
 ---
 
 ## MongoDB Operator

@@ -61,6 +61,7 @@ mod tests {
                 stack: None,
                 quest: None,
                 links: vec![],
+                lang: Default::default(),
                 title: "Doc page".to_string(),
                 description: "A page".to_string(),
                 handle: "docs/guide/getting-started".to_string(),

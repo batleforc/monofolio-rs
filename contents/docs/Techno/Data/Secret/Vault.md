@@ -21,6 +21,7 @@ stack:
   layer: data
   depends_on:
     - golang
+lang: en
 ---
 
 ## Vault

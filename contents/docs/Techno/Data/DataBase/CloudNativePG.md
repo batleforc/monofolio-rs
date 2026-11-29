@@ -21,6 +21,7 @@ stack:
   layer: data
   depends_on:
     - postgresql
+lang: en
 ---
 
 ## CloudNativePG

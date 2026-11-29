@@ -72,6 +72,8 @@ pub struct MarkdownMeta {
     pub quest: Option<QuestMeta>,
     #[serde(default = "default_release_true")]
     pub release: bool,
+    #[serde(default)]
+    pub lang: model::ContentLang,
 }
 
 /// Full parsed markdown output.

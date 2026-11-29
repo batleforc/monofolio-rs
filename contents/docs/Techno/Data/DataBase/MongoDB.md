@@ -23,6 +23,7 @@ stack:
   layer: data
   depends_on:
     - c
+lang: en
 ---
 
 ## MongoDB

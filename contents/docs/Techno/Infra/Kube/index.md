@@ -18,6 +18,7 @@ tags:
   - "Kubernetes"
   - "Yaml"
 image: "icomoon#kubernetes"
+lang: en
 ---
 
 ## Kubernetes

@@ -21,6 +21,7 @@ stack:
     - rustfs
     - authentik
     - openbao
+lang: en
 ---
 
 ## Angos

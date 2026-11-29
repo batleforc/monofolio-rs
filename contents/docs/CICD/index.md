@@ -5,6 +5,7 @@ spec:
   blog: false
   project: false
   doc: true
+lang: en
 ---
 
 This is the home of the cicd related subject.

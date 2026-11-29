@@ -31,6 +31,7 @@ stack:
   depends_on:
     - java
     - golang
+lang: en
 ---
 
 ## Eclipse Che

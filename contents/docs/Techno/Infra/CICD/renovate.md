@@ -19,6 +19,7 @@ tags:
   - "Dependencies"
 stack:
   layer: cicd
+lang: en
 ---
 
 ## Renovate

@@ -13,7 +13,7 @@
   "11": "ie",
   "12": "with",
   "13": "use_localize",
-  "14": "prelude",
+  "14": "frontend/src/lib.rs",
   "15": "public.rs",
   "16": "lt",
   "17": "HomeResponse",
@@ -50,7 +50,7 @@
   "48": "workflows/deps.yaml",
   "49": "database/rss.rs",
   "50": "Language",
-  "51": "lint.rs",
+  "51": "build.rs",
   "52": "hero.rs",
   "53": "tracing",
   "54": "Weebo GitOps",
@@ -170,7 +170,7 @@
   "168": "dns.md",
   "169": "Techno/index.md",
   "170": "Grafana.md",
-  "171": "config.rs",
+  "171": "main.rs",
   "172": "tasks",
   "173": "dictate.sh",
   "174": "check",
@@ -235,5 +235,6 @@
   "233": "gen:shiki",
   "234": "perf",
   "235": "release",
-  "236": "lint"
+  "236": "lint",
+  "237": "model/src/home.rs"
 }

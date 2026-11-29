@@ -24,6 +24,7 @@ stack:
   layer: foundation
   depends_on:
     - python
+lang: en
 ---
 
 ## Ansible

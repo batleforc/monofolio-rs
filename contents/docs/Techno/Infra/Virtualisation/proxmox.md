@@ -18,6 +18,7 @@ tags:
 image: "icomoon#proxmox"
 stack:
   layer: foundation
+lang: en
 ---
 
 ## Proxmox VE

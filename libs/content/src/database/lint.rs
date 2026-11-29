@@ -25,6 +25,7 @@ const KNOWN_FRONTMATTER_KEYS: &[&str] = &[
     "stack",
     "quest",
     "release",
+    "lang",
 ];
 
 /// Search engines cut descriptions around this length.

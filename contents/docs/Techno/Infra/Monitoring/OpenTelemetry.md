@@ -19,6 +19,7 @@ tags:
   - "Tracing"
 stack:
   layer: applications
+lang: en
 ---
 
 ## OpenTelemetry

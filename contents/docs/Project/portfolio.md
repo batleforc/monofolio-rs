@@ -19,6 +19,7 @@ techno:
 links:
   - name: "Portfolio"
     url: "https://maxleriche.net"
+lang: en
 ---
 
 This project is a portfolio that will be used to showcase my work and my skills. It will be a mix of a blog, a documentation and a project showcase.

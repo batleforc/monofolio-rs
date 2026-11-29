@@ -29,6 +29,7 @@ stack:
   layer: cicd
   depends_on:
     - golang
+lang: en
 ---
 
 ## Tekton

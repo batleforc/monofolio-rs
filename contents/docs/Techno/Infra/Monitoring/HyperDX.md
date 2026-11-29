@@ -20,6 +20,7 @@ stack:
   layer: applications
   depends_on:
     - clickstack
+lang: en
 ---
 
 ## HyperDX

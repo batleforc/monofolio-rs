@@ -2,7 +2,9 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::markdown::{MarkdownContent, MarkdownHeading, QuestMeta, StackMeta, TechnologyMaturity};
+use crate::markdown::{
+    ContentLang, MarkdownContent, MarkdownHeading, QuestMeta, StackMeta, TechnologyMaturity,
+};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
 pub struct ContentKind {
@@ -75,6 +77,8 @@ pub struct ContentEntry {
     pub quest: Option<QuestMeta>,
     #[serde(default)]
     pub links: Vec<ContentLink>,
+    #[serde(default)]
+    pub lang: ContentLang,
 }
 
 impl ContentEntry {

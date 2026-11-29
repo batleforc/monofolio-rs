@@ -20,6 +20,7 @@ tags:
   - "Security"
 stack:
   layer: kubernetes
+lang: en
 ---
 
 ## Kyverno

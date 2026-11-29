@@ -19,6 +19,7 @@ tags:
   - "Analytics"
 stack:
   layer: data
+lang: en
 ---
 
 ## ClickHouse

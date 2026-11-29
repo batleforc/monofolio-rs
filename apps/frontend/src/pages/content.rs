@@ -360,7 +360,9 @@ pub fn ContentHandlePage() -> impl IntoView {
                                         minia,
                                         quest,
                                         links,
+                                        lang: content_lang,
                                     } = page;
+                                    let content_lang = content_lang.as_str();
                                     // Client-side navigation skips the server redirect.
                                     #[cfg(not(feature = "ssr"))]
                                     if let Some(target) = quest.as_ref().and_then(|q| q.redirect.as_deref())
@@ -494,7 +496,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                         <div class="flex items-start gap-4">
                                                             {header_image.clone().map(render_doc_logo)}
                                                             <div class="min-w-0">
-                                                                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-balance">{title.clone()}</h1>
+                                                                <h1 lang=content_lang class="text-3xl sm:text-4xl font-bold tracking-tight text-balance">{title.clone()}</h1>
                                                                 <p class="mt-2 flex flex-wrap gap-x-2 text-sm text-muted-foreground">
                                                                     <span>
                                                                         {move || {
@@ -543,7 +545,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                         {quest.clone().filter(|q| q.kind.is_some()).map(|q| view! {
                                                             <QuestPanel handle=handle.clone() quest=q />
                                                         })}
-                                                        <div class="mt-8">
+                                                        <div lang=content_lang class="mt-8">
                                                             <MarkdownWithToc content=without_title_heading(content.clone(), &title) />
                                                         </div>
                                                         <nav class="mt-12 grid gap-3 border-t border-foreground/15 pt-6 sm:grid-cols-2">
@@ -578,7 +580,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                 .into_any()
                                         } else {
                                             view! {
-                                                <PageTitle>{title.clone()}</PageTitle>
+                                                <PageTitle><span lang=content_lang>{title.clone()}</span></PageTitle>
                                                 <Card class="p-5">
                                                     {header_image.map(render_header_image)}
                                                     <p class="text-xs text-muted-foreground uppercase tracking-widest font-mono mb-3">
@@ -664,7 +666,7 @@ pub fn ContentHandlePage() -> impl IntoView {
                                                     </p>
                                                     {if is_blog {
                                                         view! {
-                                                            <div class="mt-5 border-t border-border pt-4">
+                                                            <div lang=content_lang class="mt-5 border-t border-border pt-4">
                                                                 <MarkdownWithToc content=content />
                                                             </div>
                                                         }

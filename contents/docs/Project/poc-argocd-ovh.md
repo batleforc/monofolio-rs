@@ -29,6 +29,7 @@ links:
 quest:
   kind: side
   status: done
+lang: en
 ---
 
 ## Poc ArgoCD OVH

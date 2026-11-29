@@ -20,6 +20,7 @@ stack:
   depends_on:
     - clickhouse
     - opentelemetry
+lang: en
 ---
 
 ## ClickStack

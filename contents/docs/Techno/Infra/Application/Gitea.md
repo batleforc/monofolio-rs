@@ -31,6 +31,7 @@ stack:
   layer: applications
   depends_on:
     - golang
+lang: en
 ---
 
 ## Gitea

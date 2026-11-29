@@ -25,6 +25,7 @@ stack:
   layer: gitops
   depends_on:
     - golang
+lang: en
 ---
 
 ## ArgoCD

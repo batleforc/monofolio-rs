@@ -358,6 +358,7 @@ pub(crate) fn build_content_database_with(
             content: doc.content,
             stack: doc.meta.stack.clone(),
             links: doc.meta.links.clone(),
+            lang: doc.meta.lang,
             quest: doc.meta.quest.clone().map(|mut quest| {
                 // Front matter may spell the parent like a path; store it as a handle.
                 quest.parent = quest.parent.map(|parent| {

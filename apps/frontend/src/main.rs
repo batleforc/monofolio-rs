@@ -363,6 +363,7 @@ mod tests {
                 stack: None,
                 quest: None,
                 links: vec![],
+                lang: Default::default(),
                 title: "Post".to_string(),
                 description: String::new(),
                 handle: "blogs/test".to_string(),

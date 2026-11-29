@@ -28,6 +28,7 @@ stack:
     - helm
     - terraform
     - forgejo
+lang: en
 ---
 
 ## Goal

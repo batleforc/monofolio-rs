@@ -26,6 +26,7 @@ stack:
   depends_on:
     - python
     - rust
+lang: en
 ---
 
 ## Authentik
