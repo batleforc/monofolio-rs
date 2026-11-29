@@ -37,42 +37,50 @@ jobs:
     permissions:
       contents: read
       security-events: write # upload SARIF to the Security tab
-      actions: read
-      issues: write # create-issue
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # Pinned to an untagged main commit that carries `create-issue`; move to
-      # the first tag that does. `version` (the scanner binary) matches mise.toml
-      # so local and CI gate alike.
-      #
-      # create-issue: on push/schedule (never on a PR), a tripped gate opens one
-      # issue per branch and closes it once the gate passes. It finds the issue
-      # by label + branch only, so each blocking job needs its own label.
-      #
-      # soft-fail is on *by design*: the SARIF upload is the step after the
-      # scan, so a hard failure would skip it. The scan reports, the Gate step
-      # below fails the job — the same report-then-gate shape as semgrep.yaml.
+      # Run directly, not through mlab-sh/postmortem's action: up to v2.9.2 its
+      # gate step runs under `shell: bash` (-e), so a tripped gate aborts it
+      # before it records the exit code or honours soft-fail, and the verdict
+      # was lost. No checksum file is published; this one was computed on download.
+      - name: Install postmortem
+        env:
+          PM_VERSION: 2.9.2
+          PM_SHA256: c2c53a1004999e78c89ff3ece5e7e4e5f77701a04f49a87aff7b6aeb1254e2be
+        run: |
+          curl -fsSL -o pm.tar.gz "https://github.com/mlab-sh/postmortem/releases/download/v${PM_VERSION}/postmortem-${PM_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          echo "${PM_SHA256}  pm.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/pm" && tar -xzf pm.tar.gz -C "$RUNNER_TEMP/pm" --strip-components=1 && rm pm.tar.gz
+          echo "$RUNNER_TEMP/pm" >> "$GITHUB_PATH"
+      # Report first, gate after: the scan never fails, so the SARIF upload
+      # below always runs. Dated allows live in postmortem.conf.
+      # exit code: 0 pass · 1 gate tripped · 2 misconfig / no ecosystem detected.
       - name: postmortem supply-chain scan (repo root)
         id: scan
-        uses: mlab-sh/postmortem@f32b60299e0be03bce9238c23399583c7e2c1d48 # main, 2026-10-11 (create-issue)
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # source-repo reputation (--online)
+          VULN_MLAB_TOKEN: ${{ secrets.VULN_MLAB_TOKEN }}
+        run: |
+          set +e
+          postmortem tree . --online --vulns --fail-on-vuln high --sarif -o postmortem.sarif 2>gate.txt
+          code=$?
+          cat gate.txt >&2
+          echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+          {
+            echo "## postmortem supply-chain gate (exit $code)"
+            echo '```'
+            sed -r 's/\x1b\[[0-9;]*m//g' gate.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload SARIF
+        if: always() && hashFiles('postmortem.sarif') != ''
+        uses: github/codeql-action/upload-sarif@b96794f015dfd88f77b49b1c93e0fa7110f94c63 # v4.38.0
         with:
-          path: "."
-          version: v2.5.0
-          online: "true" # source-repo reputation (uses github-token below)
-          vulns: "true" # known advisories via vuln.mlab.sh
-          fail-on-vuln: high
-          sarif: "true"
-          soft-fail: "true"
-          github-token: ${{ github.token }}
-          vuln-token: ${{ secrets.VULN_MLAB_TOKEN }}
-          create-issue: "true"
-          issue-label: postmortem
-      # exit-code: 0 pass · 1 gate tripped · 2 misconfig / no ecosystem detected.
-      # Read through the environment, never interpolated: bare `exit` with an
-      # empty argument returns the previous command's status, so a missing
-      # output would turn a lost verdict into a silent pass.
+          sarif_file: postmortem.sarif
+          category: postmortem-root
+      # Read through the environment, never interpolated: a missing output must
+      # fail (exit 1), not turn a lost verdict into a silent pass.
       - name: Gate
         env:
           CODE: ${{ steps.scan.outputs.exit-code }}
         run: exit "${CODE:-1}"
-
