@@ -28,7 +28,7 @@ RUN pnpm run build:shiki
 # Stage 2 - chef: Rust toolchain + build tools, shared by planner and builder
 # Node.js is required by cargo-leptos to run the Tailwind CSS compiler.
 # =============================================================================
-FROM docker.io/rust:1.100-bookworm@sha256:75d26c23c24cc6ea1cdabf0714a6bff8fd7bf3248716043fd7ae86dac7f41b94 AS chef
+FROM docker.io/rust:1.100-bookworm@sha256:e8e9a26557403bec5a37ba8b0c3f57ec0992f984ade7dee820071ab418a86b85 AS chef
 WORKDIR /app
 
 # Node from the pinned node-builder stage (not an unpinned image reference).
