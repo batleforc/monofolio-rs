@@ -44,9 +44,9 @@ dependencies = [
 
 [[package]]
 name = "actix-files"
-version = "0.7.5"
+version = "0.7.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "35587505432a51eb52536fbf86c89d57a3ebe792f3eb1d94e01da0b917aa07bc"
+checksum = "1e5f355b15ed412cdcf5a14048d6c7ba97c2a79f42e73dfd3123e37f32cebe9d"
 dependencies = [
  "actix-http",
  "actix-service",
@@ -57,6 +57,7 @@ dependencies = [
  "derive_more",
  "futures-core",
  "http-range",
+ "impl-more",
  "log",
  "mime",
  "mime_guess",
@@ -319,7 +320,7 @@ checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 name = "api"
 version = "0.1.0"
 dependencies = [
- "actix-files 0.7.5",
+ "actix-files 0.7.8",
  "actix-web",
  "model",
  "serde_json",
@@ -1260,7 +1261,7 @@ dependencies = [
 name = "frontend"
 version = "0.1.0"
 dependencies = [
- "actix-files 0.7.5",
+ "actix-files 0.7.8",
  "actix-web",
  "anyhow",
  "api",
