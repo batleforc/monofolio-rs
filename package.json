@@ -16,7 +16,7 @@
     "@shikijs/themes": "4.6.0",
     "esbuild": "^0.28.2",
     "knip": "^6.48.0",
-    "shiki": "^4.6.0"
+    "shiki": "^4.6.1"
   },
   "type": "module"
 }
